@@ -5,12 +5,14 @@ is **statically scheduled**: the compiler already knows the ideal cycle count, s
 pipeline bubbles are a subtraction and SOL is an accounting problem, not a sampling
 problem.
 
-**Status: M0 (static) implemented; M1 (counters) in progress.**
+**Status: M0 (static) and M1 (counters) implemented and verified on this machine.**
 
 | tool | layer | device | output |
 |---|---|---|---|
 | `xdna-sched` | static: schedule, VLIW mix, bubble, SOL, txn diff | none | `xdna.sched/v1`, `xdna.analysis/v1` |
-| `xdna-prof` (M1) | counters / trace / clock model | read-only | `xdna.prof/v1` |
+| `xdna-prof` (M1) | counters via the artlite adapter | read-only | `xdna.prof/v1` |
+
+M1 covers counters only. Trace, PC sampling and the clock model are M2/M4.
 
 Design notes live in the AIE workspace:
 `~/Packages/NPU/docs/notes/2026-12-04-xdna-profiling-tooling-plan.md`.
@@ -28,6 +30,34 @@ bin/xdna-sched txn buildA buildB --diff
 ```
 
 `XDNA_PYTHON` overrides the interpreter; `XDNA_MACHINE` overrides `machine.json`.
+
+## M1: counters
+
+```bash
+bin/xdna-prof sections
+bin/xdna-prof counters --section window --tiles 8 --sample-every 10 --dry-run --out -
+bin/xdna-prof counters --section stalls --tiles 1 --sample-every 1 --out p.json -- <cmd>
+```
+
+The adapter sets the documented `ARTLITE_PROFILE*` switches, runs the command and
+parses the Chromium JSON the runtime writes.  This process never issues a counter
+ioctl: the runtime owns the registers and the allowlist, and the tool refuses an
+event id outside its own conservative allowlist before anything runs.
+
+First hardware run (GELU, 1 column, default pmode):
+
+```
+run: rc=0 samples=1 metrics=4
+host: dispatch wall us=327.78, device busy us=128.646, H clock MHz=839
+window: 21366 cycles over 64 window(s), avg 333.8 cycles/window
+level: LOCK_STALL = 42439 cycles-high; MEMORY_STALL = 1206 cycles-high
+[W_CLOCK_GATED] H clock 839 MHz < 1810 MHz nominal: default pmode gates stalled cores
+```
+
+`W_CLOCK_GATED` is the documented trap: counting must be done in turbo
+(`xrt-smi configure --pmode turbo`, root-only because `SET_STATE` needs it).
+The window count/cycle ratio is still deterministic across runs; treat the
+absolute numbers as a lower bound under clock gating.
 
 ## What the numbers mean
 

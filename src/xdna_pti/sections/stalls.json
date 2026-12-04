@@ -1,0 +1,8 @@
+{
+  "schema": "xdna.pti.section/v1",
+  "name": "stalls",
+  "description": "Window cycles plus lock/memory stalls (the attribution default).",
+  "pairs": ["33:34", "33:33", "26:26", "23:23"],
+  "cost_us_per_tile_pair": 20,
+  "caveats": "26/23 are LEVEL events: the counter counts cycles while high, over the whole dispatch, not only the window. Subtract the readback before calling the remainder 'waiting for data'."
+}

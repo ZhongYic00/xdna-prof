@@ -10,7 +10,7 @@ export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-mapfile -t K < <(find "$HOME/.cache/artlite" -name kernel.cc | head -3)
+mapfile -t K < <(find "$HOME/.cache/artlite" -name kernel.cc 2>/dev/null | head -3)
 if [ "${#K[@]}" -lt 3 ]; then
   echo "M0: need at least 3 cached artlite RTC kernels; run a few artlite tests first" >&2
   exit 1

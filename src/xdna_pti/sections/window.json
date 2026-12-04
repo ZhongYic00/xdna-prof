@@ -1,0 +1,8 @@
+{
+  "schema": "xdna.pti.section/v1",
+  "name": "window",
+  "description": "Kernel window cycles and window counts (the cheap default).",
+  "pairs": ["33:34", "33:33"],
+  "cost_us_per_tile_pair": 20,
+  "caveats": "start!=stop counts cycles between the events; 33:33 counts event0 occurrences. Readback lands between dispatches and pollutes 34:33/LOCK totals."
+}

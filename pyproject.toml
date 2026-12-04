@@ -15,6 +15,7 @@ artlite = ["artlite"]
 
 [project.scripts]
 xdna-sched = "xdna_prof.cli:main"
+xdna-prof = "xdna_pti.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -24,3 +25,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 xdna_prof = ["machine.json", "schemas/*.json"]
+xdna_pti = ["sections/*.json"]

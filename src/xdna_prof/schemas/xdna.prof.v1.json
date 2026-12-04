@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.prof/v1",
+  "title": "XDNA counter/profile report (M1)",
+  "type": "object",
+  "required": ["schema", "mode", "env", "run", "plan", "metrics", "warnings"],
+  "properties": {
+    "schema": {"const": "xdna.prof/v1"},
+    "mode": {"enum": ["counters", "plan"]},
+    "env": {
+      "type": "object",
+      "required": ["tool", "machine", "config", "env_vars"],
+      "properties": {
+        "tool": {"type": "string"},
+        "machine": {"type": "object"},
+        "config": {"type": "object"},
+        "env_vars": {"type": "object"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["command", "returncode", "out_dir", "files", "samples", "tiles"],
+      "properties": {
+        "command": {"type": ["array", "null"]},
+        "returncode": {"type": ["integer", "null"]},
+        "out_dir": {"type": "string"},
+        "files": {"type": "array", "items": {"type": "string"}},
+        "samples": {"type": "integer", "minimum": 0},
+        "tiles": {"type": "array"}
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": ["section", "pairs", "tiles", "sample_every", "reads_per_sample",
+                   "per_sample_us", "per_dispatch_us", "total_us", "warnings"],
+      "properties": {
+        "section": {"type": "string"},
+        "pairs": {"type": "array", "items": {"type": "string"}},
+        "tiles": {"type": "integer", "minimum": 1},
+        "sample_every": {"type": "integer", "minimum": 1},
+        "reads_per_sample": {"type": "integer", "minimum": 0},
+        "per_sample_us": {"type": "number", "minimum": 0},
+        "per_dispatch_us": {"type": "number", "minimum": 0},
+        "total_us": {"type": ["number", "null"]},
+        "warnings": {"type": "array"}
+      }
+    },
+    "derived": {"type": "object"},
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tile", "module", "counter", "ts_us", "value"],
+        "properties": {
+          "tile": {"type": ["array", "null"]},
+          "module": {"enum": ["core", "mem", "mt", "sh"]},
+          "counter": {"type": "string"},
+          "ts_us": {"type": "number"},
+          "value": {"type": "integer"}
+        }
+      }
+    },
+    "host": {"type": "array"},
+    "warnings": {"type": "array", "items": {"type": "object", "required": ["code"]}}
+  }
+}

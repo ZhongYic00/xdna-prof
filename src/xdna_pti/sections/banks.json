@@ -1,0 +1,8 @@
+{
+  "schema": "xdna.pti.section/v1",
+  "name": "banks",
+  "description": "DM bank conflicts on the core memory module (banks 0 and 1).",
+  "pairs": ["33:34", "m:77:77", "m:79:79"],
+  "cost_us_per_tile_pair": 20,
+  "caveats": "the memory module has only 2 counters; 77..84 are CONFLICT_DM_BANK_0..7 and come in near-equal pairs (2i/2i+1 share a 16 KB region). A non-register address hangs the KMD context: this section is allow-listed in artlite's npu_regs."
+}
