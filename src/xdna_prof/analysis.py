@@ -44,6 +44,7 @@ def analyze(
     ops: int | None = None,
     macs: int | None = None,
     measured_cycles: int | None = None,
+    calls: int = 1,
     dtype: str = "int8",
     machine: dict | None = None,
     sched_path: str | None = None,
@@ -52,7 +53,10 @@ def analyze(
     all_top = _top_level(sched.get("loops", []))
     top = [l for l in all_top if l.get("cycles") is not None]
     skipped = len(all_top) - len(top)
-    ideal = sum(int(l.get("cycles") or 0) for l in top)
+    if calls < 1:
+        raise ValueError("calls must be >= 1")
+    ideal_per_call = sum(int(l.get("cycles") or 0) for l in top)
+    ideal = ideal_per_call * calls
     cycles = int(measured_cycles) if measured_cycles is not None else ideal
     basis = "measured" if measured_cycles is not None else "ideal"
 
@@ -60,7 +64,7 @@ def analyze(
     slots: dict[str, int] = {s: 0 for s in machine["slots"]}
     ports: dict[str, int] = {p: 0 for p in machine["ports"]}
     for loop in top:
-        iters = _iters(loop) or 1
+        iters = (_iters(loop) or 1) * calls
         for k, v in (loop.get("slots") or {}).items():
             slots[k] = slots.get(k, 0) + int(v) * iters
         for k, v in (loop.get("ports") or {}).items():
@@ -77,7 +81,7 @@ def analyze(
     # --- bubble -------------------------------------------------------------
     ramp_bundles = sum(int(l.get("prologue_cycles") or 0) + int(l.get("epilogue_bundles") or 0)
                        for l in top)
-    ramp = round(ramp_bundles / ideal, 4) if ideal else 0.0
+    ramp = round(ramp_bundles / ideal_per_call, 4) if ideal_per_call else 0.0
 
     gap_cycles = 0
     spill_ops = 0
@@ -89,12 +93,14 @@ def analyze(
                 gap_cycles += (ii - bound) * iters
             issue_slots += ii * iters
         spill_ops += int(loop.get("spills") or 0) + int(loop.get("reloads") or 0)
-    schedule_gap = round(gap_cycles / ideal, 4) if ideal else 0.0
+    schedule_gap = round(gap_cycles / ideal_per_call, 4) if ideal_per_call else 0.0
     spill_tax = round(spill_ops / issue_slots, 4) if issue_slots else 0.0
     unaccounted = int(measured_cycles) - ideal if measured_cycles is not None else None
 
     bubble = {
         "ideal_cycles": ideal,
+        "ideal_per_call": ideal_per_call,
+        "calls": calls,
         "measured_cycles": int(measured_cycles) if measured_cycles is not None else None,
         "cycles_basis": basis,
         "ramp": ramp,
@@ -133,6 +139,7 @@ def analyze(
         "ops": ops,
         "macs": macs,
         "measured_cycles": measured_cycles,
+        "calls": calls,
         "dtype": dtype,
         "cycles_basis": basis,
         "declared": [k for k, v in (("bytes", bytes_moved), ("ops", ops),

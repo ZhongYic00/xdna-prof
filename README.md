@@ -59,6 +59,20 @@ level: LOCK_STALL = 42439 cycles-high; MEMORY_STALL = 1206 cycles-high
 The window count/cycle ratio is still deterministic across runs; treat the
 absolute numbers as a lower bound under clock gating.
 
+### Joining the two tools (the point of M0+M1)
+
+The GELU fixture's schedule (per call) and the counters (64 calls) close:
+
+```bash
+bin/xdna-sched schedule ~/.cache/artlite/*/rtc_beb1b8b8*/kernel.cc --json s.json
+bin/xdna-sched analyze s.json --measured-cycles 21366 --calls 64
+# bubble: ideal 20096 (314/call), measured 21366, unaccounted 1270
+#         = 19.8 cycles/call: the event0/event1 pair + call/return, outside the schedule
+```
+
+So the static model is exact modulo the instrumentation floor; there is no
+mystery stall to sample. That is the M0/M1 claim.
+
 ## What the numbers mean
 
 - `bubble.ideal_cycles` — sum of the **top-level** loops' `prologue + iters*II + epilogue`.

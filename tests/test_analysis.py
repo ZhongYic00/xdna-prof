@@ -61,3 +61,12 @@ def test_bf16_peak():
     sched = {"schema": "xdna.sched/v1", "loops": [_loop()]}
     out = analysis.analyze(sched, macs=100000, dtype="bf16")
     assert out["sol"]["mac"] == pytest.approx(100000 / (1000 * 256), abs=1e-4)
+
+
+def test_calls_scale_ideal_and_ops():
+    sched = {"schema": "xdna.sched/v1", "loops": [_loop()]}
+    out = analysis.analyze(sched, measured_cycles=21366, calls=64)
+    assert out["bubble"]["ideal_per_call"] == 1000
+    assert out["bubble"]["ideal_cycles"] == 64000
+    assert out["bubble"]["unaccounted"] == 21366 - 64000
+    assert out["vliw"]["slots"]["ops"]["lda"] == 10 * 100 * 64

@@ -119,7 +119,8 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     try:
         out = analysis.analyze(rep,
                                bytes_moved=args.bytes, ops=args.ops, macs=args.macs,
-                               measured_cycles=args.measured_cycles, dtype=args.dtype,
+                               measured_cycles=args.measured_cycles, calls=args.calls,
+                               dtype=args.dtype,
                                sched_path=path)
     except ValueError as exc:
         print(f"xdna-sched analyze: {exc}", file=sys.stderr)
@@ -207,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--ops", type=int)
     a.add_argument("--macs", type=int)
     a.add_argument("--measured-cycles", type=int)
+    a.add_argument("--calls", type=int, default=1, help="kernel calls per measured window set (default 1)")
     a.add_argument("--dtype", choices=("int8", "bf16"), default="int8")
     a.add_argument("--json", help="write JSON here ('-' for stdout)")
     a.add_argument("--no-print", action="store_true")
