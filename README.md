@@ -59,6 +59,16 @@ level: LOCK_STALL = 42439 cycles-high; MEMORY_STALL = 1206 cycles-high
 The window count/cycle ratio is still deterministic across runs; treat the
 absolute numbers as a lower bound under clock gating.
 
+**Measured overhead on this host** (1-tile GELU, one sampled dispatch):
+
+| cost | measured | note |
+|---|---|---|
+| `H clock MHz` host track | **3.73 ms/query** | dominates small ops; `--no-host-tracks` skips it |
+| counter read | **~60 µs/read** (40–85, noisy) | documented 20 µs; `--read-us` overrides the plan |
+
+`--no-host-tracks` needs artlite's `ARTLITE_PROFILE_HOST_TRACKS` switch (added with
+this tool; `0` skips the clock/busy tracks and their driver queries).
+
 ### Joining the two tools (the point of M0+M1)
 
 The GELU fixture's schedule (per call) and the counters (64 calls) close:

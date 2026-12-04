@@ -36,7 +36,9 @@ def _human(rep: dict) -> None:
     print(f"section {p['section']}: {len(p['pairs'])} pair(s), {p['tiles']} tiles, "
           f"every {p['sample_every']} dispatch")
     print(f"overhead: {p['per_sample_us']:.0f} us/sample, {p['per_dispatch_us']:.0f} us/dispatch"
-          + (f", {p['total_us']:.0f} us total" if p['total_us'] else ""))
+          + (f", {p['total_us']:.0f} us total" if p['total_us'] else "")
+          + (f" (read {p['read_us']:.0f} us/read, host tracks {p['host_track_us']:.0f} us)"
+             if p.get('host_track_us') else f" (read {p['read_us']:.0f} us/read)"))
     if rep["mode"] == "plan":
         print("mode: plan (dry run; nothing executed)")
     else:
@@ -82,15 +84,17 @@ def _cmd_sections(args: argparse.Namespace) -> int:
 def _cmd_counters(args: argparse.Namespace) -> int:
     try:
         section = metrics.load_section(args.section)
+        host_tracks = not args.no_host_tracks
         plan = metrics.plan(section, tiles=args.tiles, sample_every=args.sample_every,
-                            budget_us=args.budget_us, dispatches=args.dispatches)
+                            budget_us=args.budget_us, dispatches=args.dispatches,
+                            host_tracks=host_tracks, read_us=args.read_us)
     except (FileNotFoundError, ValueError) as exc:
         print(f"xdna-prof: {exc}", file=sys.stderr)
         return 2
 
     if args.dry_run:
         rep = metrics.report(section=section, plan_obj=plan, command=None, returncode=None,
-                             out_dir="(dry-run)", parsed=[], mode="plan",
+                             out_dir="(dry-run)", parsed=[], mode="plan", host_tracks=host_tracks,
                              extra_warnings=[{"code": "I_DRY_RUN", "detail": "no command executed"}])
         return _emit(rep, args.out, no_print=args.no_print)
 
@@ -101,7 +105,8 @@ def _cmd_counters(args: argparse.Namespace) -> int:
     out_dir = Path(args.profile_dir) if args.profile_dir else Path(tempfile.mkdtemp(prefix="xdna-prof-"))
     try:
         rc, parsed = metrics.run_command(command, out_dir=out_dir, section=section,
-                                         sample_every=args.sample_every, timeout_s=args.timeout)
+                                         sample_every=args.sample_every, timeout_s=args.timeout,
+                                         host_tracks=host_tracks, read_us=args.read_us)
     except FileNotFoundError as exc:
         print(f"xdna-prof: {exc}", file=sys.stderr)
         return 6
@@ -110,7 +115,7 @@ def _cmd_counters(args: argparse.Namespace) -> int:
         return 6
 
     rep = metrics.report(section=section, plan_obj=plan, command=command, returncode=rc,
-                         out_dir=out_dir, parsed=parsed)
+                         out_dir=out_dir, parsed=parsed, host_tracks=host_tracks)
     code = _emit(rep, args.out, no_print=args.no_print)
     if code:
         return code
@@ -136,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--dry-run", action="store_true")
     c.add_argument("--profile-dir", default=None)
     c.add_argument("--timeout", type=float, default=None)
+    c.add_argument("--read-us", type=float, default=20.0,
+                   help="cost per counter read (documented 20 us; measured ~60 us on this host)")
+    c.add_argument("--no-host-tracks", action="store_true",
+                   help="skip the H-clock/busy host tracks (3.7 ms/query here; counters only)")
     c.add_argument("--out", help="JSON path ('-' for stdout)")
     c.add_argument("--no-print", action="store_true")
     c.add_argument("command", nargs=argparse.REMAINDER,

@@ -13,6 +13,9 @@ from xdna_prof import machine as machine_mod
 
 _SECTION_DIR = Path(__file__).with_name("sections")
 _MAX_PER_MODULE = {"core": 4, "mem": 2, "mt": 4, "sh": 2}
+# Measured on this host: artlite's H-clock host track calls the driver's clock query,
+# 3.73 ms/call.  With HOST_TRACKS=0 the sampled dispatch cost is the counter readback only.
+HOST_TRACK_US = 3700.0
 _TILE_RE = re.compile(r"tile\((\d+),(\d+)\)")
 
 
@@ -91,6 +94,8 @@ class Plan:
     per_dispatch_us: float
     total_us: float | None
     reads_per_sample: int
+    read_us: float = 20.0
+    host_track_us: float = 0.0
     warnings: list[dict] = field(default_factory=list)
 
     def as_dict(self) -> dict:
@@ -100,6 +105,8 @@ class Plan:
             "tiles": self.tiles,
             "sample_every": self.sample_every,
             "reads_per_sample": self.reads_per_sample,
+            "read_us": self.read_us,
+            "host_track_us": round(self.host_track_us, 3),
             "per_sample_us": round(self.per_sample_us, 3),
             "per_dispatch_us": round(self.per_dispatch_us, 3),
             "total_us": round(self.total_us, 3) if self.total_us is not None else None,
@@ -108,7 +115,8 @@ class Plan:
 
 
 def plan(section: dict, *, tiles: int, sample_every: int, budget_us: float | None = None,
-         dispatches: int | None = None) -> Plan:
+         dispatches: int | None = None, host_tracks: bool = True,
+         read_us: float = 20.0) -> Plan:
     if tiles <= 0:
         raise ValueError("tiles must be > 0")
     if sample_every <= 0:
@@ -124,9 +132,10 @@ def plan(section: dict, *, tiles: int, sample_every: int, budget_us: float | Non
             warnings.append({"code": "W_ALL_COUNTERS",
                              "detail": f"all {limit} {module} counters used; no room for a second pass"})
 
-    cost = float(section.get("cost_us_per_tile_pair", 20.0))
+    cost = float(read_us)
     reads = tiles * len(pairs)
-    per_sample = reads * cost
+    host_us = HOST_TRACK_US if host_tracks else 0.0
+    per_sample = reads * cost + host_us
     per_dispatch = per_sample / sample_every
     total = None
     if dispatches is not None:
@@ -139,16 +148,18 @@ def plan(section: dict, *, tiles: int, sample_every: int, budget_us: float | Non
     if section.get("caveats"):
         warnings.append({"code": "I_CAVEAT", "detail": section["caveats"]})
     return Plan(section["name"], pairs, tiles, sample_every, per_sample, per_dispatch,
-                total, reads, warnings)
+                total, reads, cost, host_us, warnings)
 
 
-def env_for(section: dict, *, sample_every: int, out_dir: str | Path) -> dict[str, str]:
+def env_for(section: dict, *, sample_every: int, out_dir: str | Path,
+            host_tracks: bool = True) -> dict[str, str]:
     """The documented artlite switches; the only supported adapter in M1."""
     return {
         "ARTLITE_PROFILE": "1",
         "ARTLITE_PROFILE_COUNTERS": ",".join(section["pairs"]),
         "ARTLITE_PROFILE_SAMPLE_EVERY": str(sample_every),
         "ARTLITE_PROFILE_DIR": str(out_dir),
+        "ARTLITE_PROFILE_HOST_TRACKS": "1" if host_tracks else "0",
     }
 
 
@@ -223,7 +234,8 @@ def collect(out_dir: str | Path) -> list[dict]:
 # --------------------------------------------------------------------------- report
 def report(*, section: dict, plan_obj: Plan, command: list[str] | None,
            returncode: int | None, out_dir: str | Path, parsed: list[dict],
-           mode: str = "counters", extra_warnings: list[dict] | None = None) -> dict:
+           mode: str = "counters", host_tracks: bool = True,
+           extra_warnings: list[dict] | None = None) -> dict:
     machine = machine_mod.load()
     tiles = [t for p in parsed for t in p.get("tiles", [])]
     metrics = [m for p in parsed for m in p["counters"]]
@@ -271,8 +283,10 @@ def report(*, section: dict, plan_obj: Plan, command: list[str] | None,
             "machine": {"schema": machine["schema"], "name": machine.get("name"),
                         "clock_hz": machine["clock_hz"]},
             "config": {"section": section["name"], "pairs": section["pairs"],
-                       "sample_every": plan_obj.sample_every, "tiles": plan_obj.tiles},
-            "env_vars": env_for(section, sample_every=plan_obj.sample_every, out_dir=out_dir),
+                       "sample_every": plan_obj.sample_every, "tiles": plan_obj.tiles,
+                       "host_tracks": host_tracks},
+            "env_vars": env_for(section, sample_every=plan_obj.sample_every, out_dir=out_dir,
+                                host_tracks=host_tracks),
         },
         "run": {
             "command": command,
@@ -291,11 +305,11 @@ def report(*, section: dict, plan_obj: Plan, command: list[str] | None,
 
 
 def run_command(command: list[str], *, out_dir: str | Path, section: dict, sample_every: int,
-                timeout_s: float | None = None) -> tuple[int, list[dict]]:
+                timeout_s: float | None = None, host_tracks: bool = True) -> tuple[int, list[dict]]:
     """Run the user's command with the artlite profiling environment set."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     env = dict(**__import__("os").environ)
-    env.update(env_for(section, sample_every=sample_every, out_dir=out))
+    env.update(env_for(section, sample_every=sample_every, out_dir=out, host_tracks=host_tracks))
     proc = subprocess.run(command, env=env, timeout=timeout_s)
     return proc.returncode, collect(out)

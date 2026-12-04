@@ -25,12 +25,12 @@ def test_split_pair_modules():
 
 def test_plan_overhead_and_budget():
     sec = metrics.load_section("stalls")
-    p = metrics.plan(sec, tiles=32, sample_every=10, budget_us=200)
+    p = metrics.plan(sec, tiles=32, sample_every=10, budget_us=200, host_tracks=False)
     assert p.reads_per_sample == 32 * 4
     assert p.per_sample_us == pytest.approx(2560.0)
     assert p.per_dispatch_us == pytest.approx(256.0)
     assert any(w["code"] == "W_OVER_BUDGET" for w in p.warnings)
-    p2 = metrics.plan(sec, tiles=32, sample_every=13)
+    p2 = metrics.plan(sec, tiles=32, sample_every=13, host_tracks=False)
     assert p2.per_dispatch_us == pytest.approx(2560 / 13, rel=1e-6)
 
 
@@ -40,11 +40,22 @@ def test_plan_rejects_too_many_counters():
         metrics.plan(sec, tiles=1, sample_every=1)
 
 
+def test_host_track_pricing():
+    sec = metrics.load_section("window")
+    p = metrics.plan(sec, tiles=1, sample_every=1)
+    assert p.per_sample_us == pytest.approx(40 + metrics.HOST_TRACK_US)
+    p2 = metrics.plan(sec, tiles=1, sample_every=1, host_tracks=False)
+    assert p2.per_sample_us == pytest.approx(40.0)
+
+
 def test_env_roundtrip():
     sec = metrics.load_section("banks")
     env = metrics.env_for(sec, sample_every=5, out_dir="/tmp/x")
     assert env["ARTLITE_PROFILE_COUNTERS"] == "33:34,m:77:77,m:79:79"
     assert env["ARTLITE_PROFILE_SAMPLE_EVERY"] == "5"
+    assert env["ARTLITE_PROFILE_HOST_TRACKS"] == "1"
+    env2 = metrics.env_for(sec, sample_every=5, out_dir="/tmp/x", host_tracks=False)
+    assert env2["ARTLITE_PROFILE_HOST_TRACKS"] == "0"
 
 
 def test_parse_chrome(tmp_path):
