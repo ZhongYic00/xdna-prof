@@ -106,7 +106,7 @@ def _cmd_counters(args: argparse.Namespace) -> int:
     try:
         rc, parsed = metrics.run_command(command, out_dir=out_dir, section=section,
                                          sample_every=args.sample_every, timeout_s=args.timeout,
-                                         host_tracks=host_tracks, read_us=args.read_us)
+                                         host_tracks=host_tracks)
     except FileNotFoundError as exc:
         print(f"xdna-prof: {exc}", file=sys.stderr)
         return 6
