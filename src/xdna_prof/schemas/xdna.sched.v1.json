@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.sched/v1",
+  "title": "XDNA static schedule report",
+  "type": "object",
+  "required": ["schema", "env", "functions", "loops", "warnings"],
+  "properties": {
+    "schema": {"const": "xdna.sched/v1"},
+    "env": {
+      "type": "object",
+      "required": ["tool", "machine", "toolchain", "source"],
+      "properties": {
+        "tool": {"type": "string"},
+        "machine": {"type": "object"},
+        "toolchain": {"type": "object"},
+        "source": {"type": "object", "required": ["path", "sha256"]}
+      }
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "stack_bytes", "code_bytes"],
+        "properties": {
+          "name": {"type": "string"},
+          "stack_bytes": {"type": "integer", "minimum": 0},
+          "code_bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "loops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["function", "header", "sched", "ii", "ns", "zol", "cycles",
+                     "body_bundles", "body_bytes", "bound", "slots", "ports",
+                     "bundle_fill", "nop_density", "spills", "reloads"],
+        "properties": {
+          "function": {"type": "string"},
+          "header": {"type": "string"},
+          "sched": {"enum": ["post-RA", "pre-RA", "none"]},
+          "ii": {"type": ["integer", "null"], "minimum": 1},
+          "ns": {"type": ["integer", "null"], "minimum": 1},
+          "zol": {"type": "boolean"},
+          "cycles": {"type": ["integer", "null"], "minimum": 0},
+          "body_bundles": {"type": "integer", "minimum": 0},
+          "body_bytes": {"type": "integer", "minimum": 0},
+          "bound": {"type": "integer", "minimum": 0},
+          "slots": {"type": "object"},
+          "ports": {"type": "object"},
+          "bundle_fill": {"type": "number", "minimum": 0},
+          "nop_density": {"type": "number", "minimum": 0, "maximum": 1},
+          "spills": {"type": "integer", "minimum": 0},
+          "reloads": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string"}}}
+    }
+  }
+}

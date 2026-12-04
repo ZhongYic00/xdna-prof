@@ -1,0 +1,33 @@
+{
+  "schema": "xdna.machine/v1",
+  "name": "aie2p-strix-point",
+  "clock_hz": 1810000000,
+  "mac_per_cycle_per_core": {
+    "int8": 512,
+    "bf16": 256
+  },
+  "slots": ["lda", "ldb", "st", "vec", "mv", "alu", "lng"],
+  "ports": ["rm", "wm", "qwa", "qwb", "qrs", "dwm", "ada", "lck"],
+  "bytes_per_cycle": {
+    "ddr_read": 27.6,
+    "shim_channel": 8.0,
+    "l1_per_load_slot": 64.0
+  },
+  "limits": {
+    "text_bytes": 16384,
+    "stack_bytes": 2048,
+    "shim_bd": 16,
+    "memtile_bd": 48,
+    "queue_depth": 4,
+    "core_tiles": 32
+  },
+  "provenance": {
+    "ddr_read": "measured: 49.7 GB/s at 1.81 GHz (docs/notes/2026-08-27-gemv-bw-profiling.md)",
+    "shim_channel": "measured/doc: 8 B per cycle per shim DMA channel (artlite reference/measuring.md)",
+    "mac_per_cycle_per_core": "spec: 32 cores x 512 MAC x 2 @ ~1.55 GHz = 50 TOPS int8 (2026-11-26-anima-xdna-roofline-audit.md)",
+    "slots_ports": "llvm-aie aie2p TableGen via artlite.aie2p_isa (generated tables)",
+    "limits": "AIETargetModel.h + artlite docs/development.md (NPU pitfalls)"
+  },
+  "measured": ["ddr_read", "shim_channel"],
+  "spec": ["mac_per_cycle_per_core", "slots_ports", "limits"]
+}

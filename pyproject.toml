@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xdna-prof"
+version = "0.1.0"
+description = "Static schedule / VLIW / bubble / SOL analysis for AMD XDNA (aie2p) kernels"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+# `measure_ii` comes from a checkout of artlite; install it in the same venv.
+artlite = ["artlite"]
+
+[project.scripts]
+xdna-sched = "xdna_prof.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xdna_prof = ["machine.json", "schemas/*.json"]

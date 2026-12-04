@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+PY=${XDNA_PYTHON:-${ARTLITE_PYTHON:-$HOME/Github/artlite/.venv/bin/python}}
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PY" -m xdna_prof.cli "$@"

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.analysis/v1",
+  "title": "XDNA static analysis (VLIW / bubble / SOL / roofline)",
+  "type": "object",
+  "required": ["schema", "source", "vliw", "bubble", "sol", "roofline", "inputs", "warnings"],
+  "properties": {
+    "schema": {"const": "xdna.analysis/v1"},
+    "source": {"type": "object", "required": ["sched_path", "sha256"]},
+    "vliw": {
+      "type": "object",
+      "required": ["slots", "ports", "bundle_fill", "nop_density"],
+      "properties": {
+        "slots": {"type": "object"},
+        "ports": {"type": "object"},
+        "bundle_fill": {"type": "number"},
+        "nop_density": {"type": "number"}
+      }
+    },
+    "bubble": {
+      "type": "object",
+      "required": ["ideal_cycles", "ramp", "schedule_gap", "spill_tax", "unaccounted"],
+      "properties": {
+        "ideal_cycles": {"type": "integer", "minimum": 0},
+        "measured_cycles": {"type": ["integer", "null"]},
+        "ramp": {"type": "number"},
+        "schedule_gap": {"type": "number"},
+        "spill_tax": {"type": "number"},
+        "unaccounted": {"type": ["integer", "null"]}
+      }
+    },
+    "sol": {
+      "type": "object",
+      "required": ["slot", "bound"],
+      "properties": {
+        "slot": {"type": ["number", "null"]},
+        "mac": {"type": ["number", "null"]},
+        "ddr": {"type": ["number", "null"]},
+        "bound": {"type": ["string", "null"]}
+      }
+    },
+    "roofline": {
+      "type": ["object", "null"],
+      "properties": {
+        "ops_per_byte": {"type": "number"},
+        "ops_per_cycle": {"type": "number"},
+        "roof": {"type": "number"},
+        "distance": {"type": "number"}
+      }
+    },
+    "inputs": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "object", "required": ["code"]}}
+  }
+}
