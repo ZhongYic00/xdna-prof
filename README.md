@@ -98,11 +98,18 @@ Measured on the 1-core GELU (2 dispatches): 128 windows, 329-336 cycles, median
 333, total 42731 cycles = 23.6 us - the same cycle count as the counters (42731).
 `--perfetto` writes Chromium JSON for `ui.perfetto.dev`.
 
-Known gaps (artlite C++, not tool-side):
-- no `(seq, t0_host_ns)` run header -> `clock.confidence=low`;
-- `--rotate` needs `--tile-list`, but `ARTLITE_PROFILE_TILES` only accepts `all`,
-  `first:N` or already-pinned tiles; this GELU design rejects both, and 8-tile
-  trace fails routing (<=4 southbound streams);
+Host anchor: artlite writes a `<name>.meta.json` sidecar per dispatch
+(`seq`, `t0_ns`, `t1_ns`, nominal clock).  The report then uses
+`clock.source=tile_cycles+per_dispatch_anchor`, `confidence=high`, and records the
+host overhead after the last window (sync) separately from clock error.
+
+Known gaps:
+- the anchor is written host-side, not inside the trace buffer (a 64 B in-buffer
+  header is still the C++ follow-up);
+- `--rotate --worker-count N` now emits `skip:M:first:N` groups (artlite's
+  `TileSelection` gained offset support), but tracing more than one worker still
+  fails routing on these GELU designs (`aiecc: pipeline failed`, <=4 southbound
+  streams); only 1-worker traces are verified;
 - odd packet count loses the last packet; the tool warns (`W_TAIL_PARITY`).
 
 ## Figures

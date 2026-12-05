@@ -82,7 +82,8 @@ def _summary(slices: list[dict], hz: int) -> dict:
 
 
 def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: int | None,
-           out_dir: str | Path, config: dict, warnings: list[dict] | None = None) -> dict:
+           out_dir: str | Path, config: dict, meta: dict | None = None,
+           warnings: list[dict] | None = None) -> dict:
     machine = machine_mod.load()
     hz = int(machine["clock_hz"])
     slices = []
@@ -103,14 +104,42 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
                       "cycles_median": round(statistics.median(vals), 2) if vals else None})
 
     warns = list(warnings or [])
+    clock = {"source": "tile_cycles", "hz": hz, "ns_per_cycle": round(1e9 / hz, 4),
+             "confidence": "low", "anchor": None}
+    if meta and meta.get("runs") and slices:
+        runs = meta["runs"]
+        meta_hz = int(meta.get("clock_hz") or hz)
+        anchors = []
+        for d, run in enumerate(runs):
+            first = min((s_["start_cycle"] for s_ in slices if s_.get("dispatch", 0) == d), default=None)
+            last = max((s_["end_cycle"] for s_ in slices if s_.get("dispatch", 0) == d), default=None)
+            if first is None or last is None:
+                continue
+            pred_end = int(run["t0_ns"]) + (last - first) / meta_hz * 1e9
+            residual = abs(pred_end - run["t1_ns"]) / 1000
+            anchors.append({"dispatch": d, "t0_ns": int(run["t0_ns"]),
+                            "first_cycle": first, "predicted_end_ns": int(pred_end),
+                            "host_overhead_us": round(residual, 2)})
+        worst = max((a["host_overhead_us"] for a in anchors), default=0.0)
+        clock = {
+            "source": "tile_cycles+per_dispatch_anchor", "hz": meta_hz,
+            "ns_per_cycle": round(1e9 / meta_hz, 4),
+            "anchors": anchors, "host_overhead_us": round(worst, 2),
+            "confidence": "high",
+        }
+        warns.append({"code": "I_CLOCK_ANCHOR",
+                      "detail": f"t0 from the artlite meta sidecar; host overhead after the last window "
+                                f"up to {worst:.1f} us (sync), not clock error"})
+
     if slices and len(slices) % 2 == 1:
         warns.append({"code": "W_TAIL_PARITY",
                       "detail": "odd window count: the shim writes 32 B packets in 64 B bursts; "
                                 "the last packet of a run can stay in the DMA"})
-    warns.append({"code": "W_NO_RUN_HEADER",
-                  "detail": "no per-run (seq, t0_host_ns) header yet: timestamps are not anchored to the host clock"})
-    warns.append({"code": "W_CLOCK_UNANCHORED",
-                  "detail": "cycles converted at the nominal clock for display only; confidence=low"})
+    if not (meta and meta.get("runs") and "anchors" in clock):
+        warns.append({"code": "W_NO_RUN_HEADER",
+                      "detail": "no per-run (seq, t0_host_ns) sidecar: timestamps are not anchored to the host clock"})
+        warns.append({"code": "W_CLOCK_UNANCHORED",
+                      "detail": "cycles converted at the nominal clock for display only; confidence=low"})
 
     return {
         "schema": _SCHEMA,
@@ -125,8 +154,7 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         "tiles": tiles,
         "slices": slices,
         "summary": _summary(slices, hz),
-        "clock": {"source": "tile_cycles", "hz": hz, "ns_per_cycle": round(1e9 / hz, 4),
-                  "confidence": "low", "anchor": None},
+        "clock": clock,
         "warnings": warns,
     }
 
@@ -147,7 +175,7 @@ def run(command: list[str], *, size: int, tiles: str = "all", out_dir: str | Pat
     env = dict(os.environ)
     env.update(trace_env(size=size, tiles=tiles, out_dir=out))
     proc = subprocess.run(command, env=env, timeout=timeout_s)
-    files = sorted(out.glob("*.json"))
+    files = [f for f in sorted(out.glob("*.json")) if not f.name.endswith(".meta.json")]
     return proc.returncode, files
 
 
@@ -160,6 +188,7 @@ def to_perfetto(rep: dict) -> list[dict]:
     hz = rep["clock"]["hz"]
     tiles = {(t["col"], t["row"]): i for i, t in enumerate(rep.get("tiles", []))}
     t0 = min(s["start_cycle"] for s in rep["slices"]) if rep["slices"] else 0
+    anchor = int((rep.get("clock") or {}).get("anchor_ns") or 0)
     out = []
     for i, t in enumerate(rep.get("tiles", [])):
         out.append({"name": "process_name", "ph": "M", "pid": i,
@@ -168,13 +197,24 @@ def to_perfetto(rep: dict) -> list[dict]:
                     "args": {"name": "windows"}})
     for s in rep["slices"]:
         pid = tiles.get(tuple(s["tile"]), 0) if s.get("tile") else 0
-        ts = (s["start_cycle"] - t0) / hz * 1e9
+        ts = anchor + (s["start_cycle"] - t0) / hz * 1e9
         dur = s["cycles"] / hz * 1e9
         out.append({"name": "window", "cat": "npu_window", "ph": "X", "pid": pid, "tid": 0,
                     "ts": round(ts, 3), "dur": round(dur, 3),
                     "args": {"dispatch": s.get("dispatch"),
                              "cycles": round(s["cycles"], 2)}})
     return out
+
+
+def meta_path(out_dir: str | Path) -> Path | None:
+    files = sorted(Path(out_dir).glob("*.meta.json"))
+    return files[-1] if files else None
+
+
+def load_meta(path: str | Path | None) -> dict | None:
+    if not path:
+        return None
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def default_out_dir() -> Path:

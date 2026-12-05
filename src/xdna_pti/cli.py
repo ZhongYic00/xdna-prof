@@ -89,13 +89,16 @@ def _cmd_trace(args: argparse.Namespace) -> int:
     parsed, rc, warnings = [], 0, []
     try:
         if args.rotate > 1:
-            if not args.tile_list:
-                print("xdna-prof trace: --rotate needs --tile-list (col,row;col,row)", file=sys.stderr)
+            if args.worker_count:
+                per = max(1, (args.worker_count + args.rotate - 1) // args.rotate)
+                groups = [f"skip:{i * per}:first:{per}" for i in range(args.rotate)]
+            elif args.tile_list:
+                # one groups per '|': e.g. "0,2;1,2|2,2;3,2"
+                groups = [g for g in args.tile_list.split("|") if g]
+            else:
+                print("xdna-prof trace: --rotate needs --worker-count or --tile-list", file=sys.stderr)
                 return 2
-            groups = [g for g in args.tile_list.split(";") if g]
-            per = max(1, (len(groups) + args.rotate - 1) // args.rotate)
-            for i in range(args.rotate):
-                grp = ";".join(groups[i * per:(i + 1) * per])
+            for i, grp in enumerate(groups):
                 if not grp:
                     continue
                 rc_i, files = trace.run(command, size=args.size, tiles=grp, out_dir=out_dir,
@@ -117,7 +120,8 @@ def _cmd_trace(args: argparse.Namespace) -> int:
         return 6
 
     rep = trace.report(parsed, command=command, returncode=rc, out_dir=out_dir,
-                       config=config, warnings=warnings)
+                       config=config, meta=trace.load_meta(trace.meta_path(out_dir)),
+                       warnings=warnings)
     with (_SCHEMAS / "xdna.trace.v1.json").open("r", encoding="utf-8") as f:
         errors = schema.validate(rep, json.load(f))
     if errors:
@@ -135,7 +139,9 @@ def _cmd_trace(args: argparse.Namespace) -> int:
         s = rep["summary"]
         print(f"trace: runs={rep['run']['runs']} tiles={len(rep['tiles'])} windows={s['count']} "
               f"min/median/max={s['min']}/{s['median']}/{s['max']} cycles")
-        print(f"clock: {rep['clock']['source']} @ {rep['clock']['hz']} Hz, confidence={rep['clock']['confidence']}")
+        c = rep["clock"]
+        print(f"clock: {c['source']} @ {c['hz']} Hz, confidence={c['confidence']}"
+              + (f", drift {c.get('drift_us')} us" if c.get("drift_us") is not None else ""))
         for w in rep["warnings"]:
             print(f"  [{w['code']}] {w.get('detail','')}")
     return 0 if rep["summary"]["count"] else 6
@@ -228,6 +234,8 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("--size", type=int, default=262144)
     tr.add_argument("--tiles", default="all")
     tr.add_argument("--rotate", type=int, default=1)
+    tr.add_argument("--worker-count", type=int, default=None,
+                    help="with --rotate: total workers, split into skip:M:first:N groups")
     tr.add_argument("--tile-list", default=None, help="col,row;col,row for --rotate")
     tr.add_argument("--profile-dir", default=None)
     tr.add_argument("--timeout", type=float, default=None)

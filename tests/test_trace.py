@@ -58,3 +58,18 @@ def test_perfetto_export():
     ev = trace.to_perfetto(rep)
     xs = [e for e in ev if e["ph"] == "X"]
     assert len(xs) == 2 and all(e["dur"] > 0 for e in xs)
+
+
+def test_meta_anchor():
+    ev = _events(1)
+    ev.append({"name": "INSTR_EVENT_0", "ph": "B", "pid": 1, "tid": 0, "ts": 6000, "args": {}})
+    ev.append({"name": "INSTR_EVENT_1", "ph": "B", "pid": 1, "tid": 1, "ts": 6333, "args": {}})
+    parsed = trace.parse_events(ev)
+    meta = {"clock_hz": 1_810_000_000.0,
+            "runs": [{"seq": 0, "t0_ns": 1000, "t1_ns": 1000 + 333},
+                     {"seq": 1, "t0_ns": 5000, "t1_ns": 5000 + 333}]}
+    rep = trace.report([parsed], command=["x"], returncode=0, out_dir="/tmp/x",
+                       config={}, meta=meta)
+    assert rep["clock"]["confidence"] == "high"
+    assert len(rep["clock"]["anchors"]) == 2
+    assert rep["clock"]["anchors"][0]["t0_ns"] == 1000
