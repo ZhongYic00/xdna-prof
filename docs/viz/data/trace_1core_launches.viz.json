@@ -9,6 +9,8 @@
     "expected": "#9a9a9a",
     "lda": "#3470c8",
     "ldb": "#3c965a",
+    "lock_stall": "#825ab4",
+    "mem_stall": "#c84646",
     "mv": "#825ab4",
     "st": "#e68c28",
     "suspect": "#c84646",

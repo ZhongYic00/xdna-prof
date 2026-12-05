@@ -96081,6 +96081,7 @@
       "host_before_us": null,
       "return_ns": 275583951666687,
       "submit_ns": 275583950550781,
+      "warmup": true,
       "windows": 64
     },
     {
@@ -96090,6 +96091,7 @@
       "host_before_us": 348.94,
       "return_ns": 275583952137143,
       "submit_ns": 275583952015626,
+      "warmup": false,
       "windows": 64
     }
   ],

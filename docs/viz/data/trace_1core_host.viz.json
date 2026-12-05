@@ -1,9 +1,9 @@
 {
   "kind": "timeline",
   "notes": [
-    "host span = perf_counter from submit to dispatch return (includes sync)",
+    "host span = perf_counter from submit to dispatch() return; the first dispatch also contains context/PDI setup, and the span includes device wait, not only host tax",
     "device span = first to last kernel window, anchored at submit",
-    "the gap row is host work between dispatches"
+    "the gap row is host work between dispatches; output sync is outside this span"
   ],
   "palette": {
     "alu": "#969696",
@@ -11,6 +11,8 @@
     "expected": "#9a9a9a",
     "lda": "#3470c8",
     "ldb": "#3c965a",
+    "lock_stall": "#825ab4",
+    "mem_stall": "#c84646",
     "mv": "#825ab4",
     "st": "#e68c28",
     "suspect": "#c84646",

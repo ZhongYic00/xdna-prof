@@ -5,13 +5,13 @@
 ```bash
 cd ~/Github/xdna-prof
 PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
-# 52 passed, 0 failed
+# 53 passed, 0 failed
 ```
 
 审计只读 `docs/viz/data/`（含 `gelu_sched.json` 的调度快照），重算派生量并对照已知实测/实验细节；
 不依赖 `/tmp` 或设备。
 
-## 通过项（52）
+## 通过项（53）
 
 | 组 | 检查 | 结果 |
 |---|---|---|
@@ -30,6 +30,7 @@ PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
 | pmode | H clock 841→1786 MHz；wall 118.576→91.237 µs | PASS |
 | Readback | 点 298/744/728 µs；拟合 **24.73 µs/read** | PASS |
 | Host/device | host d0 **1115.9 µs** vs device **13.127 µs**；host gap 348.9 µs | PASS |
+| 语义 | `mem_stall` 的 category 是 `mem_stall`，不再误标 `suspect` | PASS |
 | 带宽 lane | peak 14.48 GB/s；均值 10.00 ≈ 逻辑字节/时间 9.98 | PASS |
 | 带宽口径 | basis 明确 "not a DRAM counter"；窗口 × 2048 B/call | PASS |
 

@@ -485,7 +485,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
           <h2 id="host-h">Host vs device <span class="zh">主机/设备对照</span></h2>
           <p class="section-desc">
             The same dispatch on one wall-clock axis: <strong>host dispatch</strong> is submit→return
-            (includes sync), <strong>device windows</strong> is first→last kernel window, and
+            (submit→dispatch return; the first call includes context/PDI setup, and the span includes device wait), <strong>device windows</strong> is first→last kernel window, and
             <strong>host gap</strong> is host work between dispatches. x is <strong>µs</strong>.
             Dispatch 0 is ~1,115.9 µs host vs 13.1 µs device — the asymmetry is the point.
             <br><span class="zh">同一墙钟轴上的主机/设备对照；dispatch 0 主机约 1115.9 µs、设备 13.1 µs，主机开销是主导项。</span>
@@ -507,7 +507,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
         </div>
         <div id="chart-host" class="chart chart-host" role="img" aria-label="Host dispatch and device window timeline correlation"></div>
         <div class="legend">
-          <span><i class="swatch dispatch"></i><b>host dispatch</b>&nbsp;submit→return (includes sync)</span>
+          <span><i class="swatch dispatch"></i><b>host dispatch</b>&nbsp;submit→return (first call includes setup)</span>
           <span><i class="swatch window"></i><b>device windows</b>&nbsp;first→last kernel</span>
           <span><i class="swatch suspect"></i><b>host gap</b>&nbsp;between dispatches</span>
           <span class="legend-hint">x = µs · tooltip shows µs/ms · follows active dispatch</span>

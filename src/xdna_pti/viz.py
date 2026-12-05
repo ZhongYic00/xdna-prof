@@ -24,7 +24,7 @@ PALETTE = {
     "dispatch": "#3c965a",
     "expected": "#9a9a9a",
     "lda": "#3470c8", "ldb": "#3c965a", "st": "#e68c28", "vec": "#c84646",
-    "mv": "#825ab4", "alu": "#969696",
+    "mv": "#825ab4", "alu": "#969696", "mem_stall": "#c84646", "lock_stall": "#825ab4",
 }
 
 
@@ -250,8 +250,8 @@ def activity_timeline(trace_report: dict, dispatch: int = 0) -> dict:
     if not act:
         return _envelope("timeline", "Activity timeline", "no activity spans", {"tracks": [], "x_domain": [0, 0]})
     lo, hi = act["span"]
-    colors = {"windows": "window", "dma": "dispatch", "vector": "vector",
-              "mem_stall": "suspect", "lock_stall": "mv"}
+    colors = {"windows": "window", "dma": "dma", "vector": "vector",
+              "mem_stall": "mem_stall", "lock_stall": "lock_stall"}
     tracks = []
     for name, spans in act["tracks"].items():
         tracks.append({"id": name, "label": name, "intervals": [
@@ -320,8 +320,9 @@ def hierarchy_timeline(trace_report: dict) -> dict:
                 for name, spans in tinfo.get("tracks", {}).items():
                     rows.append((name, [{"id": f"{tid}-{name}-{i}", "start": round(a / hz * 1e9, 3),
                                          "end": round(b / hz * 1e9, 3), "label": name,
-                                         "category": {"dma": "dispatch", "mem_stall": "suspect",
-                                                      "lock_stall": "mv"}.get(name, name),
+                                         "category": {"dma": "dma", "vector": "vector",
+                                                      "mem_stall": "mem_stall",
+                                                      "lock_stall": "lock_stall"}.get(name, name),
                                          "value": round(b - a, 1)} for i, (a, b) in enumerate(spans)]))
                 for name, ivs in rows:
                     if not ivs:
@@ -368,9 +369,10 @@ def host_device_timeline(trace_report: dict) -> dict:
                      {"tracks": tracks, "x_domain": [0, round(end, 3)],
                       "x_label": "time from first submit (us)"},
                      units={"x": "us"},
-                     notes=["host span = perf_counter from submit to dispatch return (includes sync)",
+                     notes=["host span = perf_counter from submit to dispatch() return; the first dispatch also "
+                            "contains context/PDI setup, and the span includes device wait, not only host tax",
                             "device span = first to last kernel window, anchored at submit",
-                            "the gap row is host work between dispatches"])
+                            "the gap row is host work between dispatches; output sync is outside this span"])
 
 
 def bandwidth_lanes(trace_report: dict, *, bytes_per_call: int = 2048, channels: int = 1) -> dict:

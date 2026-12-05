@@ -76,8 +76,10 @@ header chip.
 - `category: "suspect"` intervals are red/hatched; their width is not kernel
   time. In the host view, the suspect row is specifically **host gap** between
   dispatches.
-- **Host vs device:** host dispatch is `perf_counter` submit→return (includes
-  sync); device windows is first→last kernel window. Dispatch 0 is
+- **Host vs device:** host dispatch is `perf_counter` submit→return (the first
+  call includes context/PDI setup, and the span includes device wait, not only
+  host tax; output sync is outside it). Device windows is first→last kernel
+  window. Dispatch 0 is
   **1,115.9 µs host vs 13.1 µs device** (~85×), dispatch 1 is 121.5 µs host
   and the gap is 348.9 µs. Host is the bottleneck, not the NPU.
 - **Estimated bandwidth:** derived as `2048 B/call × windows / time`; it is

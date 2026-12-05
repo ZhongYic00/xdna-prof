@@ -50,9 +50,14 @@ ls docs/figures
 - 详细实测：[2026-12-05-xdna-prof-validation.md](../../docs/notes/2026-12-05-xdna-prof-validation.md)（工作区笔记）。
 - 计划与落地状态：[2026-12-04-xdna-profiling-tooling-plan.md](../../docs/notes/2026-12-04-xdna-profiling-tooling-plan.md)。
 
+## 模型推理探测
+
+0.6B Q4_1 基线 145 tok/s、9 dispatch × 7.3 ms；但 counters/trace 均为 0 数据：
+fused/overlay 绕过 `ARTLITE_PROFILE` hook。详见 [MODEL-PROBING.md](MODEL-PROBING.md)。
+
 ## 一致性审计
 
-`scripts/audit_viz.py`：**52 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
+`scripts/audit_viz.py`：**53 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
 SOL/roofline 公式、lanes↔coverage、launches、bubble 47/267、pmode、readback）。
 详见 [AUDIT.md](AUDIT.md)。
 

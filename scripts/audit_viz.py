@@ -103,6 +103,10 @@ def main() -> int:
     rows = [t for t in hier if t["depth"] == 2]
     check("hierarchy has windows rows", sum(1 for t in rows if t["label"] == "windows") == 2)
     check("hierarchy rows have parents", all(t.get("parent") for t in rows))
+    mem_rows = [t for t in hier if t["label"] == "mem_stall"]
+    check("mem_stall category is not suspect",
+          all({i["category"] for i in t["intervals"]} <= {"mem_stall"} for t in mem_rows),
+          f"{[sorted({i['category'] for i in t['intervals']}) for t in mem_rows]}")
     check("hierarchy raw intervals = 12120", sum(len(t["intervals"]) for t in hier) == 12120,
           f"{sum(len(t['intervals']) for t in hier)}")
 

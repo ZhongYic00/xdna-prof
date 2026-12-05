@@ -301,6 +301,7 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
             "device_end_ns": a["predicted_end_ns"],
             "host_before_us": None if not host else round((a["t0_ns"] - host[-1]["return_ns"]) / 1000, 2),
             "windows": len(wins),
+            "warmup": d == 0,
         })
 
     return {
