@@ -28,6 +28,44 @@ from xdna_prof import machine as machine_mod
 _SCHEMA = "xdna.trace/v1"
 _TILE = re.compile(r"tile\s*\(?(\d+),\s*(\d+)\)?")
 
+_ACTIVITY = {
+    "dma": ("PORT_RUNNING_0", "PORT_RUNNING_1"),
+    "vector": ("INSTR_VECTOR",),
+    "mem_stall": ("MEMORY_STALL",),
+    "lock_stall": ("LOCK_STALL",),
+}
+
+
+def _merge(spans):
+    out = []
+    for a, b in sorted(spans):
+        if b <= a:
+            continue
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+def _union_len(spans):
+    return sum(b - a for a, b in _merge(spans))
+
+
+def _inter_len(a, b):
+    a, b = _merge(a), _merge(b)
+    i = j = 0
+    tot = 0.0
+    while i < len(a) and j < len(b):
+        lo, hi = max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
+        if hi > lo:
+            tot += hi - lo
+        if a[i][1] < b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return tot
+
 
 def parse_events(events: list[dict]) -> dict:
     pid_to_tile = {}
@@ -66,8 +104,59 @@ def parse_events(events: list[dict]) -> dict:
             dispatch += 1
         s["dispatch"] = dispatch
         prev_end = s["end_cycle"]
+    # Activity spans (DMA/vector/stalls) for the coverage model.  Pair B/E by
+    # (pid, tid, name); an E without a B is ignored.
+    raw_spans = {k: [] for k in _ACTIVITY}
+    for group, names in _ACTIVITY.items():
+        for name in names:
+            opens = {}
+            for e in events:
+                key = (e.get("pid"), e.get("tid"))
+                if e.get("name") == name and e.get("ph") == "B":
+                    opens[key] = float(e["ts"])
+                elif e.get("name") == name and e.get("ph") == "E" and key in opens:
+                    raw_spans[group].append((opens.pop(key), float(e["ts"])))
+
+    # Dispatch bounds from the windows; assign each activity span to the dispatch
+    # whose window range contains its start (nearest otherwise).
+    bounds = {}
+    for s_ in slices:
+        d = s_.get("dispatch", 0)
+        if d not in bounds:
+            bounds[d] = [s_["start_cycle"], s_["end_cycle"]]
+        bounds[d][0] = min(bounds[d][0], s_["start_cycle"])
+        bounds[d][1] = max(bounds[d][1], s_["end_cycle"])
+
+    activity, coverage = {}, []
+    for d, (lo, hi) in sorted(bounds.items()):
+        tracks = {}
+        for group, spans in raw_spans.items():
+            clipped = [(max(a, lo), min(b, hi)) for a, b in spans if b > lo and a < hi]
+            tracks[group] = [[round(a - lo, 1), round(b - lo, 1)] for a, b in _merge(clipped)]
+        span = hi - lo
+        dma = [(a + lo, b + lo) for a, b in _merge(
+            [(max(x, lo), min(y, hi)) for x, y in raw_spans["dma"] if y > lo and x < hi])]
+        vec = [(a + lo, b + lo) for a, b in _merge(
+            [(max(x, lo), min(y, hi)) for x, y in raw_spans["vector"] if y > lo and x < hi])]
+        cov = {
+            "dispatch": d,
+            "span_cycles": round(span, 1),
+            "windows": round(_union_len([(s_["start_cycle"], s_["end_cycle"]) for s_ in slices
+                                        if s_.get("dispatch", 0) == d]) / span, 4),
+            "dma": round(_union_len(dma) / span, 4),
+            "vector": round(_union_len(vec) / span, 4),
+            "mem_stall": round(_union_len([(max(x, lo), min(y, hi)) for x, y in raw_spans["mem_stall"]
+                                           if y > lo and x < hi]) / span, 4),
+            "lock_stall": round(_union_len([(max(x, lo), min(y, hi)) for x, y in raw_spans["lock_stall"]
+                                            if y > lo and x < hi]) / span, 4),
+            "overlap_vector_dma": round(_inter_len(dma, vec) / span, 4),
+        }
+        coverage.append(cov)
+        activity[str(d)] = {"span": [round(lo, 1), round(hi, 1)], "tracks": tracks}
+
     return {"tiles": sorted(pid_to_tile.items()), "slices": slices,
-            "headers": headers, "header": headers[-1] if headers else None}
+            "headers": headers, "header": headers[-1] if headers else None,
+            "activity": activity, "coverage": coverage}
 
 
 def _summary(slices: list[dict], hz: int) -> dict:
@@ -187,6 +276,8 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
                 "runs": len(parsed_runs)},
         "tiles": tiles,
         "slices": slices,
+        "coverage": [{"run": i, **c} for i, p in enumerate(parsed_runs) for c in p.get("coverage", [])],
+        "activity": [{"run": i, **p.get("activity", {})} for i, p in enumerate(parsed_runs)],
         "summary": _summary(slices, hz),
         "clock": clock,
         "warnings": warns,

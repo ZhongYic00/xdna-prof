@@ -12,7 +12,8 @@
 | **M2 trace** | PASS* | 1/2 worker 完整；4 worker 97% 捕获；8 worker 用 `--rotate 2 --worker-count 8 --lateral` 得 494–508/512；`verify_m2.sh` |
 | **pkexec turbo** | PASS | 841→1786 MHz，wall 118.6→91.2 µs，cycles 不变 |
 | **交叉验证** | PASS | 上游 test_profiling / schedule_ledger / artlite-probe 均对上 |
-| **视觉接口** | 已交付 | `xdna.viz/v1` + 7 个示例 + JS 队友可消费 |
+| **深度分析层** | 已交付 | SOL（compute/memory/issue，latency-bound 判定）、roofline（0.231 ops/B、1.42 ops/cyc、距顶 4.5×）、DMA/vector 重叠 16.5% |
+| **视觉接口 + Web** | 已交付 | `xdna.viz/v1` 12 份数据；离线 Web 10 段：timeline/flame/SOL/roofline/latency/bubble/bars/line/hist/data |
 
 M2 的硬边界：单次 8-worker trace 只有 23%（≤4 南下流），4-worker clean 配对低（marker 丢失）；rotate 是当前唯一可行解。
 
@@ -40,6 +41,7 @@ ls docs/figures
 | `vliw_slots.png` | GELU 两循环的 slot mix |
 | `trace_coverage.png` | 1/2/4/8/rotate 捕获数 |
 | `trace_timeline.png` / `trace_flame.png` / `window_hist.png` | 1 核 trace 的轨迹/层级/分布 |
+| `web_dashboard.png` / `web_insight.png` | 离线 Web 面板全页 / SOL+roofline+latency 段截图 |
 
 ## 工具产物
 

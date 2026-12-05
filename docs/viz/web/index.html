@@ -133,6 +133,12 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .chart-bars{min-height:300px}
 .chart-line{min-height:360px}
 .chart-hist{min-height:360px}
+.chart-sol{min-height:380px}
+.chart-roofline{min-height:510px}
+.chart-activity{min-height:440px}
+.chart-overlap{min-height:350px}
+.chart-bubble{min-height:380px}
+.chart-narrow{max-width:1000px;margin-left:auto;margin-right:auto}
 .chart-error{margin:16px 20px;padding:10px 12px;border:1px solid #f1c1c1;background:var(--red-soft);color:#8b2f2f;border-radius:9px;font-size:13px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .grid-2 > .card{min-width:0}
@@ -151,6 +157,11 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .swatch.dispatch{background:var(--green)}
 .swatch.tile{background:var(--purple)}
 .swatch.call{background:var(--blue)}
+.swatch.dma{background:var(--green)}
+.swatch.vector{background:var(--amber)}
+.swatch.mem{background:var(--red)}
+.swatch.lock{background:var(--purple)}
+.swatch.overlap{background:#0f766e}
 .swatch.clock{background:#3470c8}
 .swatch.time{background:#e68c28}
 .legend-hint{color:var(--muted);font-family:var(--mono);font-size:11.5px}
@@ -165,6 +176,12 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .callout h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.02em;color:#8b2f2f}
 .callout p{margin:0}
 .callout .code{font-family:var(--mono);font-size:11.5px;color:#7d3a3a}
+.callout.bound{border-color:#f0d9b8;background:linear-gradient(180deg,#fdf7ec,#fbf1df);color:#6b4512}
+.callout.bound h4{color:#8a5a16}
+.callout.info{border-color:#cfe0f5;background:linear-gradient(180deg,#f3f8fd,#ecf4fc);color:#274b76}
+.callout.info h4{color:#245699}
+.callout.good{border-color:#c7e6d2;background:linear-gradient(180deg,#f2fbf5,#e9f7ee);color:#245c3a}
+.callout.good h4{color:#245c3a}
 .flame-details{
   margin:0 20px 16px;padding:11px 14px;border:1px dashed var(--line-strong);border-radius:10px;
   background:#f8fafc;font-size:12.5px;color:var(--muted);min-height:40px;
@@ -247,7 +264,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <div class="hero-meta">
       <span class="chip"><span class="mini-dot"></span>Offline · 离线可用</span>
       <span class="chip">schema <code>xdna.viz/v1</code></span>
-      <span class="chip" id="chip-datasets">7 datasets</span>
+      <span class="chip" id="chip-datasets">12 datasets</span>
       <span class="chip" id="chip-fingerprint">data …</span>
       <span class="chip" id="chip-libs">ECharts · d3 · flame graph</span>
     </div>
@@ -256,6 +273,9 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       “width” was array cycles, not wall time. Here each trace <b>track</b> is one row on a shared
       nanosecond axis, with hover, zoom and explicit dispatch/cycle metadata.
       <span class="zh">时间线为主视图：每行一条 track，x 轴由 ns 转换为 µs/ms；悬停查看 cycles 与 dispatch。</span>
+      <br>
+      Nsight-style roof: <b>speed of light</b>, <b>roofline</b>, <b>latency hiding</b> and a static
+      <b>bubble budget</b> follow the primary trace. <span class="zh">后续章节给出光速上限、屋顶线、延迟隐藏与气泡预算。</span>
     </p>
   </header>
 </div>
@@ -264,10 +284,14 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
   <div class="nav-inner">
     <a class="nav-link is-active" href="#timeline"><span class="num">01</span>Timeline <span class="zh">时间线</span></a>
     <a class="nav-link" href="#flame"><span class="num">02</span>Flame <span class="zh">火焰图</span></a>
-    <a class="nav-link" href="#bars"><span class="num">03</span>Bars <span class="zh">柱状图</span></a>
-    <a class="nav-link" href="#line"><span class="num">04</span>Line <span class="zh">折线图</span></a>
-    <a class="nav-link" href="#histogram"><span class="num">05</span>Histogram <span class="zh">直方图</span></a>
-    <a class="nav-link" href="#data"><span class="num">06</span>Data <span class="zh">数据</span></a>
+    <a class="nav-link" href="#speed-of-light"><span class="num">03</span>SOL <span class="zh">光速</span></a>
+    <a class="nav-link" href="#roofline"><span class="num">04</span>Roofline <span class="zh">屋顶线</span></a>
+    <a class="nav-link" href="#latency"><span class="num">05</span>Latency <span class="zh">延迟隐藏</span></a>
+    <a class="nav-link" href="#bubble"><span class="num">06</span>Bubble <span class="zh">气泡预算</span></a>
+    <a class="nav-link" href="#bars"><span class="num">07</span>Bars <span class="zh">柱状图</span></a>
+    <a class="nav-link" href="#line"><span class="num">08</span>Line <span class="zh">折线图</span></a>
+    <a class="nav-link" href="#histogram"><span class="num">09</span>Histogram <span class="zh">直方图</span></a>
+    <a class="nav-link" href="#data"><span class="num">10</span>Data <span class="zh">数据</span></a>
   </div>
 </nav>
 
@@ -365,11 +389,158 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 03 BARS ================= -->
+    <!-- ================= 03 SPEED OF LIGHT ================= -->
+    <section class="section" id="speed-of-light" aria-labelledby="sol-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 · Hardware ceilings</p>
+          <h2 id="sol-h">Speed of light <span class="zh">光速上限</span></h2>
+          <p class="section-desc">
+            How close is this kernel to the machine’s ceilings? <strong>100% = the hardware ceiling</strong>
+            (busiest VLIW slot, DDR read bandwidth, 7-slot issue width), not an achievable design target.
+            If no bar clears 50%, the kernel is latency-bound.
+            <br><span class="zh">100% 是硬件天花板，不是可达目标；如果没有资源超过 50%，说明瓶颈在延迟而不是算力/带宽。</span>
+          </p>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="sol-title">Speed of light</h3>
+            <p id="sol-subtitle">fraction of peak</p>
+          </div>
+          <span class="tag">SOL bars · % of peak</span>
+        </div>
+        <div id="chart-sol" class="chart chart-sol" role="img" aria-label="Speed of light bars: compute, memory and issue fractions of hardware peak"></div>
+        <div class="callout bound" id="sol-callout">
+          <h4>Latency-bound? / 是否延迟受限</h4>
+          <p>Waiting for data.js…</p>
+        </div>
+        <div class="notes" id="sol-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= 04 ROOFLINE ================= -->
+    <section class="section" id="roofline" aria-labelledby="roofline-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 · Roofline</p>
+          <h2 id="roofline-h">Roofline <span class="zh">屋顶线</span></h2>
+          <p class="section-desc">
+            Arithmetic intensity vs achieved throughput. The flat line is the <strong>issue-width</strong>
+            ceiling; the slope is the <strong>DDR read</strong> ceiling. The point is this kernel and the
+            dashed segment is the exported roof / achieved distance.
+            <br><span class="zh">横轴 ops/byte，纵轴 ops/cycle；平线是 issue-width 上限，斜线是 DDR 读上限，点为 kernel；虚线为到屋顶的距离（倍数）。</span>
+          </p>
+        </div>
+      </div>
+      <div class="stats" id="roofline-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="roofline-title">Roofline</h3>
+            <p id="roofline-subtitle">ops/byte vs ops/cycle</p>
+          </div>
+          <span class="tag">ECharts scatter + ceilings</span>
+        </div>
+        <div id="chart-roofline" class="chart chart-roofline" role="img" aria-label="Roofline chart with flat and slope ceilings and one kernel point"></div>
+        <div class="callout info" id="roofline-callout">
+          <h4>Reading the roofline / 如何读屋顶线</h4>
+          <p>Waiting for data.js…</p>
+        </div>
+        <div class="notes" id="roofline-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= 05 LATENCY HIDING ================= -->
+    <section class="section" id="latency" aria-labelledby="latency-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">05 · Latency hiding</p>
+          <h2 id="latency-h">Latency hiding <span class="zh">延迟隐藏</span></h2>
+          <p class="section-desc">
+            Five merged busy timelines — <strong>windows, DMA, vector, memory stall, lock stall</strong> —
+            on one dispatch axis. The bars below quantify how much of the span is covered and how much
+            DMA/vector activity genuinely overlaps.
+            <br><span class="zh">五行合并忙区间（窗口/DMA/vector/访存 stall/锁 stall）共用一条 dispatch 时间轴；下方柱状图量化覆盖与重叠比例。</span>
+          </p>
+        </div>
+        <div class="section-actions">
+          <button class="btn" type="button" id="activity-reset">↺ Reset zoom <span>重置缩放</span></button>
+        </div>
+      </div>
+      <div class="stats" id="activity-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="activity-title">Activity timeline</h3>
+            <p id="activity-subtitle">windows, DMA, vector and stalls for one dispatch</p>
+          </div>
+          <span class="tag">ECharts custom · merged busy</span>
+        </div>
+        <div id="chart-activity" class="chart chart-activity" role="img" aria-label="Latency hiding timeline with separate rows for windows, DMA, vector, memory stall and lock stall"></div>
+        <div class="legend">
+          <span><i class="swatch window"></i><b>windows</b>&nbsp;kernel window</span>
+          <span><i class="swatch dma"></i><b>DMA</b>&nbsp;PORT_RUNNING</span>
+          <span><i class="swatch vector"></i><b>vector</b>&nbsp;INSTR_VECTOR</span>
+          <span><i class="swatch mem"></i><b>mem stall</b></span>
+          <span><i class="swatch lock"></i><b>lock stall</b></span>
+          <span class="legend-hint">drag = select · wheel = zoom · hover = interval</span>
+        </div>
+        <div class="callout bound" id="activity-callout">
+          <h4>Latency hiding / 延迟隐藏</h4>
+          <p>Waiting for data.js…</p>
+        </div>
+        <div class="notes" id="activity-notes"></div>
+      </div>
+      <div class="card chart-card" style="margin-top:18px">
+        <div class="card-head">
+          <div>
+            <h3 id="overlap-title">Latency hiding / coverage</h3>
+            <p id="overlap-subtitle">dispatch 0 · fraction of span</p>
+          </div>
+          <span class="tag">bars · fraction of span</span>
+        </div>
+        <div id="chart-overlap" class="chart chart-overlap" role="img" aria-label="Overlap bars: windows, DMA, vector, vector-DMA overlap, memory stall and lock stall as fractions of dispatch span"></div>
+        <div class="callout bound" id="overlap-callout">
+          <h4>Serialization / 串行化</h4>
+          <p>Waiting for data.js…</p>
+        </div>
+        <div class="notes" id="overlap-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= 06 BUBBLE BUDGET ================= -->
+    <section class="section" id="bubble" aria-labelledby="bubble-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">06 · Static schedule</p>
+          <h2 id="bubble-h">Bubble budget <span class="zh">气泡预算</span></h2>
+          <p class="section-desc">
+            Static per-call cycle budget split into <strong>steady, scheduler gap and ramp</strong>.
+            It is a compiler-side estimate; measured stalls live in the trace sections above.
+            <br><span class="zh">编译器侧每次调用的周期预算（稳态 / 调度空隙 / ramp），不是实测 stall。</span>
+          </p>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="bubble-title">Static bubble budget</h3>
+            <p id="bubble-subtitle">cycles per call (stacked)</p>
+          </div>
+          <span class="tag">stacked bars · cycles</span>
+        </div>
+        <div id="chart-bubble" class="chart chart-bubble chart-narrow" role="img" aria-label="Stacked static bubble budget bars per loop"></div>
+        <div class="notes" id="bubble-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= 07 BARS ================= -->
     <section class="section" id="bars" aria-labelledby="bars-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">03 · Aggregates</p>
+          <p class="section-kicker">07 · Aggregates</p>
           <h2 id="bars-h">Bars <span class="zh">柱状图</span></h2>
           <p class="section-desc">
             Grouped by default; <strong>stacked</strong> when the payload says so. Legends and y-axis
@@ -422,7 +593,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <section class="section" id="line" aria-labelledby="line-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">04 · Scaling</p>
+          <p class="section-kicker">08 · Scaling</p>
           <h2 id="line-h">Line <span class="zh">折线图</span></h2>
           <p class="section-desc">
             Points plus a horizontal <code>markLine</code> for each payload annotation; x/y labels are
@@ -449,7 +620,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <section class="section" id="histogram" aria-labelledby="hist-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">05 · Distribution</p>
+          <p class="section-kicker">09 · Distribution</p>
           <h2 id="hist-h">Histogram <span class="zh">直方图</span></h2>
           <p class="section-desc">
             Every bin is a bar; x labels are cycle ranges, y is the window count.
@@ -474,7 +645,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <section class="section" id="data" aria-labelledby="data-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">06 · Provenance</p>
+          <p class="section-kicker">10 · Provenance</p>
           <h2 id="data-h">Data &amp; build <span class="zh">数据与构建</span></h2>
           <p class="section-desc">
             Generated from <code>docs/viz/data/*.viz.json</code> by <code>docs/viz/web/build.py</code>.

@@ -69,6 +69,9 @@ def analyze(
             slots[k] = slots.get(k, 0) + int(v) * iters
         for k, v in (loop.get("ports") or {}).items():
             ports[k] = ports.get(k, 0) + int(v) * iters
+    total_ops = sum(slots.values())
+    if ops is None:
+        ops = total_ops
     slot_util = {k: (round(v / cycles, 4) if cycles else 0.0) for k, v in slots.items()}
     busiest_slot = max(slot_util, key=slot_util.get) if slot_util else None
     vliw = {
@@ -116,20 +119,29 @@ def analyze(
     ddr_bpc = machine_mod.bytes_per_cycle(machine, "ddr_read")
     ddr_sol = round(bytes_moved / (cycles * ddr_bpc), 4) if (bytes_moved and cycles) else None
 
+    issue_width = len(machine["slots"])
+    issue_sol = round(total_ops / (cycles * issue_width), 4) if cycles else None
     ratios = {k: v for k, v in (("slot", slot_sol), ("mac", mac_sol), ("ddr", ddr_sol)) if v is not None}
     bound = max(ratios, key=ratios.get) if ratios else None
-    sol = {"slot": slot_sol, "mac": mac_sol, "ddr": ddr_sol, "bound": bound}
+    latency_bound = bool(ratios) and max(ratios.values()) < 0.6
+    sol = {"slot": slot_sol, "compute": slot_sol, "issue": issue_sol,
+           "latency_bound": latency_bound,
+           "mac": mac_sol, "ddr": ddr_sol, "ops_per_cycle": round(total_ops / cycles, 4) if cycles else None,
+           "bound": bound}
 
     # --- roofline -----------------------------------------------------------
     roofline = None
-    if macs and bytes_moved and cycles:
-        intensity = macs / bytes_moved
-        achieved = macs / cycles
-        roof = min(peak_mac, ddr_bpc * intensity)
+    roof_ops = macs if macs else ops
+    if roof_ops and bytes_moved and cycles:
+        intensity = roof_ops / bytes_moved
+        achieved = roof_ops / cycles
+        compute_ceiling = peak_mac if macs else float(issue_width)
+        roof = min(compute_ceiling, ddr_bpc * intensity)
         roofline = {
             "ops_per_byte": round(intensity, 4),
             "ops_per_cycle": round(achieved, 4),
             "roof": round(roof, 4),
+            "compute_ceiling": round(compute_ceiling, 4),
             "distance": round(roof / achieved, 4) if achieved else None,
         }
 

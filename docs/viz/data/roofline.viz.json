@@ -1,0 +1,48 @@
+{
+  "kind": "roofline",
+  "notes": [],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "ceilings": [
+      {
+        "name": "issue width (7)",
+        "type": "flat",
+        "y": 7.0
+      },
+      {
+        "name": "DDR read (27.6 B/cyc)",
+        "slope": 27.6,
+        "type": "slope"
+      }
+    ],
+    "distance": 4.5012,
+    "points": [
+      {
+        "bound": "latency",
+        "intensity": 0.231,
+        "name": "kernel",
+        "throughput": 1.4162
+      }
+    ],
+    "x_label": "ops per byte",
+    "y_label": "ops per cycle"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "ops/byte vs ops/cycle",
+  "title": "Roofline",
+  "units": {
+    "x": "ops/byte",
+    "y": "ops/cycle"
+  }
+}

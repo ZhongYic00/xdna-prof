@@ -11,6 +11,7 @@ import json
 import statistics
 from pathlib import Path
 
+from xdna_prof import analysis
 from xdna_pti import trace, viz
 
 VIZ = Path("/tmp/viz")
@@ -39,7 +40,9 @@ def main() -> int:
     (OUT / "data" / "trace_1core.json").write_text(json.dumps(trep, indent=2, sort_keys=True))
 
     for kind, fn in (("timeline", viz.trace_timeline), ("flame", viz.trace_flame),
-                     ("histogram", viz.trace_histogram)):
+                     ("histogram", viz.trace_histogram),
+                     ("activity_timeline", viz.activity_timeline),
+                     ("overlap", viz.overlap_bars)):
         data = fn(trep)
         (OUT / "data" / f"trace_1core_{kind}.viz.json").write_text(json.dumps(data, indent=2, sort_keys=True))
 
@@ -48,9 +51,13 @@ def main() -> int:
             ("turbo", json.loads((VIZ / "turbo.json").read_text()))]
     (OUT / "data" / "pmode.viz.json").write_text(json.dumps(viz.profile_bars(arms), indent=2, sort_keys=True))
 
-    # VLIW stacked bars
+    # VLIW stacked bars + SOL/roofline/bubble
     sched = json.loads(Path("/tmp/m1_gelu_sched.json").read_text())
     (OUT / "data" / "vliw.viz.json").write_text(json.dumps(viz.vliw_bars(sched), indent=2, sort_keys=True))
+    an = analysis.analyze(sched, bytes_moved=2048, measured_cycles=334)
+    (OUT / "data" / "sol.viz.json").write_text(json.dumps(viz.sol_bars(an), indent=2, sort_keys=True))
+    (OUT / "data" / "roofline.viz.json").write_text(json.dumps(viz.roofline(an), indent=2, sort_keys=True))
+    (OUT / "data" / "bubble.viz.json").write_text(json.dumps(viz.bubble_bars(sched), indent=2, sort_keys=True))
 
     # readback line
     m = _median_tsv(VIZ / "overhead.tsv")

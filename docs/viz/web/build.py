@@ -28,13 +28,18 @@ DATA_DIR = HERE.parent / "data"
 DEFAULT_OUT = HERE / "data.js"
 
 SCHEMA = "xdna.viz/v1"
-KINDS = ("timeline", "flame", "bars", "line", "histogram")
+KINDS = ("timeline", "flame", "bars", "line", "histogram", "roofline")
 
 # Presentation order used by the dashboard; unknown datasets are appended
 # alphabetically so adding a new export keeps working without editing this file.
 ORDER = (
     "trace_1core_timeline",
     "trace_1core_flame",
+    "sol",
+    "roofline",
+    "trace_1core_activity_timeline",
+    "trace_1core_overlap",
+    "bubble",
     "trace_1core_histogram",
     "pmode",
     "vliw",
@@ -95,8 +100,8 @@ def validate(name: str, doc: Any) -> None:
                 for field in ("start", "end", "value"):
                     _require(_is_number(iv.get(field)), name, f"interval.{field} must be numeric")
                 _require(iv["end"] >= iv["start"], name, "interval end < start")
-                _require(iv.get("category") in ("window", "suspect"), name,
-                         "interval.category must be window|suspect")
+                _require(isinstance(iv.get("category"), str) and iv["category"],
+                         name, "interval.category must be a non-empty string (palette key)")
         dom = payload.get("x_domain")
         _require(isinstance(dom, list) and len(dom) == 2 and all(map(_is_number, dom)),
                  name, "timeline.x_domain must be [min, max]")
@@ -112,6 +117,25 @@ def validate(name: str, doc: Any) -> None:
                 walk(child, f"{path}.children[]")
 
         walk(root, "root")
+    elif kind == "roofline":
+        points = payload.get("points")
+        ceilings = payload.get("ceilings")
+        _require(isinstance(points, list) and points, name, "roofline.points is empty")
+        for point in points:
+            _require(isinstance(point, dict), name, "roofline point must be an object")
+            for field in ("intensity", "throughput"):
+                _require(_is_number(point.get(field)), name, f"roofline point.{field} must be numeric")
+        _require(isinstance(ceilings, list) and ceilings, name, "roofline.ceilings is empty")
+        for ceiling in ceilings:
+            _require(isinstance(ceiling, dict), name, "roofline ceiling must be an object")
+            _require(ceiling.get("type") in ("flat", "slope"), name,
+                     "roofline ceiling.type must be flat|slope")
+            if ceiling["type"] == "flat":
+                _require(_is_number(ceiling.get("y")), name, "flat ceiling.y must be numeric")
+            else:
+                _require(_is_number(ceiling.get("slope")), name, "slope ceiling.slope must be numeric")
+        if payload.get("distance") is not None:
+            _require(_is_number(payload["distance"]), name, "roofline.distance must be numeric or null")
     elif kind == "bars":
         _require(isinstance(payload.get("categories"), list), name, "bars.categories required")
         series = payload.get("series")
@@ -159,6 +183,10 @@ def summarize(doc: dict[str, Any]) -> str:
                 suspects += 1
             stack.extend(node.get("children") or [])
         return f"flame     {nodes} nodes / {suspects} suspect"
+    if kind == "roofline":
+        p = payload
+        return (f"roofline  {len(p.get('points') or [])} point(s) / "
+                f"{len(p.get('ceilings') or [])} ceilings")
     if kind == "bars":
         p = payload
         return (f"bars      {len(p['categories'])} categories / {len(p['series'])} series / "

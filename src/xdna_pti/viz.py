@@ -186,6 +186,109 @@ def readback_line(points: list[dict], *, fitted_us: float | None = None) -> dict
                      units={"x": "reads", "y": "us"})
 
 
+def sol_bars(analysis: dict) -> dict:
+    s = analysis["sol"]
+    cats = ["compute (busiest slot)", "memory (DDR)", "issue (7 slots)"]
+    vals = [s.get("compute"), s.get("ddr"), s.get("issue")]
+    sub = ("latency-bound: no resource >50%" if s.get("latency_bound")
+           else f"bound = {s.get('bound')}")
+    return _envelope("bars", "Speed of light", f"{sub} · measured cycles",
+                     {"categories": cats, "series": [{"name": "SOL", "values": vals}],
+                      "y_label": "fraction of peak"},
+                     notes=["compute = busiest VLIW slot / cycles",
+                            "memory = bytes / (cycles * 27.6 B/cyc) on this machine",
+                            "issue = all slot ops / (cycles * 7); low issue with no slot >50% means latency-bound",
+                            "a 100% bar is the hardware ceiling, not an achievable design target"])
+
+
+def roofline(analysis: dict) -> dict:
+    r = analysis["roofline"]
+    if not r:
+        return _envelope("roofline", "Roofline", "no shape inputs", {"points": [], "ceilings": []})
+    s = analysis["sol"]
+    return _envelope("roofline", "Roofline", "ops/byte vs ops/cycle",
+                     {"points": [{"name": "kernel", "intensity": r["ops_per_byte"],
+                                  "throughput": r["ops_per_cycle"],
+                                  "bound": "latency" if s.get("latency_bound") else s.get("bound")}],
+                      "ceilings": [{"name": "issue width (7)", "type": "flat", "y": 7.0},
+                                   {"name": "DDR read (27.6 B/cyc)", "type": "slope", "slope": 27.6}],
+                      "x_label": "ops per byte", "y_label": "ops per cycle",
+                      "distance": r["distance"]},
+                     units={"x": "ops/byte", "y": "ops/cycle"})
+
+
+def bubble_bars(sched: dict) -> dict:
+    loops = [l for l in sched["loops"] if int(l.get("depth", 0)) <= 1 and l.get("ii")]
+    cats, ramp, gap, steady = [], [], [], []
+    for l in loops:
+        ii = int(l["ii"])
+        iters = int(l.get("effective_iters") or 0)
+        full = l["function"]
+        short = "km_gelu_lut" if "gelu_lut" in full else ("km_gelu_tab" if "gelu_tab" in full else full[:24])
+        cats.append(f"{short} II={ii}")
+        steady.append(ii * iters)
+        ramp.append(int(l.get("prologue_cycles") or 0) + int(l.get("epilogue_bundles") or 0))
+        gap.append(max(0, ii - int(l.get("bound") or 0)) * iters)
+    return _envelope("bars", "Static bubble budget", "cycles per call (stacked)",
+                     {"categories": cats,
+                      "series": [{"name": "steady II*iters", "values": steady},
+                                 {"name": "scheduler gap", "values": gap},
+                                 {"name": "ramp", "values": ramp}],
+                      "stacked": True, "y_label": "cycles"},
+                     notes=["static only; measured stalls are in the trace coverage chart"])
+
+
+def activity_timeline(trace_report: dict, dispatch: int = 0) -> dict:
+    """Windows + DMA/vector/stall busy intervals for one dispatch (relative ns)."""
+    hz = trace_report["clock"]["hz"]
+    act = None
+    for a in trace_report.get("activity", []):
+        if str(dispatch) in a:
+            act = a[str(dispatch)]
+            break
+    if not act:
+        return _envelope("timeline", "Activity timeline", "no activity spans", {"tracks": [], "x_domain": [0, 0]})
+    lo, hi = act["span"]
+    colors = {"windows": "window", "dma": "dispatch", "vector": "vector",
+              "mem_stall": "suspect", "lock_stall": "mv"}
+    tracks = []
+    for name, spans in act["tracks"].items():
+        tracks.append({"id": name, "label": name, "intervals": [
+            {"id": f"{name}-{i}", "start": round(a / hz * 1e9, 3),
+             "end": round(b / hz * 1e9, 3), "label": name,
+             "category": colors.get(name, "window"), "value": round(b - a, 1)}
+            for i, (a, b) in enumerate(spans)]})
+    # windows track from slices of this dispatch
+    win = [s for s in trace_report["slices"] if s.get("dispatch") == dispatch]
+    if win:
+        tracks.insert(0, {"id": "windows", "label": "kernel windows", "intervals": [
+            {"id": f"w-{i}", "start": round((s["start_cycle"] - lo) / hz * 1e9, 3),
+             "end": round((s["end_cycle"] - lo) / hz * 1e9, 3),
+             "label": f"call {i}", "category": "window", "value": round(s["cycles"], 1)}
+            for i, s in enumerate(win)]})
+    end = (hi - lo) / hz * 1e9
+    return _envelope("timeline", "Activity timeline",
+                     "windows, DMA, vector, stalls for one dispatch",
+                     {"tracks": tracks, "x_domain": [0, round(end, 3)], "x_label": "time (ns)"},
+                     units={"x": "ns"},
+                     notes=["merged busy intervals per class; labels: dma=PORT_RUNNING_0/1, vector=INSTR_VECTOR",
+                            "overlap = DMA and vector busy at the same time (latency hiding)"])
+
+
+def overlap_bars(trace_report: dict) -> dict:
+    cov = trace_report.get("coverage") or []
+    if not cov:
+        return _envelope("bars", "Latency hiding", "no coverage", {"categories": [], "series": []})
+    c = cov[0]
+    cats = ["windows", "DMA", "vector", "vector∩DMA", "mem stall", "lock stall"]
+    vals = [c["windows"], c["dma"], c["vector"], c["overlap_vector_dma"], c["mem_stall"], c["lock_stall"]]
+    return _envelope("bars", "Latency hiding / coverage", f"dispatch {c['dispatch']}, {c['span_cycles']} cycles",
+                     {"categories": cats, "series": [{"name": "fraction of span", "values": vals}],
+                      "y_label": "fraction of dispatch span"},
+                     notes=["vector∩DMA is the part where memory and compute genuinely overlap",
+                            "a low overlap with high DMA+vector means the streams serialize instead of hiding latency"])
+
+
 def coverage_bars(rows: list[dict]) -> dict:
     return _envelope("bars", "Trace completeness", "expected = workers x 64 calls",
                      {"categories": [r["label"] for r in rows],

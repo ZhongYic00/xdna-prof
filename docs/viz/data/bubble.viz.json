@@ -1,0 +1,53 @@
+{
+  "kind": "bars",
+  "notes": [
+    "static only; measured stalls are in the trace coverage chart"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "categories": [
+      "km_gelu_lut II=2",
+      "km_gelu_tab II=14"
+    ],
+    "series": [
+      {
+        "name": "steady II*iters",
+        "values": [
+          22,
+          182
+        ]
+      },
+      {
+        "name": "scheduler gap",
+        "values": [
+          0,
+          52
+        ]
+      },
+      {
+        "name": "ramp",
+        "values": [
+          25,
+          85
+        ]
+      }
+    ],
+    "stacked": true,
+    "y_label": "cycles"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "cycles per call (stacked)",
+  "title": "Static bubble budget",
+  "units": {}
+}

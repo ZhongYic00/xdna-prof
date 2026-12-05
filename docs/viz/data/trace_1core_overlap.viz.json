@@ -1,0 +1,47 @@
+{
+  "kind": "bars",
+  "notes": [
+    "vector\u2229DMA is the part where memory and compute genuinely overlap",
+    "a low overlap with high DMA+vector means the streams serialize instead of hiding latency"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "categories": [
+      "windows",
+      "DMA",
+      "vector",
+      "vector\u2229DMA",
+      "mem stall",
+      "lock stall"
+    ],
+    "series": [
+      {
+        "name": "fraction of span",
+        "values": [
+          0.8992,
+          0.3644,
+          0.4768,
+          0.1648,
+          0.0508,
+          0.0106
+        ]
+      }
+    ],
+    "y_label": "fraction of dispatch span"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "dispatch 0, 23760.0 cycles",
+  "title": "Latency hiding / coverage",
+  "units": {}
+}
