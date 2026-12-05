@@ -334,15 +334,15 @@ def fig_flame(out: Path, trace: Path):
 
 def fig_coverage(out: Path, reps: list[Path]):
     rows = []
-    for label, path, expected in (("1 worker", reps[0], 64), ("2 workers", reps[1], 128),
-                                  ("8 workers", reps[2], 512)):
+    for label, path, expected in (("1", reps[0], 64), ("2", reps[1], 128),
+                                  ("4", reps[2], 256), ("8", reps[3], 512),
+                                  ("8 rotate", reps[4], 512)):
         d = json.loads(path.read_text())
-        runs = len({s.get("dispatch", 0) for s in d["slices"]}) or 1
-        got = d["summary"]["count"] / runs
+        got = d["summary"]["count"]
         rows.append((label, expected, got))
     img, d = _canvas("Trace completeness: captured windows per dispatch",
                      "expected = workers x 64 calls; 8-worker trace drops most packets (<=4 southbound streams)")
-    *_, (sy, sx) = _axes(d, len(rows) * 2, 550, xlabel="", ylabel="windows per dispatch",
+    *_, (sy, sx) = _axes(d, len(rows) * 2, 550, xlabel="", ylabel="windows captured",
                          xticks=[i * 2 + 0.5 for i in range(len(rows))],
                          xticklabels=[r[0] for r in rows],
                          yticks=[0, 100, 200, 300, 400, 500])
@@ -352,8 +352,8 @@ def fig_coverage(out: Path, reps: list[Path]):
         d.rectangle([x + 5, sy(got), x + 40, sy(0)], fill=C_BLUE if got >= exp else C_RED)
         d.text((x - 22, sy(exp) - 16), str(exp), font=_font(10), fill=C_GREY, anchor="ma")
         d.text((x + 22, sy(got) - 16), str(int(got)), font=_font(10), fill=FG, anchor="ma")
-    d.text((PAD_L, H - 12), "grey = expected, colour = captured (blue complete, red lossy). 2-worker works only "
-                            "with --lateral; 8-worker is 23% complete.", font=_font(11), fill=C_GREY)
+    d.text((PAD_L, H - 12), "grey = expected, colour = captured (blue complete, red lossy). "
+                            "8 workers only work as 2x4 rotate with --lateral (508/512).", font=_font(11), fill=C_GREY)
     img.save(out / "trace_coverage.png")
 
 
@@ -383,7 +383,8 @@ def main() -> int:
     if rep:
         fig_hist(out, rep)
         fig_flame(out, rep)
-    cov = [viz / "trace_meta2.json", viz / "tr_lateral.json", viz / "tr8_lat.json"]
+    cov = [viz / "trace_meta2.json", viz / "tr_lateral.json", viz / "h4z.json",
+           viz / "tr8_lat.json", viz / "hrz.json"]
     if all(p.exists() for p in cov):
         fig_coverage(out, cov)
     print("wrote:", sorted(p.name for p in out.glob("*.png")))

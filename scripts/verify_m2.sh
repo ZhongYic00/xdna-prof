@@ -94,4 +94,28 @@ EOF
   [ -x "$LOCK" ] && "$LOCK" release >/dev/null || true
 fi
 
+echo "[5/5] 8-worker rotate (optional, XDNA_HW_ROTATE=1)"
+if [ "${XDNA_HW_ROTATE:-0}" != "1" ]; then
+  echo "  skipped"
+else
+  LOCK="$HOME/Packages/NPU/tools/npu_lock.sh"
+  [ -x "$LOCK" ] && "$LOCK" acquire "xdna-prof-verify-m2rot" >/dev/null
+  trap '[ -x "$LOCK" ] && "$LOCK" release >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+  cd "$HOME/Github/artlite"
+  "$BIN" trace --size 4194304 --lateral --rotate 2 --worker-count 8 \
+    --out "$tmp/rot.json" --no-print -- \
+    "$PY" -c "import numpy as np; from ml_dtypes import bfloat16; from tests.operators.elementwise import GeluOperator; \
+op=GeluOperator(size=8*64*512, num_columns=8, tile_size=512).compile(); op.run(np.zeros(8*64*512, dtype=bfloat16))"
+  "$PY" - "$tmp/rot.json" <<'EOF'
+import json, sys
+rep = json.load(open(sys.argv[1]))
+assert len(rep["tiles"]) == 8, rep["tiles"]
+assert rep["summary"]["count"] >= 480, rep["summary"]
+assert rep["summary"]["median_clean"] is not None
+print(f"  ok: {rep['summary']['count']}/512 windows, {len(rep['tiles'])} tiles, "
+      f"clean median {rep['summary']['median_clean']}")
+EOF
+  [ -x "$LOCK" ] && "$LOCK" release >/dev/null || true
+fi
+
 echo "M2 PASS"

@@ -112,8 +112,9 @@ Routing/completeness (measured):
 - four workers: `--lateral`, **249/256 (97%)** captured, but marker loss leaves
   only 53 clean pairings.
 - eight workers in one pass: `--lateral`, 119/512 (23%), not usable.
-- eight workers via `--rotate 2 --worker-count 8 --lateral`: **508/512 (99.2%)**
-  captured across 8 trace tiles; 366 clean pairings, `median_clean=334`.
+- eight workers via `--rotate 2 --worker-count 8 --lateral`: **494-508/512
+  (97-99%)** captured across 8 trace tiles; clean pairings 366+,
+  `median_clean=333-334`.
 Lossy tiles are flagged (`W_TRACE_IMBALANCE`, `W_SUSPECT_PAIRING`) and excluded
 from `median_clean`; raw widths of suspect windows are not kernel time.
 - `--rotate --worker-count N` uses `skip:M:first:N` groups; 2x1 on a 2-core design
