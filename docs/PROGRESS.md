@@ -50,6 +50,12 @@ ls docs/figures
 - 详细实测：[2026-12-05-xdna-prof-validation.md](../../docs/notes/2026-12-05-xdna-prof-validation.md)（工作区笔记）。
 - 计划与落地状态：[2026-12-04-xdna-profiling-tooling-plan.md](../../docs/notes/2026-12-04-xdna-profiling-tooling-plan.md)。
 
+## 一致性审计
+
+`scripts/audit_viz.py`：**45 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
+SOL/roofline 公式、lanes↔coverage、launches、bubble 47/267、pmode、readback）。
+详见 [AUDIT.md](AUDIT.md)。
+
 ## 已知限制
 
 - trace 的 `col,row` 是 mlir-aie packet id，不是物理 tile 坐标。

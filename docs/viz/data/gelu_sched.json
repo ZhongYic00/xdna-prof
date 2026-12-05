@@ -1,0 +1,183 @@
+{
+  "env": {
+    "machine": {
+      "clock_hz": 1810000000,
+      "name": "aie2p-strix-point",
+      "schema": "xdna.machine/v1",
+      "sha256": "a90ac74ca85a05492b4a24708c2832a4d8534ede7486a14f371055874744e920"
+    },
+    "source": {
+      "path": "/home/zyc/.cache/artlite/tc-f7c587041fe8/rtc_beb1b8b8ca86eb10/kernel.cc",
+      "sha256": "197b5bac97d26131554cda896c3c817eb6950ab2e1e95a981fd9c241ad624b72"
+    },
+    "tool": "xdna-sched/0.1.0",
+    "toolchain": {
+      "artlite_commit": "5d93045d",
+      "llvm_aie": "22.0.0.2026112001+ec5614f1",
+      "mlir_aie": "1.4.6.dev63+g0f76700"
+    }
+  },
+  "functions": [
+    {
+      "bundles": 19,
+      "code_bytes": 80,
+      "index": 0,
+      "name": "gelu_lut_bf16_512",
+      "stack_bytes": 64
+    },
+    {
+      "bundles": 27,
+      "code_bytes": 256,
+      "index": 1,
+      "name": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+      "stack_bytes": 0
+    },
+    {
+      "bundles": 99,
+      "code_bytes": 640,
+      "index": 2,
+      "name": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+      "stack_bytes": 0
+    }
+  ],
+  "loops": [
+    {
+      "binding": [
+        "mv"
+      ],
+      "body_bundles": 2,
+      "body_bytes": 32,
+      "bound": 2,
+      "bundle_fill": 2.0,
+      "bundles": 2,
+      "calls": [],
+      "cycles": 47,
+      "depth": 1,
+      "early_exit": false,
+      "effective_iters": 11,
+      "epilogue_bundles": 13,
+      "function": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+      "header": ".LBB1_1",
+      "hw_iters": 11,
+      "ii": 2,
+      "line": 74,
+      "nop_density": 0.6667,
+      "ns": 6,
+      "parent": null,
+      "ports": {
+        "ada": 0,
+        "dwm": 0,
+        "lck": 0,
+        "qrs": 1,
+        "qwa": 0,
+        "qwb": 1,
+        "rm": 0,
+        "wm": 1
+      },
+      "pressure": {
+        "ada": 0,
+        "alu": 0,
+        "dwm": 0,
+        "lck": 0,
+        "lda": 0,
+        "ldb": 1,
+        "mv": 2,
+        "qrs": 1,
+        "qwa": 0,
+        "qwb": 1,
+        "rm": 0,
+        "st": 1,
+        "vec": 0,
+        "wm": 1
+      },
+      "prologue_bundles": 12,
+      "prologue_cycles": 12,
+      "reload_bytes": 0,
+      "reloads": 0,
+      "sched": "post-RA",
+      "slots": {
+        "alu": 0,
+        "lda": 0,
+        "ldb": 1,
+        "lng": 0,
+        "mv": 2,
+        "st": 1,
+        "vec": 0
+      },
+      "spill_bytes": 0,
+      "spills": 0,
+      "trip_count": 16,
+      "zol": true
+    },
+    {
+      "binding": [
+        "ada"
+      ],
+      "body_bundles": 14,
+      "body_bytes": 128,
+      "bound": 10,
+      "bundle_fill": 2.3571,
+      "bundles": 14,
+      "calls": [],
+      "cycles": 267,
+      "depth": 1,
+      "early_exit": false,
+      "effective_iters": 13,
+      "epilogue_bundles": 38,
+      "function": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+      "header": ".LBB2_1",
+      "hw_iters": 13,
+      "ii": 14,
+      "line": 37,
+      "nop_density": 0.1316,
+      "ns": 4,
+      "parent": null,
+      "ports": {
+        "ada": 10,
+        "dwm": 0,
+        "lck": 0,
+        "qrs": 8,
+        "qwa": 7,
+        "qwb": 9,
+        "rm": 6,
+        "wm": 1
+      },
+      "pressure": {
+        "ada": 10,
+        "alu": 0,
+        "dwm": 0,
+        "lck": 0,
+        "lda": 2,
+        "ldb": 9,
+        "mv": 9,
+        "qrs": 8,
+        "qwa": 7,
+        "qwb": 9,
+        "rm": 6,
+        "st": 6,
+        "vec": 7,
+        "wm": 1
+      },
+      "prologue_bundles": 47,
+      "prologue_cycles": 47,
+      "reload_bytes": 0,
+      "reloads": 0,
+      "sched": "post-RA",
+      "slots": {
+        "alu": 0,
+        "lda": 2,
+        "ldb": 9,
+        "lng": 0,
+        "mv": 9,
+        "st": 6,
+        "vec": 7
+      },
+      "spill_bytes": 0,
+      "spills": 0,
+      "trip_count": 16,
+      "zol": true
+    }
+  ],
+  "schema": "xdna.sched/v1",
+  "warnings": []
+}
