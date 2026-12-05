@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Build ``data.js`` for the offline XDNA viz dashboard.
+
+Reads every ``docs/viz/data/*.viz.json`` file (``xdna.viz/v1``), validates the
+envelope, and emits a single classic script assigning the datasets to
+``window.XDNA_VIZ``.  No network, no bundler, no hand editing.
+
+Usage:
+    python3 docs/viz/web/build.py            # write docs/viz/web/data.js
+    python3 docs/viz/web/build.py --check    # validate only, never write
+    python3 docs/viz/web/build.py --out foo  # write somewhere else
+
+The output is deterministic: rebuilding from unchanged JSON produces a
+byte-identical data.js (there is deliberately no build timestamp).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+DATA_DIR = HERE.parent / "data"
+DEFAULT_OUT = HERE / "data.js"
+
+SCHEMA = "xdna.viz/v1"
+KINDS = ("timeline", "flame", "bars", "line", "histogram")
+
+# Presentation order used by the dashboard; unknown datasets are appended
+# alphabetically so adding a new export keeps working without editing this file.
+ORDER = (
+    "trace_1core_timeline",
+    "trace_1core_flame",
+    "trace_1core_histogram",
+    "pmode",
+    "vliw",
+    "readback",
+    "coverage",
+)
+
+HEADER = """\
+/* eslint-disable */
+/*
+ * GENERATED FILE - do not edit by hand.
+ * Source : docs/viz/data/*.viz.json  (interface: docs/viz/README.md, schema.v1.json)
+ * Builder: python3 docs/viz/web/build.py
+ *
+ * Classic script (file:// friendly): defines window.XDNA_VIZ with all
+ * xdna.viz/v1 datasets keyed by their export file stem.
+ */
+"""
+
+
+class BuildError(Exception):
+    """Invalid input dataset."""
+
+
+def _fail(name: str, message: str) -> None:
+    raise BuildError(f"{name}: {message}")
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _require(cond: bool, name: str, message: str) -> None:
+    if not cond:
+        _fail(name, message)
+
+
+def validate(name: str, doc: Any) -> None:
+    """Cheap structural checks; not a full JSON-Schema implementation."""
+    _require(isinstance(doc, dict), name, "top level must be an object")
+    for key in ("schema", "kind", "title", "palette", "payload"):
+        _require(key in doc, name, f"missing required key {key!r}")
+    _require(doc["schema"] == SCHEMA, name, f"schema must be {SCHEMA!r}")
+    _require(doc["kind"] in KINDS, name, f"unknown kind {doc['kind']!r}")
+    _require(isinstance(doc["title"], str) and doc["title"], name, "empty title")
+    _require(isinstance(doc["palette"], dict), name, "palette must be an object")
+    _require(isinstance(doc["payload"], dict), name, "payload must be an object")
+    payload = doc["payload"]
+    kind = doc["kind"]
+
+    if kind == "timeline":
+        tracks = payload.get("tracks")
+        _require(isinstance(tracks, list) and tracks, name, "timeline.tracks is empty")
+        for t in tracks:
+            _require(isinstance(t, dict), name, "track must be an object")
+            _require(isinstance(t.get("intervals"), list), name, "track.intervals must be a list")
+            for iv in t["intervals"]:
+                for field in ("start", "end", "value"):
+                    _require(_is_number(iv.get(field)), name, f"interval.{field} must be numeric")
+                _require(iv["end"] >= iv["start"], name, "interval end < start")
+                _require(iv.get("category") in ("window", "suspect"), name,
+                         "interval.category must be window|suspect")
+        dom = payload.get("x_domain")
+        _require(isinstance(dom, list) and len(dom) == 2 and all(map(_is_number, dom)),
+                 name, "timeline.x_domain must be [min, max]")
+    elif kind == "flame":
+        root = payload.get("root")
+        _require(isinstance(root, dict), name, "flame.root must be an object")
+
+        def walk(node: Any, path: str) -> None:
+            _require(isinstance(node, dict), name, f"{path} must be an object")
+            _require(isinstance(node.get("name"), str), name, f"{path}.name must be a string")
+            _require(_is_number(node.get("value")), name, f"{path}.value must be numeric")
+            for child in node.get("children") or []:
+                walk(child, f"{path}.children[]")
+
+        walk(root, "root")
+    elif kind == "bars":
+        _require(isinstance(payload.get("categories"), list), name, "bars.categories required")
+        series = payload.get("series")
+        _require(isinstance(series, list) and series, name, "bars.series is empty")
+        for s in series:
+            _require(isinstance(s.get("name"), str), name, "series.name must be a string")
+            _require(isinstance(s.get("values"), list), name, "series.values must be a list")
+            _require(len(s["values"]) == len(payload["categories"]), name,
+                     "series.values length != categories length")
+    elif kind == "line":
+        _require(isinstance(payload.get("x"), list), name, "line.x required")
+        series = payload.get("series")
+        _require(isinstance(series, list) and series, name, "line.series is empty")
+        for s in series:
+            _require(isinstance(s.get("points"), list), name, "series.points must be a list")
+            for point in s["points"]:
+                _require(isinstance(point, list) and len(point) == 2 and all(map(_is_number, point)),
+                         name, "line point must be [x, y]")
+        for a in payload.get("annotations") or []:
+            _require(_is_number(a.get("y")), name, "annotation.y must be numeric")
+    elif kind == "histogram":
+        bins = payload.get("bins")
+        _require(isinstance(bins, list) and bins, name, "histogram.bins is empty")
+        for b in bins:
+            for field in ("x0", "x1", "count"):
+                _require(_is_number(b.get(field)), name, f"bin.{field} must be numeric")
+
+
+def summarize(doc: dict[str, Any]) -> str:
+    kind = doc["kind"]
+    payload = doc["payload"]
+    if kind == "timeline":
+        tracks = payload["tracks"]
+        intervals = sum(len(t["intervals"]) for t in tracks)
+        suspects = sum(1 for t in tracks for i in t["intervals"] if i["category"] == "suspect")
+        return f"timeline  {len(tracks)} tracks / {intervals} intervals / {suspects} suspect"
+    if kind == "flame":
+        nodes = 0
+        suspects = 0
+        stack = [payload["root"]]
+        while stack:
+            node = stack.pop()
+            nodes += 1
+            if (node.get("meta") or {}).get("suspect"):
+                suspects += 1
+            stack.extend(node.get("children") or [])
+        return f"flame     {nodes} nodes / {suspects} suspect"
+    if kind == "bars":
+        p = payload
+        return (f"bars      {len(p['categories'])} categories / {len(p['series'])} series / "
+                f"{'stacked' if p.get('stacked') else 'grouped'}")
+    if kind == "line":
+        p = payload
+        points = sum(len(s["points"]) for s in p["series"])
+        return f"line      {len(p['series'])} series / {points} points / {len(p.get('annotations') or [])} annotations"
+    if kind == "histogram":
+        return f"histogram {len(payload['bins'])} bins"
+    return kind
+
+
+def load_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    files = sorted(DATA_DIR.glob("*.viz.json"))
+    if not files:
+        raise BuildError(f"no *.viz.json under {DATA_DIR}")
+
+    datasets: dict[str, Any] = {}
+    sources: list[dict[str, Any]] = []
+    for path in files:
+        name = path.name[: -len(".viz.json")]
+        try:
+            raw = path.read_bytes()
+            doc = json.loads(raw)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise BuildError(f"{path.name}: {exc}") from exc
+        validate(path.name, doc)
+        datasets[name] = doc
+        sources.append({
+            "name": path.name,
+            "bytes": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        })
+
+    ordered = {k: datasets[k] for k in ORDER if k in datasets}
+    for k in sorted(datasets):
+        ordered.setdefault(k, datasets[k])
+    return ordered, sources
+
+
+def render_js(datasets: dict[str, Any], sources: list[dict[str, Any]]) -> str:
+    canonical = json.dumps(datasets, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    meta = {
+        "schema": SCHEMA,
+        "generator": "docs/viz/web/build.py",
+        "digest": digest,
+        "datasets": len(datasets),
+        "sources": sources,
+    }
+    payload = json.dumps(datasets, ensure_ascii=False, indent=2, sort_keys=False)
+    meta_js = json.dumps(meta, ensure_ascii=False, indent=2, sort_keys=False)
+    return (
+        f"{HEADER}\n"
+        f"window.XDNA_VIZ = {payload};\n\n"
+        f"window.XDNA_VIZ_BUILD = {meta_js};\n"
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", default=str(DEFAULT_OUT), help="output path (default: data.js)")
+    parser.add_argument("--check", action="store_true", help="validate inputs only; write nothing")
+    args = parser.parse_args(argv)
+
+    try:
+        datasets, sources = load_datasets()
+        js = render_js(datasets, sources)
+    except BuildError as exc:
+        print(f"build.py: error: {exc}", file=sys.stderr)
+        return 1
+
+    out = Path(args.out)
+    print(f"xdna.viz build  ({len(datasets)} datasets, {sum(s['bytes'] for s in sources)} bytes of JSON)")
+    for name, doc in datasets.items():
+        print(f"  {name:24s} {summarize(doc)}")
+    if args.check:
+        print("check only: inputs valid, nothing written")
+        return 0
+    out.write_text(js, encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

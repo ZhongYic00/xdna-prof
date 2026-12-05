@@ -64,12 +64,15 @@ def main() -> int:
 
     # coverage bars
     rows = []
-    for label, path, expected in (("1 worker", VIZ / "trace_meta2.json", 64),
-                                  ("2 workers", VIZ / "tr_lateral.json", 128),
-                                  ("8 workers", VIZ / "tr8_lat.json", 512)):
+    for label, path, expected, per_run in (("1", VIZ / "trace_meta2.json", 64, True),
+                                           ("2", VIZ / "tr_lateral.json", 128, False),
+                                           ("4", VIZ / "h4z.json", 256, False),
+                                           ("8", VIZ / "tr8_lat.json", 512, False),
+                                           ("8 rotate", VIZ / "hrz.json", 512, False)):
         rep = json.loads(path.read_text())
         disp = len({s.get("dispatch", 0) for s in rep["slices"]}) or 1
-        rows.append({"label": label, "expected": expected, "captured": rep["summary"]["count"] // disp})
+        got = rep["summary"]["count"] // disp if per_run else rep["summary"]["count"]
+        rows.append({"label": label, "expected": expected, "captured": got})
     (OUT / "data" / "coverage.viz.json").write_text(
         json.dumps(viz.coverage_bars(rows), indent=2, sort_keys=True))
 

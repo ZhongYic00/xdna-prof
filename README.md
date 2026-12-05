@@ -14,6 +14,8 @@ problem.
 
 PC sampling and the host-anchored clock model remain M4 / artlite C++ work.
 
+**Web dashboard:** `docs/viz/web/index.html` (offline, double-click; ECharts + d3-flame-graph, all data embedded). Rebuild: `python3 docs/viz/web/build.py`. One-page progress: `docs/PROGRESS.md` and `docs/figures/dashboard.png`.
+
 Design notes live in the AIE workspace:
 `~/Packages/NPU/docs/notes/2026-12-04-xdna-profiling-tooling-plan.md`.
 
