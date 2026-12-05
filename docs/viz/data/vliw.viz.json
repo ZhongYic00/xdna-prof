@@ -1,0 +1,74 @@
+{
+  "kind": "bars",
+  "notes": [
+    "static report; no device"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "categories": [
+      "km_gelu_lut II=2",
+      "km_gelu_tab II=14"
+    ],
+    "series": [
+      {
+        "name": "lda",
+        "values": [
+          0.0,
+          0.1429
+        ]
+      },
+      {
+        "name": "ldb",
+        "values": [
+          0.5,
+          0.6429
+        ]
+      },
+      {
+        "name": "st",
+        "values": [
+          0.5,
+          0.4286
+        ]
+      },
+      {
+        "name": "vec",
+        "values": [
+          0.0,
+          0.5
+        ]
+      },
+      {
+        "name": "mv",
+        "values": [
+          1.0,
+          0.6429
+        ]
+      },
+      {
+        "name": "alu",
+        "values": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "stacked": true,
+    "y_label": "utilisation"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "ops per body / II (stacked)",
+  "title": "VLIW slot utilisation",
+  "units": {}
+}

@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema
-from xdna_pti import __version__, metrics, pmode, trace
+from xdna_pti import __version__, metrics, pmode, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -149,6 +149,39 @@ def _cmd_trace(args: argparse.Namespace) -> int:
     return 0 if rep["summary"]["count"] else 6
 
 
+def _cmd_viz(args: argparse.Namespace) -> int:
+    try:
+        rep = json.loads(Path(args.trace).read_text())
+    except Exception as exc:
+        print(f"xdna-prof viz: {exc}", file=sys.stderr)
+        return 6
+    if rep.get("schema") != "xdna.trace/v1":
+        print("xdna-prof viz: --trace needs an xdna.trace/v1 report", file=sys.stderr)
+        return 2
+    if args.kind == "timeline":
+        out = viz.trace_timeline(rep)
+    elif args.kind == "flame":
+        out = viz.trace_flame(rep)
+    elif args.kind == "hist":
+        out = viz.trace_histogram(rep)
+    else:
+        print(f"xdna-prof viz: unknown kind {args.kind}", file=sys.stderr)
+        return 2
+    with (_SCHEMAS / "xdna.viz.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(out, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof viz: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out == "-":
+        print(json.dumps(out, indent=2, sort_keys=True))
+    elif args.out:
+        Path(args.out).write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if not args.no_print:
+        print(f"{out['kind']}: {out['title']} -> {args.out}")
+    return 0
+
+
 def _cmd_sections(args: argparse.Namespace) -> int:
     for p in sorted(metrics._SECTION_DIR.glob("*.json")):
         sec = metrics.load_section(p.stem)
@@ -231,6 +264,13 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("sections", help="list built-in counter sections")
     s.set_defaults(func=_cmd_sections)
+
+    vz = sub.add_parser("viz", help="trace report -> xdna.viz/v1 (chart interface)")
+    vz.add_argument("--trace", required=True)
+    vz.add_argument("--kind", choices=("timeline", "flame", "hist"), default="timeline")
+    vz.add_argument("--out", default="-")
+    vz.add_argument("--no-print", action="store_true")
+    vz.set_defaults(func=_cmd_viz)
 
     tr = sub.add_parser("trace", help="trace mode -> xdna.trace/v1 (M2)")
     tr.add_argument("--size", type=int, default=262144)

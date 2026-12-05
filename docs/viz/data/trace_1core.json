@@ -1,0 +1,1618 @@
+{
+  "clock": {
+    "anchors": [
+      {
+        "dispatch": 0,
+        "first_cycle": 10044.0,
+        "host_overhead_us": 1102.78,
+        "predicted_end_ns": 275583950563908,
+        "t0_ns": 275583950550781
+      },
+      {
+        "dispatch": 1,
+        "first_cycle": 41647.0,
+        "host_overhead_us": 108.39,
+        "predicted_end_ns": 275583952028752,
+        "t0_ns": 275583952015626
+      }
+    ],
+    "confidence": "high",
+    "host_overhead_us": 1102.78,
+    "hz": 1810000000,
+    "ns_per_cycle": 0.5525,
+    "source": "tile_cycles+per_dispatch_anchor"
+  },
+  "env": {
+    "config": {
+      "tiles": "all"
+    },
+    "machine": {
+      "clock_hz": 1810000000,
+      "name": "aie2p-strix-point",
+      "schema": "xdna.machine/v1"
+    },
+    "tool": "xdna-prof/0.1.0"
+  },
+  "mode": "trace",
+  "run": {
+    "command": [
+      "gelu",
+      "1-core"
+    ],
+    "out_dir": "/tmp/viz/trace_meta2",
+    "returncode": 0,
+    "runs": 1
+  },
+  "schema": "xdna.trace/v1",
+  "slices": [
+    {
+      "cycles": 329.0,
+      "dispatch": 0,
+      "end_cycle": 10373.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 10044.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 10747.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 10411.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 11118.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 10785.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 11490.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 11156.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 11861.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 11528.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 12233.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 11899.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 12604.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 12271.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 12978.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 12642.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 13349.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 13016.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 13721.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 13387.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 14092.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 13759.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 14466.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 14130.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 14837.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 14504.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 15209.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 14875.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 15580.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 15247.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 15952.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 15618.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 16323.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 15990.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 16697.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 16361.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 17068.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 16735.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 17440.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 17106.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 17811.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 17478.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 18185.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 17849.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 18556.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 18223.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 18928.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 18594.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 19299.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 18966.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 19671.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 19337.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 20042.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 19709.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 20416.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 20080.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 20787.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 20454.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 21159.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 20825.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 21530.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 21197.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 21904.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 21568.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 22275.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 21942.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 22647.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 22313.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 23018.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 22685.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 23390.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 23056.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 23761.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 23428.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 24135.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 23799.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 24506.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 24173.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 24878.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 24544.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 25249.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 24916.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 25623.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 25287.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 25994.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 25661.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 26366.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 26032.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 26737.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 26404.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 27109.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 26775.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 27480.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 27147.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 27854.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 27518.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 28225.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 27892.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 28597.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 28263.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 28968.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 28635.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 29342.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 29006.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 29713.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 29380.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 30085.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 29751.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 30456.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 30123.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 30828.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 30494.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 31199.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 30866.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 31573.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 31237.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 31944.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 31611.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 32316.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 31982.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 32687.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 32354.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 0,
+      "end_cycle": 33061.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 32725.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 0,
+      "end_cycle": 33432.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 33099.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 0,
+      "end_cycle": 33804.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 33470.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 329.0,
+      "dispatch": 1,
+      "end_cycle": 41976.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 41647.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 42347.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 42014.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 42718.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 42385.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 43092.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 42756.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 43463.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 43130.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 43835.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 43501.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 44206.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 43873.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 44580.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 44244.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 44951.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 44618.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 45323.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 44989.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 45694.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 45361.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 46066.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 45732.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 46437.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 46104.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 46811.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 46475.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 47182.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 46849.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 47554.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 47220.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 47925.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 47592.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 48299.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 47963.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 48670.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 48337.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 49042.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 48708.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 49413.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 49080.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 49785.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 49451.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 50156.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 49823.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 50530.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 50194.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 50901.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 50568.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 51273.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 50939.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 51644.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 51311.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 52018.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 51682.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 52389.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 52056.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 52761.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 52427.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 53132.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 52799.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 53504.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 53170.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 53875.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 53542.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 54249.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 53913.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 54620.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 54287.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 54992.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 54658.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 55363.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 55030.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 55737.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 55401.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 56108.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 55775.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 56480.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 56146.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 56851.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 56518.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 57223.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 56889.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 57594.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 57261.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 57968.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 57632.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 58339.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 58006.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 58711.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 58377.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 59082.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 58749.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 59456.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 59120.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 59827.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 59494.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 60199.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 59865.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 60570.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 60237.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 60942.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 60608.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 61313.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 60980.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 61687.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 61351.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 62058.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 61725.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 62430.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 62096.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 62801.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 62468.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 63175.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 62839.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 63546.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 63213.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 63918.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 63584.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 64289.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 63956.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 334.0,
+      "dispatch": 1,
+      "end_cycle": 64661.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 64327.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 333.0,
+      "dispatch": 1,
+      "end_cycle": 65032.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 64699.0,
+      "tile": [
+        2,
+        0
+      ]
+    },
+    {
+      "cycles": 336.0,
+      "dispatch": 1,
+      "end_cycle": 65406.0,
+      "pid": 0,
+      "run": 0,
+      "start_cycle": 65070.0,
+      "tile": [
+        2,
+        0
+      ]
+    }
+  ],
+  "summary": {
+    "clean": 128,
+    "count": 128,
+    "max": 336.0,
+    "median": 333.0,
+    "median_clean": 333.0,
+    "min": 329.0,
+    "suspect": 0,
+    "total_cycles": 42731.0,
+    "total_ns": 23608.3
+  },
+  "tiles": [
+    {
+      "clean": 128,
+      "col": 2,
+      "cycles_max": 336.0,
+      "cycles_median": 333.0,
+      "cycles_min": 329.0,
+      "row": 0,
+      "run": 0,
+      "windows": 128
+    }
+  ],
+  "warnings": [
+    {
+      "code": "I_CLOCK_ANCHOR",
+      "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 1102.8 us (sync), not clock error"
+    },
+    {
+      "code": "W_TRACE_TILE_LABELS",
+      "detail": "col,row are mlir-aie trace-tile ids (packet ids), not the design's physical tiles; rotate runs reuse the same label"
+    }
+  ]
+}

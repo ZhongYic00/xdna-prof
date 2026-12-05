@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Export the measured artifacts as ``xdna.viz/v1`` JSON for a JS teammate.
+
+Reads the raw reports/TSV produced by the verification runs, writes one file per
+chart under docs/viz/data/ (plus a copy of the schema).  No renderer here.
+"""
+
+from __future__ import annotations
+
+import json
+import statistics
+from pathlib import Path
+
+from xdna_pti import trace, viz
+
+VIZ = Path("/tmp/viz")
+OUT = Path("docs/viz")
+
+
+def _median_tsv(path: Path) -> dict:
+    rows = {}
+    for line in path.read_text().splitlines():
+        if not line.strip():
+            continue
+        cores, sec, rep, us = line.split("\t")
+        rows.setdefault((int(cores), sec), []).append(float(us))
+    return {k: statistics.median(v) for k, v in rows.items()}
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "data").mkdir(exist_ok=True)
+
+    # 1-core trace report (regenerate from raw + meta so clean/suspect fields exist)
+    raw = [f for f in sorted((VIZ / "trace_meta2").glob("*.json")) if not f.name.endswith(".meta.json")][0]
+    meta = trace.load_meta(trace.meta_path(VIZ / "trace_meta2"))
+    trep = trace.report([trace.load(raw)], command=["gelu", "1-core"], returncode=0,
+                        out_dir=VIZ / "trace_meta2", config={"tiles": "all"}, meta=meta)
+    (OUT / "data" / "trace_1core.json").write_text(json.dumps(trep, indent=2, sort_keys=True))
+
+    for kind, fn in (("timeline", viz.trace_timeline), ("flame", viz.trace_flame),
+                     ("histogram", viz.trace_histogram)):
+        data = fn(trep)
+        (OUT / "data" / f"trace_1core_{kind}.viz.json").write_text(json.dumps(data, indent=2, sort_keys=True))
+
+    # pmode bars
+    arms = [("default", json.loads((VIZ / "default.json").read_text())),
+            ("turbo", json.loads((VIZ / "turbo.json").read_text()))]
+    (OUT / "data" / "pmode.viz.json").write_text(json.dumps(viz.profile_bars(arms), indent=2, sort_keys=True))
+
+    # VLIW stacked bars
+    sched = json.loads(Path("/tmp/m1_gelu_sched.json").read_text())
+    (OUT / "data" / "vliw.viz.json").write_text(json.dumps(viz.vliw_bars(sched), indent=2, sort_keys=True))
+
+    # readback line
+    m = _median_tsv(VIZ / "overhead.tsv")
+    base = m[(8, "off")]
+    pts = [{"reads": 16, "overhead_us": round(m[(8, "window")] - base, 1)},
+           {"reads": 24, "overhead_us": round(m[(8, "banks")] - base, 1)},
+           {"reads": 32, "overhead_us": round(m[(8, "stalls")] - base, 1)}]
+    slope = sum(p["reads"] * p["overhead_us"] for p in pts) / sum(p["reads"] ** 2 for p in pts)
+    (OUT / "data" / "readback.viz.json").write_text(
+        json.dumps(viz.readback_line(pts, fitted_us=round(slope, 1)), indent=2, sort_keys=True))
+
+    # coverage bars
+    rows = []
+    for label, path, expected in (("1 worker", VIZ / "trace_meta2.json", 64),
+                                  ("2 workers", VIZ / "tr_lateral.json", 128),
+                                  ("8 workers", VIZ / "tr8_lat.json", 512)):
+        rep = json.loads(path.read_text())
+        disp = len({s.get("dispatch", 0) for s in rep["slices"]}) or 1
+        rows.append({"label": label, "expected": expected, "captured": rep["summary"]["count"] // disp})
+    (OUT / "data" / "coverage.viz.json").write_text(
+        json.dumps(viz.coverage_bars(rows), indent=2, sort_keys=True))
+
+    (OUT / "schema.v1.json").write_text(
+        (Path("src/xdna_prof/schemas/xdna.viz.v1.json")).read_text())
+    print("wrote", sorted(p.name for p in (OUT / "data").glob("*.json")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

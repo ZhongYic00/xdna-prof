@@ -1,0 +1,1081 @@
+{
+  "kind": "flame",
+  "notes": [
+    "width is time, not CPU-style stack depth",
+    "tile labels are mlir-aie trace packet ids, not physical tile coordinates"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "root": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "meta": {
+                    "cycles": 329.0,
+                    "suspect": false
+                  },
+                  "name": "call 0",
+                  "value": 181.768
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 1",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 2",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 3",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 4",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 5",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 6",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 7",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 8",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 9",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 10",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 11",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 12",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 13",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 14",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 15",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 16",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 17",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 18",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 19",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 20",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 21",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 22",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 23",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 24",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 25",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 26",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 27",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 28",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 29",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 30",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 31",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 32",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 33",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 34",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 35",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 36",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 37",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 38",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 39",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 40",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 41",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 42",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 43",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 44",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 45",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 46",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 47",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 48",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 49",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 50",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 51",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 52",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 53",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 54",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 55",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 56",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 57",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 58",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 59",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 60",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 61",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 62",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 63",
+                  "value": 184.53
+                }
+              ],
+              "name": "tile(2,0)",
+              "value": 11804.411
+            }
+          ],
+          "name": "dispatch 0",
+          "value": 11804.411
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "meta": {
+                    "cycles": 329.0,
+                    "suspect": false
+                  },
+                  "name": "call 0",
+                  "value": 181.768
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 1",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 2",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 3",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 4",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 5",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 6",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 7",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 8",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 9",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 10",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 11",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 12",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 13",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 14",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 15",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 16",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 17",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 18",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 19",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 20",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 21",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 22",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 23",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 24",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 25",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 26",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 27",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 28",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 29",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 30",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 31",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 32",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 33",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 34",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 35",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 36",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 37",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 38",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 39",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 40",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 41",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 42",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 43",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 44",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 45",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 46",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 47",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 48",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 49",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 50",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 51",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 52",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 53",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 54",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 55",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 56",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 57",
+                  "value": 185.635
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 58",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 59",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 60",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 334.0,
+                    "suspect": false
+                  },
+                  "name": "call 61",
+                  "value": 184.53
+                },
+                {
+                  "meta": {
+                    "cycles": 333.0,
+                    "suspect": false
+                  },
+                  "name": "call 62",
+                  "value": 183.978
+                },
+                {
+                  "meta": {
+                    "cycles": 336.0,
+                    "suspect": false
+                  },
+                  "name": "call 63",
+                  "value": 185.635
+                }
+              ],
+              "name": "tile(2,0)",
+              "value": 11803.859
+            }
+          ],
+          "name": "dispatch 1",
+          "value": 11803.859
+        }
+      ],
+      "name": "trace",
+      "value": 23608.27
+    }
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "128 windows, width = ns",
+  "title": "Trace flame",
+  "units": {
+    "value": "ns"
+  }
+}

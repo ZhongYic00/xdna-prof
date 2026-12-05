@@ -1,0 +1,48 @@
+{
+  "kind": "bars",
+  "notes": [
+    "H clock and wall share no unit; render as separate panels if needed"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "categories": [
+      "H clock MHz",
+      "dispatch wall us",
+      "device busy us"
+    ],
+    "series": [
+      {
+        "name": "default",
+        "values": [
+          841.0,
+          118.576,
+          72.738
+        ]
+      },
+      {
+        "name": "turbo",
+        "values": [
+          1786.0,
+          91.237,
+          53.109
+        ]
+      }
+    ],
+    "y_label": "value (mixed units)"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "default, turbo",
+  "title": "Power mode / host metrics",
+  "units": {}
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "bars",
+  "notes": [
+    "2 workers need --lateral; 8 workers are lossy"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "categories": [
+      "1 worker",
+      "2 workers",
+      "8 workers"
+    ],
+    "series": [
+      {
+        "name": "expected",
+        "values": [
+          64,
+          128,
+          512
+        ]
+      },
+      {
+        "name": "captured",
+        "values": [
+          64,
+          128,
+          119
+        ]
+      }
+    ],
+    "y_label": "windows per dispatch"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "expected = workers x 64 calls",
+  "title": "Trace completeness",
+  "units": {}
+}

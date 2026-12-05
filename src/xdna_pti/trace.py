@@ -68,16 +68,22 @@ def parse_events(events: list[dict]) -> dict:
 def _summary(slices: list[dict], hz: int) -> dict:
     if not slices:
         return {"count": 0, "min": None, "median": None, "max": None, "total_cycles": 0,
-                "total_ns": 0}
+                "total_ns": 0, "clean": 0, "suspect": 0, "median_clean": None}
     cyc = [s["cycles"] for s in slices]
     total = sum(cyc)
+    lo = min(cyc)
+    suspect = [c for c in cyc if c > 3 * lo]
+    clean = [c for c in cyc if c <= 3 * lo]
     return {
         "count": len(cyc),
-        "min": min(cyc),
+        "min": lo,
         "median": statistics.median(cyc),
         "max": max(cyc),
         "total_cycles": round(total, 1),
         "total_ns": round(total / hz * 1e9, 1),
+        "clean": len(clean),
+        "suspect": len(suspect),
+        "median_clean": statistics.median(clean) if clean else None,
     }
 
 
@@ -99,10 +105,12 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
     for key, vals in sorted(per_tile.items()):
         if key[1:] == (-1, -1):
             continue
+        lo = min(vals) if vals else 0
+        clean = [v for v in vals if v <= 3 * lo] if lo else vals
         tiles.append({"run": key[0], "col": key[1], "row": key[2],
-                      "windows": len(vals),
-                      "cycles_median": round(statistics.median(vals), 2) if vals else None,
-                      "cycles_min": round(min(vals), 2) if vals else None,
+                      "windows": len(vals), "clean": len(clean),
+                      "cycles_median": round(statistics.median(clean), 2) if clean else None,
+                      "cycles_min": round(lo, 2) if vals else None,
                       "cycles_max": round(max(vals), 2) if vals else None})
 
     warns = list(warnings or [])
@@ -138,11 +146,11 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         warns.append({"code": "W_TRACE_IMBALANCE",
                       "detail": f"captured windows per trace tile vary {min(counts)}..{max(counts)}; "
                                 "multi-worker traces drop packets (<=4 southbound streams)"})
-    med = statistics.median([s_["cycles"] for s_ in slices]) if slices else 0
-    if med and any(s_["cycles"] > 3 * med for s_ in slices):
+    summ = _summary(slices, hz)
+    if summ["suspect"]:
         warns.append({"code": "W_SUSPECT_PAIRING",
-                      "detail": "some windows exceed 5x the median: a dropped INSTR_EVENT_1 pairs the next "
-                                "event, so those durations are not kernel time"})
+                      "detail": f"{summ['suspect']}/{summ['count']} windows exceed 3x the shortest: a dropped "
+                                "INSTR_EVENT_1 pairs the next event; those are excluded from median_clean"})
     warns.append({"code": "W_TRACE_TILE_LABELS",
                   "detail": "col,row are mlir-aie trace-tile ids (packet ids), not the design's physical tiles; "
                             "rotate runs reuse the same label"})

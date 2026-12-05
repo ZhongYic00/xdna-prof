@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.viz/v1",
+  "title": "XDNA chart interface",
+  "type": "object",
+  "required": ["schema", "kind", "title", "palette", "payload"],
+  "properties": {
+    "schema": {"const": "xdna.viz/v1"},
+    "kind": {"enum": ["timeline", "flame", "bars", "line", "histogram"]},
+    "title": {"type": "string"},
+    "subtitle": {"type": "string"},
+    "units": {"type": "object"},
+    "palette": {"type": "object"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "payload": {"type": "object"}
+  }
+}

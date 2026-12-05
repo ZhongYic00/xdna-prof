@@ -1,0 +1,57 @@
+{
+  "kind": "line",
+  "notes": [],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "annotations": [
+      {
+        "label": "24.7 us/read",
+        "y": 395.2
+      }
+    ],
+    "series": [
+      {
+        "name": "measured",
+        "points": [
+          [
+            16,
+            298.0
+          ],
+          [
+            24,
+            743.9
+          ],
+          [
+            32,
+            727.5
+          ]
+        ]
+      }
+    ],
+    "x": [
+      16,
+      24,
+      32
+    ],
+    "x_label": "reads per sampled dispatch",
+    "y_label": "added time (us)"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "8-core GELU, turbo, host tracks off",
+  "title": "Counter readback overhead",
+  "units": {
+    "x": "reads",
+    "y": "us"
+  }
+}

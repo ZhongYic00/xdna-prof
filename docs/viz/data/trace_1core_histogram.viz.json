@@ -1,0 +1,68 @@
+{
+  "kind": "histogram",
+  "notes": [],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "bins": [
+      {
+        "count": 2,
+        "x0": 329,
+        "x1": 330
+      },
+      {
+        "count": 0,
+        "x0": 330,
+        "x1": 331
+      },
+      {
+        "count": 0,
+        "x0": 331,
+        "x1": 332
+      },
+      {
+        "count": 0,
+        "x0": 332,
+        "x1": 333
+      },
+      {
+        "count": 63,
+        "x0": 333,
+        "x1": 334
+      },
+      {
+        "count": 37,
+        "x0": 334,
+        "x1": 335
+      },
+      {
+        "count": 0,
+        "x0": 335,
+        "x1": 336
+      },
+      {
+        "count": 26,
+        "x0": 336,
+        "x1": 337
+      }
+    ],
+    "x_label": "cycles per window",
+    "y_label": "count"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "128 windows, 329-336 cycles",
+  "title": "Window duration",
+  "units": {
+    "x": "cycles"
+  }
+}
