@@ -226,12 +226,13 @@ def bubble_bars(sched: dict) -> dict:
         full = l["function"]
         short = "km_gelu_lut" if "gelu_lut" in full else ("km_gelu_tab" if "gelu_tab" in full else full[:24])
         cats.append(f"{short} II={ii}")
-        steady.append(ii * iters)
+        bound = int(l.get("bound") or 0)
+        steady.append(bound * iters)
+        gap.append(max(0, ii - bound) * iters)
         ramp.append(int(l.get("prologue_cycles") or 0) + int(l.get("epilogue_bundles") or 0))
-        gap.append(max(0, ii - int(l.get("bound") or 0)) * iters)
     return _envelope("bars", "Static bubble budget", "cycles per call (stacked)",
                      {"categories": cats,
-                      "series": [{"name": "steady II*iters", "values": steady},
+                      "series": [{"name": "steady bound*iters", "values": steady},
                                  {"name": "scheduler gap", "values": gap},
                                  {"name": "ramp", "values": ramp}],
                       "stacked": True, "y_label": "cycles"},

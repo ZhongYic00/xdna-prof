@@ -22,10 +22,10 @@
     ],
     "series": [
       {
-        "name": "steady II*iters",
+        "name": "steady bound*iters",
         "values": [
           22,
-          182
+          130
         ]
       },
       {

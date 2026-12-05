@@ -51379,10 +51379,10 @@ window.XDNA_VIZ = {
       ],
       "series": [
         {
-          "name": "steady II*iters",
+          "name": "steady bound*iters",
           "values": [
             22,
-            182
+            130
           ]
         },
         {
@@ -51714,13 +51714,13 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "1fc807535a5f09e3670629683f6fea80991eb4bc871d71e5cb2d6dcf04fb8e3f",
+  "digest": "1d27f30ad8e8c35c6a63609648b23f031d9dfe1ed1cf174bba329e39799fa22f",
   "datasets": 12,
   "sources": [
     {
       "name": "bubble.viz.json",
-      "bytes": 959,
-      "sha256": "320c0a639375e4baaa9b531e1efb9963a4cda12c42fe0b46e07b3b0fee873160"
+      "bytes": 962,
+      "sha256": "060a40cc1632084f097709d7311e0485a2178282e30595043a09e6a57a50fdfd"
     },
     {
       "name": "coverage.viz.json",
