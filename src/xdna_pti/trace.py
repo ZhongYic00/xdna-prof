@@ -38,6 +38,10 @@ def parse_events(events: list[dict]) -> dict:
             if m:
                 pid_to_tile[int(e["pid"])] = (int(m.group(1)), int(m.group(2)))
 
+    headers = []
+    for e in events:
+        if e.get("ph") == "M" and e.get("name") == "xdna_run_header":
+            headers.append(dict(e.get("args", {})))
     opens: dict[int, list[float]] = {}
     slices = []
     for e in events:
@@ -62,7 +66,8 @@ def parse_events(events: list[dict]) -> dict:
             dispatch += 1
         s["dispatch"] = dispatch
         prev_end = s["end_cycle"]
-    return {"tiles": sorted(pid_to_tile.items()), "slices": slices}
+    return {"tiles": sorted(pid_to_tile.items()), "slices": slices,
+            "headers": headers, "header": headers[-1] if headers else None}
 
 
 def _summary(slices: list[dict], hz: int) -> dict:
@@ -114,6 +119,11 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
                       "cycles_max": round(max(vals), 2) if vals else None})
 
     warns = list(warnings or [])
+    header = (parsed_runs[0].get("header") if parsed_runs else None)
+    if meta is None and header:
+        meta = {"runs": [{"seq": header.get("seq"), "t0_ns": header.get("t0_ns"),
+                          "t1_ns": header.get("t1_ns", header.get("t0_ns"))}],
+                "clock_hz": header.get("clock_hz"), "from_header": True}
     clock = {"source": "tile_cycles", "hz": hz, "ns_per_cycle": round(1e9 / hz, 4),
              "confidence": "low", "anchor": None}
     if meta and meta.get("runs") and slices:
@@ -132,7 +142,8 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
                             "host_overhead_us": round(residual, 2)})
         worst = max((a["host_overhead_us"] for a in anchors), default=0.0)
         clock = {
-            "source": "tile_cycles+per_dispatch_anchor", "hz": meta_hz,
+            "source": "tile_cycles+bo_header" if meta.get("from_header") else "tile_cycles+per_dispatch_anchor",
+            "hz": meta_hz,
             "ns_per_cycle": round(1e9 / meta_hz, 4),
             "anchors": anchors, "host_overhead_us": round(worst, 2),
             "confidence": "high",

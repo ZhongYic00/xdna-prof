@@ -44,11 +44,12 @@ else
   [ -x "$LOCK" ] && "$LOCK" acquire "xdna-prof-verify-m2" >/dev/null
   trap '[ -x "$LOCK" ] && "$LOCK" release >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
   cd "$HOME/Github/artlite"
-  "$BIN" trace --size 262144 --out "$tmp/t.json" --perfetto "$tmp/p.json" --no-print -- \
+  "$BIN" trace --size 262144 --profile-dir "$tmp/pdir" --out "$tmp/t.json" --perfetto "$tmp/p.json" --no-print -- \
     "$PY" -c "import numpy as np; from ml_dtypes import bfloat16; from tests.operators.elementwise import GeluOperator; \
 op=GeluOperator(size=64*512, num_columns=1, tile_size=512).compile(); op.run(np.zeros(64*512, dtype=bfloat16))"
   "$PY" - "$ROOT" "$tmp" <<'EOF'
-import json, sys
+import glob, json, struct, sys
+import numpy as np
 root, tmp = sys.argv[1], sys.argv[2]
 sys.path.insert(0, f"{root}/src")
 from xdna_prof import schema
@@ -60,8 +61,15 @@ assert rep["summary"]["count"] >= 64, rep["summary"]
 assert rep["clock"]["confidence"] == "high", rep["clock"]
 pf = json.load(open(f"{tmp}/p.json"))
 assert len([e for e in pf if e["ph"] == "X"]) >= 64
+# 64-byte in-BO header survives the dump and is exposed by the converter
+tt = sorted(glob.glob(f"{tmp}/pdir/*.ttbin"))[0]
+raw = np.fromfile(tt, dtype=np.uint32)
+assert int(raw[-16]) == 0x48444E58, "in-BO header magic missing"
+conv = sorted(glob.glob(f"{tmp}/pdir/*.json"))[0]
+ev = json.load(open(conv))
+assert any(e.get("name") == "xdna_run_header" for e in ev)
 print(f"  ok: {rep['summary']['count']} windows, anchor={rep['clock']['source']}, "
-      f"median={rep['summary']['median']} cycles")
+      f"median={rep['summary']['median']} cycles, in-BO header present")
 EOF
   [ -x "$LOCK" ] && "$LOCK" release >/dev/null || true
 fi

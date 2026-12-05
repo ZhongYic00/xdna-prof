@@ -98,17 +98,24 @@ Measured on the 1-core GELU (2 dispatches): 128 windows, 329-336 cycles, median
 333, total 42731 cycles = 23.6 us - the same cycle count as the counters (42731).
 `--perfetto` writes Chromium JSON for `ui.perfetto.dev`.
 
-Host anchor: artlite writes a `<name>.meta.json` sidecar per dispatch
-(`seq`, `t0_ns`, `t1_ns`, nominal clock).  The report then uses
-`clock.source=tile_cycles+per_dispatch_anchor`, `confidence=high`, and records the
-host overhead after the last window (sync) separately from clock error.
+Run header: artlite writes a **64-byte header into the trace BO** at offset
+`trace_size` (`magic/version/seq/t0_ns/t1_ns/clock_hz/trace_size`); the converter
+scans the last page, strips it and emits an `xdna_run_header` event, so the
+`xdna.trace/v1` report can anchor without the sidecar
+(`clock.source=tile_cycles+bo_header`). The `<name>.meta.json` sidecar remains for
+per-dispatch anchors (`tile_cycles+per_dispatch_anchor`). Host overhead after the
+last window (sync) is reported separately from clock error.
 
 Routing/completeness (measured):
-- one worker: 64/64 windows; host anchor works.
-- two workers: **requires `--lateral`** (a spare shim column), then 128/128 windows.
-- eight workers: routes only with `--lateral`, but just **119/512 windows (23%)**;
-  the tool warns `W_TRACE_IMBALANCE` / `W_SUSPECT_PAIRING` and the durations must
-  not be read as kernel time.
+- one worker: 64/64 windows.
+- two workers: **requires `--lateral`**, 128/128.
+- four workers: `--lateral`, **249/256 (97%)** captured, but marker loss leaves
+  only 53 clean pairings.
+- eight workers in one pass: `--lateral`, 119/512 (23%), not usable.
+- eight workers via `--rotate 2 --worker-count 8 --lateral`: **508/512 (99.2%)**
+  captured across 8 trace tiles; 366 clean pairings, `median_clean=334`.
+Lossy tiles are flagged (`W_TRACE_IMBALANCE`, `W_SUSPECT_PAIRING`) and excluded
+from `median_clean`; raw widths of suspect windows are not kernel time.
 - `--rotate --worker-count N` uses `skip:M:first:N` groups; 2x1 on a 2-core design
   gives two runs of 64 windows. Trace tile labels are packet ids, not physical
   tile coordinates (`W_TRACE_TILE_LABELS`).

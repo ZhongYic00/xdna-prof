@@ -73,3 +73,15 @@ def test_meta_anchor():
     assert rep["clock"]["confidence"] == "high"
     assert len(rep["clock"]["anchors"]) == 2
     assert rep["clock"]["anchors"][0]["t0_ns"] == 1000
+
+
+def test_bo_header_fallback():
+    ev = _events(2)
+    ev.append({"name": "xdna_run_header", "ph": "M", "pid": -1,
+               "args": {"seq": 0, "t0_ns": 1000, "t1_ns": 1700, "clock_hz": 1_810_000_000,
+                        "trace_size": 4096}})
+    parsed = trace.parse_events(ev)
+    assert parsed["header"]["seq"] == 0
+    rep = trace.report([parsed], command=["x"], returncode=0, out_dir="/tmp/x", config={})
+    assert rep["clock"]["source"] == "tile_cycles+bo_header"
+    assert rep["clock"]["confidence"] == "high"
