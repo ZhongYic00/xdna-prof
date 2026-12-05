@@ -5,7 +5,7 @@ is **statically scheduled**: the compiler already knows the ideal cycle count, s
 pipeline bubbles are a subtraction and SOL is an accounting problem, not a sampling
 problem.
 
-**Status: M0 (static), M1 (counters) and M2 (trace) implemented; M2 lacks the host clock anchor and tile rotation (see below).**
+**Status: M0 (static), M1 (counters) and M2 (trace) implemented and verified (`scripts/verify_m0/1/2.sh`).**
 
 | tool | layer | device | output |
 |---|---|---|---|
