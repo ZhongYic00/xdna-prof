@@ -42,7 +42,11 @@ def main() -> int:
     for kind, fn in (("timeline", viz.trace_timeline), ("flame", viz.trace_flame),
                      ("histogram", viz.trace_histogram),
                      ("activity_timeline", viz.activity_timeline),
-                     ("overlap", viz.overlap_bars)):
+                     ("overlap", viz.overlap_bars),
+                     ("hierarchy", viz.hierarchy_timeline),
+                     ("diagnostics", viz.diagnostics),
+                     ("launches", viz.launches),
+                     ("lanes", viz.metric_lanes)):
         data = fn(trep)
         (OUT / "data" / f"trace_1core_{kind}.viz.json").write_text(json.dumps(data, indent=2, sort_keys=True))
 

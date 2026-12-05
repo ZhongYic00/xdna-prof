@@ -1,15 +1,15 @@
 # XDNA viz dashboard (offline, static)
 
 A single-page chart dashboard for the `xdna-prof` `xdna.viz/v1` exports.
-It is **fully offline**: all twelve datasets and all JS libraries are local
-files, there is no `fetch`, no CDN, no HTTP server and no build step at run
-time. Double-click `index.html` (a `file://` URL) and the page works.
+It is **fully offline**: all datasets and all JS libraries are local files,
+there is no `fetch`, no CDN, no HTTP server and no build step at run time.
+Double-click `index.html` (a `file://` URL) and the page works.
 
 ```
 docs/viz/web/
-├── index.html                  # header/status, section nav, chart cards (EN + 中文)
-├── app.js                      # ECharts + d3-flame-graph renderers
-├── data.js                     # GENERATED: window.XDNA_VIZ = <12 datasets> (~1.4 MB)
+├── index.html                  # header/status, diagnostics, nav, chart cards (EN + 中文)
+├── app.js                      # ECharts + d3-flame-graph + launch/hierarchy UI
+├── data.js                     # GENERATED: window.XDNA_VIZ = <16 datasets> (~4.3 MB)
 ├── build.py                    # reads ../data/*.viz.json, writes data.js
 ├── README.md                   # this file
 └── vendor/
@@ -19,6 +19,10 @@ docs/viz/web/
     ├── d3-flamegraph.css       # d3-flame-graph styles
     └── licenses/               # upstream license texts
 ```
+
+`docs/viz/data/` currently has **17 JSON files**: **16 `*.viz.json`** exports
+plus the raw `trace_1core.json` report. `build.py` embeds the 16 `xdna.viz` datasets
+(the raw report is not an envelope and is not rendered).
 
 ## Open the page
 
@@ -33,39 +37,56 @@ No server. A browser with `file://` + classic `<script>` support is enough
 | Section | Dataset | Renderer |
 |---|---|---|
 | 01 Timeline | `trace_1core_timeline.viz.json` | ECharts `custom` floating bars, one row per track |
-| 02 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
-| 03 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
-| 04 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
-| 05 Latency hiding | `trace_1core_activity_timeline.viz.json` + `trace_1core_overlap.viz.json` | custom multi-row timeline + overlap bars |
-| 06 Bubble budget | `bubble.viz.json` | stacked bars, static cycle budget |
-| 07 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
-| 08 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
-| 09 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
-| 10 Data | build manifest | dataset table, source SHA-256, versions |
+| 02 Hierarchy | `trace_1core_hierarchy.viz.json` | indented collapsible tree rows, dispatch → tile → class |
+| 03 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
+| 04 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + ECharts sampled lanes; row click syncs dispatch |
+| 05 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
+| 06 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
+| 07 Latency hiding | `trace_1core_activity_timeline.viz.json` + `trace_1core_overlap.viz.json` | custom multi-row timeline + overlap bars |
+| 08 Bubble budget | `bubble.viz.json` | stacked bars, static cycle budget |
+| 09 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
+| 10 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
+| 11 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
+| 12 Data | build manifest | dataset table, source SHA-256, versions |
+
+A **diagnostics panel** sits under the header (not a chart section):
+`trace_1core_diagnostics.viz.json` (kind `diagnostics`) renders warn/info badges
+and the `W_*` / `I_*` items with severity colours. The warn count is also in a
+header chip.
 
 ### Units / conventions
 
-- Timeline, flame and activity timelines are **ns**. The axes convert ns to
-  **µs** (or **ms** for larger spans) at render time; tooltips show both ns and
-  the converted value. Histogram x is **cycles**; readback y is **µs**.
+- Timeline, hierarchy, flame and activity timelines are **ns**. The axes
+  convert ns to **µs** (or **ms** for larger spans) at render time; tooltips
+  show both ns and the converted value. Histogram x is **cycles**; readback y
+  is **µs**.
 - `category: "suspect"` intervals are drawn **red + hatched**; they come from
-  a dropped trace marker and their width is **not** kernel time. The timeline
-  section explains this inline.
-- Flame frames carry `meta.cycles` and `meta.suspect`; suspect frames are red
-  in the flame graph and the hover tooltip says why.
+  a dropped trace marker and their width is **not** kernel time.
+- **Hierarchy** labels are mlir-aie **trace packet ids** (`tile(2,0)`), not
+  physical tile coordinates. Group rows deliberately have no bars; only class
+  rows carry intervals. To keep ECharts fast, the tree coalesces sub-pixel gaps
+  (≤4 ns) for drawing (11,992 intervals → 2,604 drawn); exact intervals remain
+  in the latency/activity view. Collapse/expand uses the group buttons above
+  the chart (`dispatch 0`, `dispatch 0 › tile(2,0)`, …).
+- **Launches**: the HTML table is the cross-chart selector. Clicking a row
+  sets the active dispatch, zooms the timeline and switches the lanes panel.
+  `window.XDNA_VIZ_ACTIVE_DISPATCH` exposes the current selection.
+- **Metric lanes**: **512-cycle busy fractions** per class (the XDNA analogue
+  of Nsight's sampled GPU metrics), **not hardware counters**. Five overlaid
+  line/area series per panel; the dispatch selector switches panels.
+- Flame frames carry `meta.cycles` and `meta.suspect`; suspect frames are red.
 - Bar y labels come from `payload.y_label`, legends from `payload.series`.
   `pmode` mixes MHz and µs, so it is split into two unit panels.
 - **Roofline:** x = ops/byte (log), y = ops/cycle (log), flat line = issue
   width, slope line = DDR read. `distance` is a ratio (`roof / achieved`), not
-  an absolute gap; the dashed segment spans point → modelled roof.
+  an absolute gap.
 - **SOL:** 100% is the hardware ceiling, not an achievable target. If no bar
   clears 50%, the card calls the kernel latency-bound.
 - **Latency hiding:** an earlier activity export subtracted the dispatch anchor
-  twice, producing negative timestamps. `app.js` now guards the fix with
+  twice, producing negative timestamps. `app.js` guards the fix with
   `min(start) < 0`; the current export has all starts ≥ 0, so **no offset is
-  applied** and the activity rows align with the windows track. Coverage
-  fractions (36.4% DMA, 47.7% vector, 16.5% overlap, 6.1% stalls) match
-  `trace_1core_overlap.viz.json`.
+  applied**. Coverage fractions (36.4% DMA, 47.7% vector, 16.5% overlap,
+  6.1% stalls) match `trace_1core_overlap.viz.json`.
 
 ## Rebuild `data.js`
 
@@ -78,11 +99,13 @@ python3 docs/viz/web/build.py --check    # validate inputs only, write nothing
 
 The script:
 
-1. globs `docs/viz/data/*.viz.json` (currently 12 files);
+1. globs `docs/viz/data/*.viz.json` (currently **16** files);
 2. validates the `xdna.viz/v1` envelope and the payload shape for each kind
-   (`timeline`, `flame`, `bars`, `line`, `histogram`, `roofline`);
+   (`timeline`, `flame`, `bars`, `line`, `histogram`, `roofline`,
+   `diagnostics`, `table`, `lanes`);
 3. assigns each document to `window.XDNA_VIZ`, keyed by the file stem
-   (`trace_1core_timeline`, `trace_1core_flame`, `sol`, `roofline`, …);
+   (`trace_1core_timeline`, `trace_1core_hierarchy`, `trace_1core_diagnostics`,
+   `trace_1core_launches`, `trace_1core_lanes`, …);
 4. adds `window.XDNA_VIZ_BUILD` with a deterministic SHA-256 digest,
    per-file hashes and counts.
 
@@ -115,41 +138,45 @@ node --check docs/viz/web/data.js
 ```
 
 Headless render (verified with Playwright + Chrome for Testing 159 /
-Chromium 1255 at 1440×1000 and 390×844 viewports). With Playwright installed:
+Chromium 1255 at 1440×1000; mobile checked at 390×844). With Playwright installed:
 
 ```bash
 npx playwright screenshot --full-page \
-  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/xdna-dashboard.png
+  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web6.png
 ```
 
 During development the page was also inspected with `page.evaluate()`:
 `window.XDNA_VIZ_STATUS` is
 
 ```json
-{"ok": true, "datasets": 12, "expectedDatasets": 12, "charts": 13,
- "canvases": 14, "flameSvgs": 1, "errors": []}
+{"ok": true, "datasets": 16, "expectedDatasets": 16, "charts": 15,
+ "canvases": 16, "flameSvgs": 1, "errors": [],
+ "activeDispatch": 0, "lanesSeries": 5,
+ "diagnostics": {"info": 1, "warn": 1, "error": 0}}
 ```
 
-and the request log contains **zero** non-`file:` URLs. Thirteen charts: 1
-timeline, 1 flame, 1 SOL, 1 roofline, 1 activity timeline, 1 overlap, 1 bubble,
-2 split `pmode` panels, 1 `vliw`, 1 `coverage`, 1 `readback`, 1 histogram.
-`canvases` is 14 because ECharts gives the dense activity custom series three
-layers; charts still count 13.
+and the request log contains **zero** non-`file:` URLs. Fifteen charts: 1
+timeline, 1 hierarchy, 1 flame, 1 SOL, 1 roofline, 1 activity timeline, 1
+overlap, 1 bubble, 1 lanes, 2 split `pmode` panels, 1 `vliw`, 1 `coverage`,
+1 `readback`, 1 histogram. `canvases` is 16 because the dense activity custom
+series uses three canvas layers. The launch table and diagnostics panel are
+HTML, not charts.
 
 ## Design notes
 
-- **Timeline is the primary view.** 64 windows per dispatch at ~180 ns are
-  ~7 px wide at full span; the slider/inside zoom and per-bar hit areas make
-  them inspectable, and tooltips carry `label/start/end/cycles/dispatch`.
-  Track labels are split into `run N dispatch M / tile(...)`.
-- **Latency hiding** puts windows/DMA/vector/mem-stall/lock-stall on separate
-  rows; the overlap bars then quantify the same span. Low overlap is called out
-  as serialization, not just “busy”.
+- **Timeline is the primary trace view.** 64 windows per dispatch at ~180 ns
+  are ~7 px wide at full span; slider/inside zoom and per-bar hit areas make
+  them inspectable. The active dispatch is highlighted and `Fit all` restores
+  the full 30.6 µs trace.
+- **Hierarchy** is the Nsight-style tree: dispatch and tile rows are structural; class rows show merged DMA/vector/stall activity. Collapsing a dispatch removes its tile subtree; collapsing a tile removes its class rows.
+- **Launches / lanes** make the trace interactive: the launch row is the
+  dispatch selector, and the sampled lanes switch together with the timeline
+  zoom. The active dispatch is shown in pills and in
+  `window.XDNA_VIZ_ACTIVE_DISPATCH`.
 - **Flame ordering is preserved** (`.sort(false)`), so calls read left-to-right
   in dispatch order rather than alphabetically.
-- **Roofline / SOL** are the Nsight-style “where are we against hardware?”
-  views; both fail loudly if the export lacks shape inputs (empty point / no
-  bars) instead of fabricating a ceiling.
+- **Roofline / SOL** are the “where are we against hardware?” views; both fail
+  loudly if the export lacks shape inputs instead of fabricating a ceiling.
 - **No dark magic**: no bundler, no module loader, no fetch, no external fonts.
   The only non-local dependency would be a browser; all assets are in this
   directory.

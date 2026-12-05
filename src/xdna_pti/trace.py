@@ -105,7 +105,7 @@ def parse_events(events: list[dict]) -> dict:
         s["dispatch"] = dispatch
         prev_end = s["end_cycle"]
     # Activity spans (DMA/vector/stalls) for the coverage model.  Pair B/E by
-    # (pid, tid, name); an E without a B is ignored.
+    # (pid, tid, name); keep the pid so per-tile tracks can be built too.
     raw_spans = {k: [] for k in _ACTIVITY}
     for group, names in _ACTIVITY.items():
         for name in names:
@@ -115,10 +115,8 @@ def parse_events(events: list[dict]) -> dict:
                 if e.get("name") == name and e.get("ph") == "B":
                     opens[key] = float(e["ts"])
                 elif e.get("name") == name and e.get("ph") == "E" and key in opens:
-                    raw_spans[group].append((opens.pop(key), float(e["ts"])))
+                    raw_spans[group].append((opens.pop(key), float(e["ts"]), int(e.get("pid", 0))))
 
-    # Dispatch bounds from the windows; assign each activity span to the dispatch
-    # whose window range contains its start (nearest otherwise).
     bounds = {}
     for s_ in slices:
         d = s_.get("dispatch", 0)
@@ -127,17 +125,30 @@ def parse_events(events: list[dict]) -> dict:
         bounds[d][0] = min(bounds[d][0], s_["start_cycle"])
         bounds[d][1] = max(bounds[d][1], s_["end_cycle"])
 
-    activity, coverage = {}, []
+    def clipped(spans, lo, hi, pid=None):
+        return [(max(a, lo), min(b, hi)) for a, b, ppid in spans
+                if b > lo and a < hi and (pid is None or ppid == pid)]
+
+    activity, activity_tiles, coverage, lanes = {}, {}, [], []
+    lane_bin = 512
     for d, (lo, hi) in sorted(bounds.items()):
-        tracks = {}
-        for group, spans in raw_spans.items():
-            clipped = [(max(a, lo), min(b, hi)) for a, b in spans if b > lo and a < hi]
-            tracks[group] = [[round(a - lo, 1), round(b - lo, 1)] for a, b in _merge(clipped)]
         span = hi - lo
-        dma = [(a + lo, b + lo) for a, b in _merge(
-            [(max(x, lo), min(y, hi)) for x, y in raw_spans["dma"] if y > lo and x < hi])]
-        vec = [(a + lo, b + lo) for a, b in _merge(
-            [(max(x, lo), min(y, hi)) for x, y in raw_spans["vector"] if y > lo and x < hi])]
+        tracks = {g: [[round(a - lo, 1), round(b - lo, 1)] for a, b in _merge(clipped(sp, lo, hi))]
+                  for g, sp in raw_spans.items()}
+        activity[str(d)] = {"span": [round(lo, 1), round(hi, 1)], "tracks": tracks}
+
+        per_tile = {}
+        for pid, tile in sorted(pid_to_tile.items()):
+            per_tile[f"{tile[0]},{tile[1]}"] = {
+                "span": [round(lo, 1), round(hi, 1)],
+                "tracks": {g: [[round(a - lo, 1), round(b - lo, 1)]
+                               for a, b in _merge(clipped(sp, lo, hi, pid))]
+                           for g, sp in raw_spans.items()},
+            }
+        activity_tiles[str(d)] = per_tile
+
+        dma = [(a + lo, b + lo) for a, b in _merge(clipped(raw_spans["dma"], lo, hi))]
+        vec = [(a + lo, b + lo) for a, b in _merge(clipped(raw_spans["vector"], lo, hi))]
         cov = {
             "dispatch": d,
             "span_cycles": round(span, 1),
@@ -145,18 +156,31 @@ def parse_events(events: list[dict]) -> dict:
                                         if s_.get("dispatch", 0) == d]) / span, 4),
             "dma": round(_union_len(dma) / span, 4),
             "vector": round(_union_len(vec) / span, 4),
-            "mem_stall": round(_union_len([(max(x, lo), min(y, hi)) for x, y in raw_spans["mem_stall"]
-                                           if y > lo and x < hi]) / span, 4),
-            "lock_stall": round(_union_len([(max(x, lo), min(y, hi)) for x, y in raw_spans["lock_stall"]
-                                            if y > lo and x < hi]) / span, 4),
+            "mem_stall": round(_union_len(clipped(raw_spans["mem_stall"], lo, hi)) / span, 4),
+            "lock_stall": round(_union_len(clipped(raw_spans["lock_stall"], lo, hi)) / span, 4),
             "overlap_vector_dma": round(_inter_len(dma, vec) / span, 4),
         }
         coverage.append(cov)
-        activity[str(d)] = {"span": [round(lo, 1), round(hi, 1)], "tracks": tracks}
+
+        # Sampled metric lanes: busy fraction per class in fixed cycle bins.
+        nbin = max(1, int((span + lane_bin - 1) // lane_bin))
+        series = {"windows": [], "dma": [], "vector": [], "mem_stall": [], "lock_stall": []}
+        win = [(s_["start_cycle"] - lo, s_["end_cycle"] - lo) for s_ in slices
+               if s_.get("dispatch", 0) == d]
+        sources = {"windows": win,
+                   **{g: [(a - lo, b - lo) for a, b in _merge(clipped(raw_spans[g], lo, hi))]
+                      for g in ("dma", "vector", "mem_stall", "lock_stall")}}
+        for name, ivs in sources.items():
+            for j in range(nbin):
+                x0, x1 = j * lane_bin, min((j + 1) * lane_bin, span)
+                series[name].append(round(_inter_len(ivs, [(x0, x1)]) / (x1 - x0), 4))
+        lanes.append({"dispatch": d, "bin_cycles": lane_bin, "span_cycles": round(span, 1),
+                      "x": [j * lane_bin for j in range(nbin)], "series": series})
 
     return {"tiles": sorted(pid_to_tile.items()), "slices": slices,
             "headers": headers, "header": headers[-1] if headers else None,
-            "activity": activity, "coverage": coverage}
+            "activity": activity, "activity_tiles": activity_tiles,
+            "coverage": coverage, "lanes": lanes}
 
 
 def _summary(slices: list[dict], hz: int) -> dict:
@@ -278,6 +302,8 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         "slices": slices,
         "coverage": [{"run": i, **c} for i, p in enumerate(parsed_runs) for c in p.get("coverage", [])],
         "activity": [{"run": i, **p.get("activity", {})} for i, p in enumerate(parsed_runs)],
+        "activity_tiles": [{"run": i, **p.get("activity_tiles", {})} for i, p in enumerate(parsed_runs)],
+        "lanes": [{"run": i, **l} for i, p in enumerate(parsed_runs) for l in p.get("lanes", [])],
         "summary": _summary(slices, hz),
         "clock": clock,
         "warnings": warns,

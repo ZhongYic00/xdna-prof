@@ -290,6 +290,109 @@ def overlap_bars(trace_report: dict) -> dict:
                             "a low overlap with high DMA+vector means the streams serialize instead of hiding latency"])
 
 
+def hierarchy_timeline(trace_report: dict) -> dict:
+    """Dispatch -> tile -> class rows (depth/parent for collapsible rendering)."""
+    hz = trace_report["clock"]["hz"]
+    tracks = []
+    for ai, act in enumerate(trace_report.get("activity", [])):
+        run = act.get("run", 0)
+        for d, info in act.items():
+            if d == "run":
+                continue
+            did = int(d)
+            lo, hi = info["span"]
+            gid = f"r{run}-d{d}"
+            tracks.append({"id": gid, "label": f"dispatch {d}", "depth": 0, "role": "group",
+                           "parent": None, "intervals": []})
+            tiles = (trace_report.get("activity_tiles") or [{}])[ai].get(d, {})
+            if not tiles:
+                tiles = {"2,0": info}
+            for tile_key, tinfo in sorted(tiles.items()):
+                tid = f"{gid}-t{tile_key}"
+                tracks.append({"id": tid, "label": f"tile({tile_key})", "depth": 1, "role": "group",
+                               "parent": gid, "intervals": []})
+                win = [s for s in trace_report["slices"] if s.get("dispatch") == did
+                       and s.get("tile") and f"{s['tile'][0]},{s['tile'][1]}" == tile_key]
+                rows = [("windows", win and [{"id": f"{tid}-w{i}", "start": round((s["start_cycle"] - lo) / hz * 1e9, 3),
+                                              "end": round((s["end_cycle"] - lo) / hz * 1e9, 3),
+                                              "label": f"call {i}", "category": "window",
+                                              "value": round(s["cycles"], 1)} for i, s in enumerate(win)])]
+                for name, spans in tinfo.get("tracks", {}).items():
+                    rows.append((name, [{"id": f"{tid}-{name}-{i}", "start": round(a / hz * 1e9, 3),
+                                         "end": round(b / hz * 1e9, 3), "label": name,
+                                         "category": {"dma": "dispatch", "mem_stall": "suspect",
+                                                      "lock_stall": "mv"}.get(name, name),
+                                         "value": round(b - a, 1)} for i, (a, b) in enumerate(spans)]))
+                for name, ivs in rows:
+                    if not ivs:
+                        continue
+                    tracks.append({"id": f"{tid}-{name}", "label": name, "depth": 2, "role": "row",
+                                   "parent": tid, "intervals": ivs})
+    end = max((i["end"] for t in tracks for i in t["intervals"]), default=0)
+    return _envelope("timeline", "Hierarchical activity", "dispatch -> tile -> class",
+                     {"tracks": tracks, "x_domain": [0, round(end, 3)], "x_label": "time (ns)"},
+                     units={"x": "ns"},
+                     notes=["depth=0 dispatch, 1 tile, 2 class; render groups collapsible",
+                            "tile labels are mlir-aie trace packet ids"])
+
+
+def diagnostics(trace_report: dict) -> dict:
+    items = []
+    for w in trace_report.get("warnings", []):
+        code = w.get("code", "")
+        sev = "error" if code.startswith("E_") else ("warn" if code.startswith("W_") else "info")
+        items.append({"severity": sev, "code": code, "detail": w.get("detail", "")})
+    return _envelope("diagnostics", "Diagnostics", f"{len(items)} item(s)",
+                     {"items": items},
+                     notes=["W_* are actionable; I_* are provenance/context"])
+
+
+def launches(trace_report: dict) -> dict:
+    cols = [{"key": "dispatch", "label": "dispatch", "type": "int"},
+            {"key": "span_us", "label": "span", "unit": "us", "type": "float"},
+            {"key": "windows", "label": "windows", "type": "int"},
+            {"key": "dma", "label": "DMA", "unit": "%", "type": "float"},
+            {"key": "vector", "label": "vector", "unit": "%", "type": "float"},
+            {"key": "overlap", "label": "overlap", "unit": "%", "type": "float"},
+            {"key": "mem_stall", "label": "mem stall", "unit": "%", "type": "float"},
+            {"key": "lock_stall", "label": "lock stall", "unit": "%", "type": "float"},
+            {"key": "median_clean", "label": "median clean", "unit": "cycles", "type": "float"}]
+    hz = trace_report["clock"]["hz"]
+    rows = []
+    for c in trace_report.get("coverage", []):
+        d = c["dispatch"]
+        wins = [s for s in trace_report["slices"] if s.get("dispatch") == d]
+        clean = [s["cycles"] for s in wins if s["cycles"] <= 3 * min((x["cycles"] for x in wins), default=1)]
+        rows.append({"dispatch": d, "span_us": round(c["span_cycles"] / hz * 1e6, 3),
+                     "windows": len(wins),
+                     "dma": round(c["dma"] * 100, 2), "vector": round(c["vector"] * 100, 2),
+                     "overlap": round(c["overlap_vector_dma"] * 100, 2),
+                     "mem_stall": round(c["mem_stall"] * 100, 2),
+                     "lock_stall": round(c["lock_stall"] * 100, 2),
+                     "median_clean": round(statistics.median(clean), 2) if clean else None})
+    return _envelope("table", "Launches", f"{len(rows)} dispatch(es)",
+                     {"columns": cols, "rows": rows},
+                     notes=["selecting a row should zoom the timeline / lanes to that dispatch"])
+
+
+def metric_lanes(trace_report: dict) -> dict:
+    hz = trace_report["clock"]["hz"]
+    panels = []
+    for ln in trace_report.get("lanes", []):
+        panels.append({"dispatch": ln["dispatch"],
+                       "name": f"dispatch {ln['dispatch']}",
+                       "x": [round(x / hz * 1e9, 3) for x in ln["x"]],
+                       "series": {k: v for k, v in ln["series"].items()}})
+    return _envelope("lanes", "Sampled metric lanes",
+                     f"{len(panels)} dispatch(es), bin={trace_report['lanes'][0]['bin_cycles']} cycles"
+                     if trace_report.get("lanes") else "no lanes",
+                     {"bin_cycles": trace_report["lanes"][0]["bin_cycles"] if trace_report.get("lanes") else 0,
+                      "panels": panels},
+                     units={"x": "ns", "y": "busy fraction"},
+                     notes=["fraction of each 512-cycle bin in which the class is busy",
+                            "this is the XDNA analogue of Nsight's sampled GPU metrics lanes"])
+
+
 def coverage_bars(rows: list[dict]) -> dict:
     return _envelope("bars", "Trace completeness", "expected = workers x 64 calls",
                      {"categories": [r["label"] for r in rows],

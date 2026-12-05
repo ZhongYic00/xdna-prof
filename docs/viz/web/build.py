@@ -28,13 +28,18 @@ DATA_DIR = HERE.parent / "data"
 DEFAULT_OUT = HERE / "data.js"
 
 SCHEMA = "xdna.viz/v1"
-KINDS = ("timeline", "flame", "bars", "line", "histogram", "roofline")
+KINDS = ("timeline", "flame", "bars", "line", "histogram", "roofline",
+         "diagnostics", "table", "lanes")
 
 # Presentation order used by the dashboard; unknown datasets are appended
 # alphabetically so adding a new export keeps working without editing this file.
 ORDER = (
     "trace_1core_timeline",
+    "trace_1core_hierarchy",
     "trace_1core_flame",
+    "trace_1core_diagnostics",
+    "trace_1core_launches",
+    "trace_1core_lanes",
     "sol",
     "roofline",
     "trace_1core_activity_timeline",
@@ -96,6 +101,12 @@ def validate(name: str, doc: Any) -> None:
         for t in tracks:
             _require(isinstance(t, dict), name, "track must be an object")
             _require(isinstance(t.get("intervals"), list), name, "track.intervals must be a list")
+            if "depth" in t:
+                _require(isinstance(t["depth"], int) and t["depth"] >= 0, name, "track.depth must be a non-negative int")
+            if "role" in t:
+                _require(t["role"] in ("group", "row"), name, "track.role must be group|row")
+            if t.get("parent") is not None:
+                _require(isinstance(t["parent"], str) and t["parent"], name, "track.parent must be a string or null")
             for iv in t["intervals"]:
                 for field in ("start", "end", "value"):
                     _require(_is_number(iv.get(field)), name, f"interval.{field} must be numeric")
@@ -136,6 +147,48 @@ def validate(name: str, doc: Any) -> None:
                 _require(_is_number(ceiling.get("slope")), name, "slope ceiling.slope must be numeric")
         if payload.get("distance") is not None:
             _require(_is_number(payload["distance"]), name, "roofline.distance must be numeric or null")
+    elif kind == "diagnostics":
+        items = payload.get("items")
+        _require(isinstance(items, list), name, "diagnostics.items must be a list")
+        for item in items:
+            _require(isinstance(item, dict), name, "diagnostics item must be an object")
+            _require(item.get("severity") in ("info", "warn", "error"), name,
+                     "diagnostics item.severity must be info|warn|error")
+            _require(isinstance(item.get("code"), str) and item["code"], name,
+                     "diagnostics item.code must be a non-empty string")
+            _require(isinstance(item.get("detail"), str), name,
+                     "diagnostics item.detail must be a string")
+    elif kind == "table":
+        columns = payload.get("columns")
+        rows = payload.get("rows")
+        _require(isinstance(columns, list) and columns, name, "table.columns is empty")
+        for col in columns:
+            _require(isinstance(col.get("key"), str) and col["key"], name, "table column.key required")
+            _require(isinstance(col.get("label"), str) and col["label"], name, "table column.label required")
+            _require(col.get("type", "str") in ("int", "float", "str", "string"), name,
+                     "table column.type must be int|float|str")
+        _require(isinstance(rows, list), name, "table.rows must be a list")
+        for row in rows:
+            _require(isinstance(row, dict), name, "table row must be an object")
+            for col in columns:
+                _require(col["key"] in row, name, f"table row missing column {col['key']!r}")
+    elif kind == "lanes":
+        _require(_is_number(payload.get("bin_cycles")) and payload["bin_cycles"] > 0,
+                 name, "lanes.bin_cycles must be positive")
+        panels = payload.get("panels")
+        _require(isinstance(panels, list) and panels, name, "lanes.panels is empty")
+        for panel in panels:
+            _require(isinstance(panel, dict), name, "lanes panel must be an object")
+            _require(isinstance(panel.get("dispatch"), int), name, "lanes panel.dispatch must be an int")
+            _require(isinstance(panel.get("name"), str), name, "lanes panel.name must be a string")
+            xs = panel.get("x")
+            _require(isinstance(xs, list) and xs and all(map(_is_number, xs)), name,
+                     "lanes panel.x must be a numeric list")
+            series = panel.get("series")
+            _require(isinstance(series, dict) and series, name, "lanes panel.series is empty")
+            for key, values in series.items():
+                _require(isinstance(values, list) and len(values) == len(xs), name,
+                         f"lanes series {key!r} length != x length")
     elif kind == "bars":
         _require(isinstance(payload.get("categories"), list), name, "bars.categories required")
         series = payload.get("series")
@@ -187,6 +240,19 @@ def summarize(doc: dict[str, Any]) -> str:
         p = payload
         return (f"roofline  {len(p.get('points') or [])} point(s) / "
                 f"{len(p.get('ceilings') or [])} ceilings")
+    if kind == "diagnostics":
+        items = payload.get("items") or []
+        counts = {"info": 0, "warn": 0, "error": 0}
+        for item in items:
+            counts[item.get("severity", "info")] += 1
+        return f"diagnostics {len(items)} items / {counts['warn']} warn / {counts['error']} error"
+    if kind == "table":
+        return f"table     {len(payload.get('columns') or [])} columns / {len(payload.get('rows') or [])} rows"
+    if kind == "lanes":
+        panels = payload.get("panels") or []
+        bins = len(panels[0].get("x") or []) if panels else 0
+        nseries = len(panels[0].get("series") or {}) if panels else 0
+        return f"lanes     {len(panels)} panels / {bins} bins / {nseries} series"
     if kind == "bars":
         p = payload
         return (f"bars      {len(p['categories'])} categories / {len(p['series'])} series / "

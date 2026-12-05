@@ -1,0 +1,102 @@
+{
+  "kind": "table",
+  "notes": [
+    "selecting a row should zoom the timeline / lanes to that dispatch"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "columns": [
+      {
+        "key": "dispatch",
+        "label": "dispatch",
+        "type": "int"
+      },
+      {
+        "key": "span_us",
+        "label": "span",
+        "type": "float",
+        "unit": "us"
+      },
+      {
+        "key": "windows",
+        "label": "windows",
+        "type": "int"
+      },
+      {
+        "key": "dma",
+        "label": "DMA",
+        "type": "float",
+        "unit": "%"
+      },
+      {
+        "key": "vector",
+        "label": "vector",
+        "type": "float",
+        "unit": "%"
+      },
+      {
+        "key": "overlap",
+        "label": "overlap",
+        "type": "float",
+        "unit": "%"
+      },
+      {
+        "key": "mem_stall",
+        "label": "mem stall",
+        "type": "float",
+        "unit": "%"
+      },
+      {
+        "key": "lock_stall",
+        "label": "lock stall",
+        "type": "float",
+        "unit": "%"
+      },
+      {
+        "key": "median_clean",
+        "label": "median clean",
+        "type": "float",
+        "unit": "cycles"
+      }
+    ],
+    "rows": [
+      {
+        "dispatch": 0,
+        "dma": 36.44,
+        "lock_stall": 1.06,
+        "median_clean": 333.5,
+        "mem_stall": 5.08,
+        "overlap": 16.48,
+        "span_us": 13.127,
+        "vector": 47.68,
+        "windows": 64
+      },
+      {
+        "dispatch": 1,
+        "dma": 36.44,
+        "lock_stall": 1.06,
+        "median_clean": 333.0,
+        "mem_stall": 5.07,
+        "overlap": 16.48,
+        "span_us": 13.127,
+        "vector": 47.68,
+        "windows": 64
+      }
+    ]
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "2 dispatch(es)",
+  "title": "Launches",
+  "units": {}
+}

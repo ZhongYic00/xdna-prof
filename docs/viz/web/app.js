@@ -6,12 +6,29 @@
 
   var VIZ = window.XDNA_VIZ || {};
   var BUILD = window.XDNA_VIZ_BUILD || {};
-  var EXPECTED_DATASETS = 12;
+  var EXPECTED_DATASETS = 16;
 
   var errors = [];
   var chartCount = 0;
   var echartsCharts = [];
   var flameChart = null;
+  var timelineChart = null;
+  var timelineDomain = null;
+  var timelineFactor = 1e3;
+  var timelineDispatch = {};
+  var hierarchyChart = null;
+  var hierarchyTracks = [];
+  var hierarchyVisible = [];
+  var hierarchyCollapsed = {};
+  var hierarchyDomain = null;
+  var hierarchyFactor = 1e3;
+  var hierarchyData = null;
+  var lanesChart = null;
+  var lanesData = null;
+  var lanesPanels = [];
+  var activeDispatch = null;
+  var launchRows = [];
+  var diagnostics = { info: 0, warn: 0, error: 0 };
 
   var COLORS = {
     blue: "#3470c8",
@@ -116,6 +133,50 @@
   function setText(id, text) {
     var node = $(id);
     if (node) node.textContent = text == null ? "" : String(text);
+  }
+
+  function setActiveDispatch(value, options) {
+    var dispatch = Number(value);
+    if (!isFinite(dispatch)) return;
+    activeDispatch = dispatch;
+    window.XDNA_VIZ_ACTIVE_DISPATCH = dispatch;
+
+    var range = timelineDispatch[dispatch];
+    if (timelineChart && range && timelineDomain) {
+      var span = timelineDomain[1] - timelineDomain[0];
+      var start = span ? 100 * (range.min - timelineDomain[0]) / span : 0;
+      var end = span ? 100 * (range.max - timelineDomain[0]) / span : 100;
+      if (!(options && options.zoom === false)) {
+        timelineChart.dispatchAction({
+          type: "dataZoom",
+          start: Math.max(0, start - 0.4),
+          end: Math.min(100, end + 0.4)
+        });
+      }
+      timelineChart.setOption({
+        series: [{ id: "dispatch-highlight", data: [{ value: [range.trackIndex] }] }]
+      });
+      setText("timeline-dispatch-state",
+        "Active dispatch " + dispatch + " · " + humanNs(range.min) + "–" + humanNs(range.max));
+    }
+
+    launchRows.forEach(function (row) {
+      var selected = Number(row.getAttribute("data-dispatch")) === dispatch;
+      row.classList.toggle("is-selected", selected);
+      row.setAttribute("aria-selected", selected ? "true" : "false");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".lanes-tab"), function (btn) {
+      var selected = Number(btn.getAttribute("data-dispatch")) === dispatch;
+      btn.classList.toggle("is-active", selected);
+      btn.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+
+    var launchState = $("launch-state");
+    if (launchState) launchState.textContent = "Active dispatch " + dispatch;
+
+    updateLanesForDispatch(dispatch);
+
+    if (window.XDNA_VIZ_STATUS) window.XDNA_VIZ_STATUS.activeDispatch = dispatch;
   }
 
   function statCard(value, label, sub, unit) {
@@ -268,6 +329,49 @@
     var trackCount = Math.max(1, tracks.length);
     var xName = (p.x_label || "time since first window (ns)").replace(/\(ns\)/, "(" + tu.unit + ")");
 
+    var dispatchRanges = {};
+    tracks.forEach(function (t, ti) {
+      t.intervals.forEach(function (iv) {
+        var d = iv.meta && iv.meta.dispatch;
+        if (d == null) return;
+        var r = dispatchRanges[d] || (dispatchRanges[d] = { min: Infinity, max: -Infinity, trackIndex: ti });
+        r.min = Math.min(r.min, iv.start);
+        r.max = Math.max(r.max, iv.end);
+        r.trackIndex = ti;
+      });
+    });
+    timelineDispatch = dispatchRanges;
+    timelineDomain = domain;
+    timelineFactor = factor;
+    var dispatchKeys = Object.keys(dispatchRanges).map(Number).sort(function (a, b) { return a - b; });
+    var initialDispatch = (activeDispatch != null && dispatchRanges[activeDispatch]) ? activeDispatch
+      : (dispatchKeys.length ? dispatchKeys[0] : 0);
+    var initialTrack = dispatchRanges[initialDispatch] ? dispatchRanges[initialDispatch].trackIndex : 0;
+
+    var highlightSeries = {
+      id: "dispatch-highlight",
+      type: "custom",
+      silent: true,
+      z: 0,
+      tooltip: { show: false },
+      renderItem: function (params, api) {
+        var track = api.value(0);
+        var band = params.coordSys.height / trackCount;
+        return {
+          type: "rect",
+          shape: {
+            x: params.coordSys.x,
+            y: params.coordSys.y + band * track - band * 0.46,
+            width: params.coordSys.width,
+            height: band * 0.92
+          },
+          style: { fill: "rgba(52,112,200,.10)", stroke: "rgba(52,112,200,.35)", lineWidth: 1 },
+          silent: true
+        };
+      },
+      data: [{ value: [initialTrack] }]
+    };
+
     var baseOption = {
       animation: false,
       grid: { left: 216, right: 28, top: 20, bottom: 72, containLabel: false },
@@ -356,7 +460,7 @@
           brushSelect: false
         }
       ],
-      series: [{
+      series: [highlightSeries, {
         type: "custom",
         name: "trace windows",
         renderItem: function (params, api) {
@@ -407,10 +511,12 @@
     };
 
     var chart = mountECharts("chart-timeline", option);
+    timelineChart = chart;
     var reset = $("timeline-reset");
     if (reset) {
       reset.addEventListener("click", function () {
         chart.dispatchAction({ type: "dataZoom", start: 0, end: 100 });
+        setText("timeline-dispatch-state", "All dispatches · active " + (activeDispatch == null ? "—" : activeDispatch));
       });
     }
     noteBlock("timeline-notes", data, []);
@@ -1645,6 +1751,609 @@
     setText("bubble-subtitle", data.subtitle || "cycles per call (stacked)");
   }
 
+  /* ------------------------------------------------------------ diagnostics */
+
+  function renderDiagnostics(data) {
+    var items = (data.payload && data.payload.items) || [];
+    var counts = { info: 0, warn: 0, error: 0 };
+    items.forEach(function (item) {
+      var sev = item.severity || "info";
+      if (!(sev in counts)) sev = "info";
+      counts[sev] += 1;
+    });
+    diagnostics = counts;
+    window.XDNA_VIZ_DIAGNOSTICS = counts;
+
+    var box = $("diagnostics");
+    if (box) box.hidden = items.length === 0;
+    var badges = $("diag-badges");
+    if (badges) {
+      var parts = [];
+      if (counts.error) parts.push('<span class="diag-badge error">✕ ' + counts.error + " error" + (counts.error === 1 ? "" : "s") + "</span>");
+      if (counts.warn) parts.push('<span class="diag-badge warn">⚠ ' + counts.warn + " warning" + (counts.warn === 1 ? "" : "s") + "</span>");
+      if (counts.info) parts.push('<span class="diag-badge info">i ' + counts.info + " info</span>");
+      if (!counts.error && !counts.warn) parts.push('<span class="diag-badge ok">✓ no warnings</span>');
+      badges.innerHTML = parts.join("");
+    }
+    var list = $("diag-list");
+    if (list) {
+      list.innerHTML = items.map(function (item) {
+        return '<li class="diag-item ' + esc(item.severity) + '">' +
+          '<span class="sev">' + esc(item.severity.toUpperCase()) + "</span>" +
+          '<div><div class="code">' + esc(item.code) + "</div>" +
+          '<p class="detail">' + esc(item.detail) + "</p></div></li>";
+      }).join("");
+    }
+
+    var chip = counts.error ? counts.error + " error" + (counts.error === 1 ? "" : "s")
+      : counts.warn ? counts.warn + " warning" + (counts.warn === 1 ? "" : "s")
+        : "clean";
+    setText("chip-diagnostics", "diagnostics: " + chip);
+
+    var toggle = $("diag-toggle");
+    if (toggle && list) {
+      list.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.innerHTML = 'Hide details <span>收起</span>';
+      toggle.onclick = function () {
+        var wasOpen = !list.hidden;
+        list.hidden = wasOpen;
+        toggle.setAttribute("aria-expanded", wasOpen ? "false" : "true");
+        toggle.innerHTML = wasOpen ? 'Show details <span>展开</span>' : 'Hide details <span>收起</span>';
+      };
+    }
+  }
+
+  /* --------------------------------------------------------------- hierarchy */
+
+  function hierarchyClassKey(id) {
+    if (/dma/.test(id)) return "dma";
+    if (/vector/.test(id)) return "vector";
+    if (/mem_stall/.test(id)) return "mem";
+    if (/lock_stall/.test(id)) return "lock";
+    return "group";
+  }
+
+  function hierarchyColor(key) {
+    return {
+      dma: COLORS.green,
+      vector: COLORS.amber,
+      mem: COLORS.red,
+      lock: COLORS.purple,
+      group: COLORS.slate
+    }[key] || COLORS.slate;
+  }
+
+  function hierarchyVisibleRows() {
+    var byId = {};
+    hierarchyTracks.forEach(function (t) { byId[t.id] = t; });
+    return hierarchyTracks.filter(function (t) {
+      var parent = t.parent;
+      while (parent) {
+        if (hierarchyCollapsed[parent]) return false;
+        var p = byId[parent];
+        parent = p ? p.parent : null;
+      }
+      return true;
+    });
+  }
+
+  function hierarchyLabel(t) {
+    var pad = new Array(t.depth + 1).join("\u00a0\u00a0\u00a0\u00a0");
+    if (t.role === "group") return pad + (hierarchyCollapsed[t.id] ? "▶ " : "▼ ") + t.label;
+    return pad + "· " + t.label;
+  }
+
+  /* Display-only coalescing: gaps <= 4 ns are sub-pixel at full span (~12 ns/px).
+   * This keeps the tree fast; exact intervals stay in the latency/activity view. */
+  function coalesceIntervals(intervals, gapNs) {
+    var sorted = intervals.slice().sort(function (a, b) { return a.start - b.start; });
+    var out = [];
+    for (var i = 0; i < sorted.length; i += 1) {
+      var iv = sorted[i];
+      var last = out.length ? out[out.length - 1] : null;
+      if (last && iv.start - last.end <= gapNs) {
+        last.end = Math.max(last.end, iv.end);
+        last.value = (last.value || 0) + (iv.value || 0);
+        last.count += 1;
+        if (iv.category === "suspect") last.category = "suspect";
+      } else {
+        out.push({
+          start: iv.start,
+          end: iv.end,
+          label: iv.label,
+          category: iv.category,
+          value: iv.value,
+          count: 1
+        });
+      }
+    }
+    return out;
+  }
+
+  function buildHierarchyOption() {
+    var visible = hierarchyVisibleRows();
+    hierarchyVisible = visible;
+    var factor = hierarchyFactor;
+    var domain = hierarchyDomain;
+    var trackCount = Math.max(1, visible.length);
+    var items = [];
+    visible.forEach(function (t, ti) {
+      coalesceIntervals(t.intervals, 4).forEach(function (iv) {
+        items.push({
+          value: [ti, iv.start / factor, iv.end / factor],
+          interval: iv,
+          track: t
+        });
+      });
+    });
+    var height = Math.max(280, visible.length * 42 + 86);
+    var rich = {
+      g: { color: COLORS.ink, fontWeight: 650, fontSize: 11.5 },
+      dma: { color: "#2f7d49", fontSize: 11 },
+      vector: { color: "#b56c13", fontSize: 11 },
+      mem: { color: "#a83636", fontSize: 11 },
+      lock: { color: "#6b46a0", fontSize: 11 }
+    };
+
+    var option = {
+      animation: false,
+      grid: { left: 216, right: 28, top: 18, bottom: 72, containLabel: false },
+      tooltip: {
+        trigger: "item",
+        confine: true,
+        backgroundColor: "#ffffff",
+        borderColor: "#dbe3ee",
+        borderWidth: 1,
+        padding: [10, 12],
+        textStyle: { color: COLORS.ink, fontSize: 12.5 },
+        extraCssText: "box-shadow:0 14px 36px -16px rgba(15,23,42,.45);border-radius:10px;",
+        formatter: function (params) {
+          if (!params || params.dataIndex == null) return "";
+          var item = items[params.dataIndex];
+          if (!item) return "";
+          var iv = item.interval;
+          var suspect = iv.category === "suspect";
+          var row = function (k, v) {
+            return '<tr><td style="color:#64748b;padding:2px 12px 2px 0">' + k +
+              '</td><td style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">' + v + "</td></tr>";
+          };
+          return '<div style="min-width:245px"><div style="font-weight:650;margin-bottom:1px">' +
+            esc(item.track.label) + " · " + esc(iv.label || "") + "</div>" +
+            '<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#64748b;margin-bottom:6px">category ' +
+            esc(iv.category || "—") + "</div>" +
+            '<table style="border-collapse:collapse;font-size:12px;line-height:1.5">' +
+            row("start", nsBoth(iv.start)) +
+            row("end", nsBoth(iv.end)) +
+            row("duration", nsBoth(iv.end - iv.start)) +
+            row("cycles", cycles(iv.value)) +
+            "</table>" +
+            (iv.count > 1 ? '<div style="margin-top:4px;color:#64748b;font-size:11px">coalesced from ' + iv.count + ' intervals (gaps ≤4 ns)</div>' : "") +
+            (suspect ? '<div style="margin-top:5px;color:#c84646;font-size:11px">suspect: dropped marker, width is not kernel time</div>' : "") +
+            "</div>";
+        }
+      },
+      xAxis: {
+        type: "value",
+        min: domain[0] / factor,
+        max: domain[1] / factor,
+        name: (hierarchyData.payload.x_label || "time (ns)").replace(/\(ns\)/, "(" + (factor === 1e6 ? "ms" : "µs") + ")"),
+        nameLocation: "middle",
+        nameGap: 40,
+        nameTextStyle: { color: COLORS.muted, fontSize: 11.5 },
+        axisLabel: {
+          color: COLORS.muted,
+          fontSize: 11,
+          hideOverlap: true,
+          formatter: function (v) {
+            if (Math.abs(v - domain[1] / factor) < 1e-6 && Math.abs((domain[1] / factor) % 5) > 1e-6) return "";
+            return axisNum(v);
+          }
+        },
+        axisLine: { lineStyle: { color: "#cbd5e1" } },
+        splitLine: { show: true, lineStyle: { color: "#eef2f7" } }
+      },
+      yAxis: {
+        type: "category",
+        data: visible.map(function (t) { return t.id; }),
+        inverse: true,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          fontSize: 11.5,
+          lineHeight: 15,
+          width: 200,
+          overflow: "truncate",
+          rich: rich,
+          formatter: function (value, index) {
+            var t = visible[index];
+            if (!t) return value;
+            var pad = new Array(t.depth + 1).join("\u00a0\u00a0\u00a0\u00a0");
+            if (t.role === "group") {
+              return "{g|" + pad + (hierarchyCollapsed[t.id] ? "▶ " : "▼ ") + t.label + "}";
+            }
+            return "{" + hierarchyClassKey(t.id) + "|" + pad + "· " + t.label + "}";
+          }
+        },
+        splitArea: { show: true, areaStyle: { color: ["#f8fafc", "#ffffff"] } }
+      },
+      dataZoom: [
+        { type: "inside", xAxisIndex: 0, filterMode: "none", zoomOnMouseWheel: true, moveOnMouseMove: false },
+        {
+          type: "slider", xAxisIndex: 0, filterMode: "none", height: 15, bottom: 8,
+          borderColor: "#e2e8f0", backgroundColor: "#f8fafc", fillerColor: "rgba(52,112,200,.14)",
+          handleStyle: { color: "#ffffff", borderColor: COLORS.blue },
+          dataBackground: { lineStyle: { color: "#94a3b8" }, areaStyle: { color: "#e2e8f0" } },
+          textStyle: { color: COLORS.muted, fontSize: 10 },
+          brushSelect: false
+        }
+      ],
+      series: [{
+        type: "custom",
+        name: "hierarchy activity",
+        renderItem: function (params, api) {
+          var track = api.value(0);
+          var start = api.coord([api.value(1), track]);
+          var end = api.coord([api.value(2), track]);
+          if (!start || !end) return;
+          var band = params.coordSys.height / trackCount;
+          var height = Math.max(7, Math.min(22, band * 0.52));
+          var rect = echarts.graphic.clipRectByRect(
+            { x: Math.min(start[0], end[0]), y: start[1] - height / 2, width: Math.max(0.8, Math.abs(end[0] - start[0])), height: height },
+            { x: params.coordSys.x, y: params.coordSys.y, width: params.coordSys.width, height: params.coordSys.height }
+          );
+          if (!rect) return;
+          var item = items[params.dataIndex];
+          var key = item ? hierarchyClassKey(item.track.id) : "group";
+          var color = hierarchyColor(key);
+          var suspect = item && item.interval.category === "suspect";
+          return {
+            type: "rect",
+            shape: rect,
+            style: {
+              fill: color,
+              stroke: suspect ? "#7a2626" : color,
+              lineWidth: suspect ? 1 : 0.5,
+              lineDash: suspect ? [3, 2] : null,
+              opacity: 0.9
+            },
+            emphasis: { style: { fill: color, stroke: COLORS.ink, lineWidth: 1.2, opacity: 1 } }
+          };
+        },
+        encode: { x: [1, 2], y: 0 },
+        data: items,
+        clip: true
+      }]
+    };
+    var responsiveOption = {
+      baseOption: option,
+      media: [{
+        query: { maxWidth: 600 },
+        option: {
+          grid: { left: 112, right: 12 },
+          yAxis: { axisLabel: { width: 100, fontSize: 10, lineHeight: 13 } }
+        }
+      }]
+    };
+    return { option: responsiveOption, height: height, visible: visible, items: items };
+  }
+
+  function updateHierarchyToolbar() {
+    var toolbar = $("hierarchy-toggles");
+    if (!toolbar) return;
+    Array.prototype.forEach.call(toolbar.querySelectorAll("[data-group-id]"), function (btn) {
+      var id = btn.getAttribute("data-group-id");
+      var collapsed = !!hierarchyCollapsed[id];
+      btn.classList.toggle("is-collapsed", collapsed);
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      btn.innerHTML = '<span class="arrow">' + (collapsed ? "▶" : "▼") + "</span>" +
+        esc(btn.getAttribute("data-label"));
+    });
+    setText("hierarchy-state", hierarchyVisible.length + " of " + hierarchyTracks.length +
+      " rows visible · " + (Object.keys(hierarchyCollapsed).length ? "collapsed groups: " + Object.keys(hierarchyCollapsed).length : "all expanded"));
+    window.XDNA_VIZ_HIERARCHY = {
+      total: hierarchyTracks.length,
+      visible: hierarchyVisible.length,
+      collapsed: Object.keys(hierarchyCollapsed).slice(),
+      drawnIntervals: hierarchyVisible.reduce(function (acc, t) { return acc + coalesceIntervals(t.intervals, 4).length; }, 0)
+    };
+  }
+
+  function refreshHierarchy() {
+    if (!hierarchyChart) return;
+    var node = $("chart-hierarchy");
+    var built = buildHierarchyOption();
+    if (node) node.style.height = built.height + "px";
+    hierarchyChart.setOption(built.option, true);
+    hierarchyChart.resize();
+    updateHierarchyToolbar();
+  }
+
+  function toggleHierarchyGroup(id) {
+    if (!id) return;
+    if (hierarchyCollapsed[id]) delete hierarchyCollapsed[id];
+    else hierarchyCollapsed[id] = true;
+    refreshHierarchy();
+  }
+
+  function renderHierarchy(data) {
+    var p = data.payload;
+    hierarchyData = data;
+    hierarchyTracks = p.tracks || [];
+    hierarchyCollapsed = {};
+    var domain = p.x_domain;
+    if (!Array.isArray(domain) || domain.length !== 2) {
+      domain = [0, 0];
+      hierarchyTracks.forEach(function (t) {
+        t.intervals.forEach(function (iv) {
+          domain[0] = Math.min(domain[0], iv.start);
+          domain[1] = Math.max(domain[1], iv.end);
+        });
+      });
+    }
+    hierarchyDomain = domain;
+    hierarchyFactor = timeUnit(domain[1] - domain[0]).factor;
+
+    setText("hierarchy-title", data.title || "Hierarchical activity");
+    var groups = hierarchyTracks.filter(function (t) { return t.role === "group"; });
+    var rows = hierarchyTracks.filter(function (t) { return t.role === "row"; });
+    var intervals = hierarchyTracks.reduce(function (acc, t) { return acc + t.intervals.length; }, 0);
+    var coalesced = hierarchyTracks.reduce(function (acc, t) { return acc + coalesceIntervals(t.intervals, 4).length; }, 0);
+    var stats = $("hierarchy-stats");
+    if (stats) {
+      stats.innerHTML =
+        statCard(String(groups.length), "Groups", "dispatch + tile rows") +
+        statCard(String(rows.length), "Class rows", "dma / vector / stalls") +
+        statCard(numCompact(intervals), "Intervals", numCompact(coalesced) + " drawn (≤4 ns gaps merged)") +
+        statCard(humanNs(domain[1] - domain[0]), "Span", "x domain, ns → µs");
+    }
+
+    var toolbar = $("hierarchy-toggles");
+    if (toolbar) {
+      var groupsById = {};
+      groups.forEach(function (g) { groupsById[g.id] = g; });
+      toolbar.innerHTML = groups.map(function (g) {
+        var display = g.label;
+        if (g.parent && groupsById[g.parent]) display = groupsById[g.parent].label + " › " + g.label;
+        return '<button class="tree-toggle" type="button" data-group-id="' + esc(g.id) +
+          '" data-label="' + esc(display) + '" aria-expanded="true" style="margin-left:' +
+          (g.depth * 18) + 'px"><span class="arrow">▼</span>' + esc(display) + "</button>";
+      }).join("");
+      toolbar.addEventListener("click", function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest("[data-group-id]") : null;
+        if (btn) toggleHierarchyGroup(btn.getAttribute("data-group-id"));
+      });
+    }
+
+    var node = $("chart-hierarchy");
+    var built = buildHierarchyOption();
+    if (node) node.style.height = built.height + "px";
+    hierarchyChart = mountECharts("chart-hierarchy", built.option);
+    updateHierarchyToolbar();
+
+    var expand = $("hierarchy-expand");
+    if (expand) {
+      expand.addEventListener("click", function () {
+        hierarchyCollapsed = {};
+        refreshHierarchy();
+      });
+    }
+    var collapse = $("hierarchy-collapse");
+    if (collapse) {
+      collapse.addEventListener("click", function () {
+        groups.forEach(function (g) { hierarchyCollapsed[g.id] = true; });
+        refreshHierarchy();
+      });
+    }
+
+    noteBlock("hierarchy-notes", data, [
+      "Group rows intentionally carry no bars; only class rows have intervals. · 组行没有区间条。",
+      "Tree rows coalesce sub-pixel gaps (≤4 ns) for rendering; exact intervals remain in the latency/activity timeline. · 树视图合并 ≤4ns 的亚像素间隙，精确区间见延迟章节。"
+    ]);
+  }
+
+  /* ---------------------------------------------------------------- launches */
+
+  function formatTableCell(value, col) {
+    if (value == null) return "—";
+    if (!isNum(value)) return esc(value);
+    var unit = col.unit === "us" ? "µs" : col.unit;
+    if (col.unit === "%") return num(value, 2) + "%";
+    if (col.unit === "us") return num(value, 3) + " " + unit;
+    if (col.type === "int") return num(value, 0) + (unit ? " " + unit : "");
+    return numCompact(value) + (unit ? " " + unit : "");
+  }
+
+  function renderLaunches(data) {
+    var p = data.payload;
+    var columns = p.columns || [];
+    var rows = p.rows || [];
+    applyHead("launches", data);
+    var head = $("launch-head");
+    var body = $("launch-body");
+    if (!head || !body) throw new Error("launch table containers missing");
+    head.innerHTML = "<tr>" + columns.map(function (col) {
+      var unit = col.unit === "us" ? "µs" : col.unit;
+      return "<th>" + esc(String(col.label).toUpperCase()) + (unit ? ' <span style="font-weight:400;color:#94a3b8">(' + esc(unit) + ")</span>" : "") + "</th>";
+    }).join("") + "</tr>";
+    body.innerHTML = rows.map(function (row) {
+      return '<tr class="launch-row" data-dispatch="' + esc(row.dispatch) +
+        '" tabindex="0" role="button" aria-selected="false">' +
+        columns.map(function (col) {
+          var numeric = col.type === "int" || col.type === "float";
+          return '<td' + (numeric ? ' class="num"' : "") + ">" + formatTableCell(row[col.key], col) + "</td>";
+        }).join("") + "</tr>";
+    }).join("");
+    launchRows = Array.prototype.slice.call(body.querySelectorAll(".launch-row"));
+
+    function activate(row) {
+      if (!row) return;
+      setActiveDispatch(Number(row.getAttribute("data-dispatch")));
+    }
+    body.addEventListener("click", function (event) {
+      activate(event.target && event.target.closest ? event.target.closest(".launch-row") : null);
+    });
+    body.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var row = event.target && event.target.closest ? event.target.closest(".launch-row") : null;
+      if (!row) return;
+      event.preventDefault();
+      activate(row);
+    });
+
+    var first = rows[0] || {};
+    var stats = $("launch-stats");
+    if (stats) {
+      stats.innerHTML =
+        statCard(String(rows.length), "Dispatches", "launch rows") +
+        statCard(num(first.span_us, 3) + " µs", "Span", "first dispatch") +
+        statCard(String(first.windows == null ? "—" : first.windows), "Windows", "kernel windows") +
+        statCard(numCompact(first.median_clean), "Median clean", "cycles");
+    }
+    setText("launches-subtitle", (data.subtitle || "dispatch table") + " · click a row to sync");
+    noteBlock("launches-notes", data, [
+      "Clicking a row selects the dispatch for the timeline zoom and the metric-lanes panel. · 点行联动时间线与采样面板。"
+    ]);
+  }
+
+  /* ------------------------------------------------------------------- lanes */
+
+  var LANE_SERIES = [
+    { key: "windows", name: "windows", color: COLORS.blue, fill: "rgba(52,112,200,.12)" },
+    { key: "dma", name: "DMA", color: COLORS.green, fill: "rgba(60,150,90,.10)" },
+    { key: "vector", name: "vector", color: COLORS.amber, fill: "rgba(230,140,40,.10)" },
+    { key: "mem_stall", name: "mem stall", color: COLORS.red, fill: "rgba(200,70,70,.10)" },
+    { key: "lock_stall", name: "lock stall", color: COLORS.purple, fill: "rgba(130,90,180,.10)" }
+  ];
+
+  function buildLaneOption(panel, payload) {
+    var xs = panel.x || [];
+    var spanNs = xs.length ? xs[xs.length - 1] - xs[0] : 0;
+    var tu = timeUnit(spanNs);
+    var factor = tu.factor;
+    var series = LANE_SERIES.map(function (def, i) {
+      var ys = panel.series[def.key] || [];
+      var data = [];
+      for (var j = 0; j < xs.length; j += 1) data.push([xs[j] / factor, ys[j] == null ? 0 : ys[j]]);
+      return {
+        name: def.name,
+        type: "line",
+        data: data,
+        symbol: "none",
+        smooth: false,
+        connectNulls: false,
+        lineStyle: { width: 1.8, color: def.color },
+        itemStyle: { color: def.color },
+        areaStyle: { color: def.fill },
+        emphasis: { focus: "series" },
+        z: i + 2
+      };
+    });
+    return {
+      animation: false,
+      grid: { left: 64, right: 26, top: 58, bottom: 58, containLabel: true },
+      legend: {
+        top: 8,
+        left: "center",
+        itemWidth: 11,
+        itemHeight: 8,
+        itemGap: 13,
+        textStyle: { color: COLORS.ink2, fontSize: 11.5 }
+      },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "cross", label: { backgroundColor: COLORS.ink2 } },
+        confine: true,
+        backgroundColor: "#ffffff",
+        borderColor: "#dbe3ee",
+        borderWidth: 1,
+        padding: [9, 12],
+        textStyle: { color: COLORS.ink, fontSize: 12 },
+        extraCssText: "box-shadow:0 14px 36px -16px rgba(15,23,42,.45);border-radius:10px;",
+        formatter: function (params) {
+          var rows = Array.isArray(params) ? params : [params];
+          if (!rows.length) return "";
+          var header = rows[0].axisValue + " " + tu.unit + " · bin " + payload.bin_cycles + " cycles";
+          var body = rows.map(function (r) {
+            return '<tr><td style="padding:2px 12px 2px 0">' + r.marker + esc(r.seriesName) + "</td>" +
+              '<td style="text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">' +
+              percent(r.value[1], 1) + "</td></tr>";
+          }).join("");
+          return '<div style="min-width:205px"><div style="font-weight:650;margin-bottom:4px">' + esc(header) + "</div>" +
+            '<table style="border-collapse:collapse;font-size:12px;line-height:1.5">' + body + "</table></div>";
+        }
+      },
+      xAxis: {
+        type: "value",
+        min: 0,
+        max: Math.max(0.001, (xs.length ? xs[xs.length - 1] : 0) / factor),
+        name: "time since dispatch start (" + tu.unit + ")",
+        nameLocation: "middle",
+        nameGap: 36,
+        nameTextStyle: { color: COLORS.muted, fontSize: 11.5 },
+        axisLabel: { color: COLORS.muted, fontSize: 10.5, formatter: function (v) { return axisNum(v); } },
+        axisLine: { lineStyle: { color: "#cbd5e1" } },
+        splitLine: { show: true, lineStyle: { color: "#eef2f7" } }
+      },
+      yAxis: {
+        type: "value",
+        min: 0,
+        max: 1.05,
+        name: "busy fraction",
+        nameLocation: "end",
+        nameGap: 10,
+        nameTextStyle: { color: COLORS.muted, fontSize: 11, align: "left" },
+        axisLabel: { color: COLORS.muted, fontSize: 10.5, formatter: function (v) { return percent(v, 0); } },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: "#eef2f7" } }
+      },
+      series: series
+    };
+  }
+
+  function updateLanesForDispatch(dispatch) {
+    if (!lanesChart || !lanesPanels.length) return;
+    var panel = null;
+    for (var i = 0; i < lanesPanels.length; i += 1) {
+      if (Number(lanesPanels[i].dispatch) === Number(dispatch)) { panel = lanesPanels[i]; break; }
+    }
+    if (!panel) panel = lanesPanels[0];
+    lanesChart.setOption(buildLaneOption(panel, lanesData), true);
+    setText("lanes-subtitle", panel.name + " · bin=" + lanesData.bin_cycles + " cycles · busy fraction");
+    Array.prototype.forEach.call(document.querySelectorAll(".lanes-tab"), function (btn) {
+      var selected = Number(btn.getAttribute("data-dispatch")) === Number(panel.dispatch);
+      btn.classList.toggle("is-active", selected);
+      btn.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    window.XDNA_VIZ_LANES_SERIES = 5;
+  }
+
+  function renderLanes(data) {
+    lanesData = data.payload;
+    lanesPanels = lanesData.panels || [];
+    applyHead("lanes", data);
+    var tabs = $("lanes-dispatch-tabs");
+    if (tabs) {
+      tabs.innerHTML = lanesPanels.map(function (panel) {
+        return '<button class="lanes-tab" type="button" data-dispatch="' + esc(panel.dispatch) +
+          '" aria-pressed="false">' + esc(panel.name) + "</button>";
+      }).join("");
+      tabs.addEventListener("click", function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest(".lanes-tab") : null;
+        if (btn) setActiveDispatch(Number(btn.getAttribute("data-dispatch")));
+      });
+    }
+    var initial = lanesPanels.filter(function (p) { return Number(p.dispatch) === Number(activeDispatch); })[0] || lanesPanels[0];
+    if (!initial) throw new Error("lanes has no panels");
+    lanesChart = mountECharts("chart-lanes", buildLaneOption(initial, lanesData));
+    window.XDNA_VIZ_LANES_SERIES = 5;
+    updateLanesForDispatch(initial.dispatch);
+    noteBlock("lanes-notes", data, [
+      "512-cycle busy fractions per class, sampled like Nsight GPU metrics; these are NOT hardware counters. · 这是 512-cycle 忙比例，不是硬件计数器。"
+    ]);
+  }
+
   /* -------------------------------------------------------------------- data */
 
   function describeDataset(data) {
@@ -1669,6 +2378,19 @@
       }
       case "roofline":
         return (p.points || []).length + " point(s) · " + (p.ceilings || []).length + " ceilings";
+      case "diagnostics": {
+        var counts = { info: 0, warn: 0, error: 0 };
+        (p.items || []).forEach(function (i) { counts[i.severity || "info"] += 1; });
+        return (p.items || []).length + " items · " + counts.warn + " warn · " + counts.error + " error";
+      }
+      case "table":
+        return (p.columns || []).length + " columns · " + (p.rows || []).length + " rows";
+      case "lanes": {
+        var panels = p.panels || [];
+        var bins = panels.length ? (panels[0].x || []).length : 0;
+        var nseries = panels.length ? Object.keys(panels[0].series || {}).length : 0;
+        return panels.length + " panels · " + bins + " bins · " + nseries + " series";
+      }
       case "bars":
         return p.categories.length + " categories · " + p.series.length + " series · " + (p.stacked ? "stacked" : "grouped");
       case "line": {
@@ -1765,6 +2487,12 @@
     libs.push("d3-flame-graph 5.0.0");
     setText("chip-libs", libs.join(" · "));
 
+    var diag = diagnostics;
+    var diagText = diag.error ? diag.error + " error" + (diag.error === 1 ? "" : "s")
+      : diag.warn ? diag.warn + " warning" + (diag.warn === 1 ? "" : "s")
+        : "clean";
+    setText("chip-diagnostics", "diagnostics: " + diagText);
+
     var canvases = document.querySelectorAll("canvas").length;
     var svgs = document.querySelectorAll("#chart-flame svg").length;
     var ok = errors.length === 0 && datasetCount === EXPECTED_DATASETS;
@@ -1774,7 +2502,17 @@
       datasetCount + "/" + EXPECTED_DATASETS + " datasets · " + chartCount + " charts · " + canvases + " canvas / " + svgs + " flame svg"
     );
 
-    window.XDNA_VIZ_CHARTS = { echarts: echartsCharts.slice(), flame: flameChart };
+    window.XDNA_VIZ_CHARTS = {
+      echarts: echartsCharts.slice(),
+      flame: flameChart,
+      timeline: timelineChart,
+      hierarchy: hierarchyChart,
+      lanes: lanesChart
+    };
+    window.XDNA_VIZ_ACTIONS = {
+      setActiveDispatch: setActiveDispatch,
+      toggleHierarchyGroup: toggleHierarchyGroup
+    };
 
     window.XDNA_VIZ_STATUS = {
       ok: ok,
@@ -1784,6 +2522,10 @@
       canvases: canvases,
       flameSvgs: svgs,
       errors: errors.slice(),
+      activeDispatch: activeDispatch,
+      lanesSeries: window.XDNA_VIZ_LANES_SERIES || 0,
+      diagnostics: diag,
+      hierarchy: window.XDNA_VIZ_HIERARCHY || null,
       versions: libs,
       build: { digest: BUILD.digest || null, schema: BUILD.schema || null }
     };
@@ -1798,7 +2540,11 @@
       if (typeof window.flamegraph === "undefined") throw new Error("d3-flame-graph failed to load from vendor/d3-flamegraph.umd.min.js");
 
       renderSafe("timeline", function () { renderTimeline(requireDataset("trace_1core_timeline")); });
+      renderSafe("hierarchy", function () { renderHierarchy(requireDataset("trace_1core_hierarchy")); });
+      renderSafe("diagnostics", function () { renderDiagnostics(requireDataset("trace_1core_diagnostics")); });
       renderSafe("flame", function () { renderFlame(requireDataset("trace_1core_flame")); });
+      renderSafe("launches", function () { renderLaunches(requireDataset("trace_1core_launches")); });
+      renderSafe("lanes", function () { renderLanes(requireDataset("trace_1core_lanes")); });
       renderSafe("sol", function () { renderSol(requireDataset("sol")); });
       renderSafe("roofline", function () { renderRoofline(requireDataset("roofline")); });
       renderSafe("activity", function () { renderActivity(requireDataset("trace_1core_activity_timeline")); });
@@ -1815,6 +2561,9 @@
       });
       renderSafe("readback", function () { renderLine(requireDataset("readback")); });
       renderSafe("histogram", function () { renderHistogram(requireDataset("trace_1core_histogram")); });
+
+      var dispatchKeys = Object.keys(timelineDispatch).map(Number).sort(function (a, b) { return a - b; });
+      if (dispatchKeys.length) setActiveDispatch(dispatchKeys[0], { zoom: false });
 
       renderDataTable();
       setupNav();

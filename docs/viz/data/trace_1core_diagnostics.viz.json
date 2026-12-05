@@ -1,0 +1,36 @@
+{
+  "kind": "diagnostics",
+  "notes": [
+    "W_* are actionable; I_* are provenance/context"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "items": [
+      {
+        "code": "I_CLOCK_ANCHOR",
+        "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 1102.8 us (sync), not clock error",
+        "severity": "info"
+      },
+      {
+        "code": "W_TRACE_TILE_LABELS",
+        "detail": "col,row are mlir-aie trace-tile ids (packet ids), not the design's physical tiles; rotate runs reuse the same label",
+        "severity": "warn"
+      }
+    ]
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "2 item(s)",
+  "title": "Diagnostics",
+  "units": {}
+}
