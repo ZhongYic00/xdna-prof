@@ -93,15 +93,17 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
 
     per_tile = {}
     for s in slices:
-        key = tuple(s["tile"]) if s["tile"] else (-1, -1)
+        key = (s.get("run", 0), *(tuple(s["tile"]) if s["tile"] else (-1, -1)))
         per_tile.setdefault(key, []).append(s["cycles"])
     tiles = []
-    for pid, tile in (parsed_runs[0]["tiles"] if parsed_runs else []):
-        key = tuple(tile)
-        vals = per_tile.get(key, [])
-        tiles.append({"pid": pid, "col": tile[0], "row": tile[1],
+    for key, vals in sorted(per_tile.items()):
+        if key[1:] == (-1, -1):
+            continue
+        tiles.append({"run": key[0], "col": key[1], "row": key[2],
                       "windows": len(vals),
-                      "cycles_median": round(statistics.median(vals), 2) if vals else None})
+                      "cycles_median": round(statistics.median(vals), 2) if vals else None,
+                      "cycles_min": round(min(vals), 2) if vals else None,
+                      "cycles_max": round(max(vals), 2) if vals else None})
 
     warns = list(warnings or [])
     clock = {"source": "tile_cycles", "hz": hz, "ns_per_cycle": round(1e9 / hz, 4),
@@ -131,6 +133,19 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
                       "detail": f"t0 from the artlite meta sidecar; host overhead after the last window "
                                 f"up to {worst:.1f} us (sync), not clock error"})
 
+    counts = [t["windows"] for t in tiles]
+    if len(counts) > 1 and max(counts) > 2 * min(counts):
+        warns.append({"code": "W_TRACE_IMBALANCE",
+                      "detail": f"captured windows per trace tile vary {min(counts)}..{max(counts)}; "
+                                "multi-worker traces drop packets (<=4 southbound streams)"})
+    med = statistics.median([s_["cycles"] for s_ in slices]) if slices else 0
+    if med and any(s_["cycles"] > 3 * med for s_ in slices):
+        warns.append({"code": "W_SUSPECT_PAIRING",
+                      "detail": "some windows exceed 5x the median: a dropped INSTR_EVENT_1 pairs the next "
+                                "event, so those durations are not kernel time"})
+    warns.append({"code": "W_TRACE_TILE_LABELS",
+                  "detail": "col,row are mlir-aie trace-tile ids (packet ids), not the design's physical tiles; "
+                            "rotate runs reuse the same label"})
     if slices and len(slices) % 2 == 1:
         warns.append({"code": "W_TAIL_PARITY",
                       "detail": "odd window count: the shim writes 32 B packets in 64 B bursts; "
@@ -159,21 +174,29 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
     }
 
 
-def trace_env(*, size: int, tiles: str, out_dir: str | Path) -> dict[str, str]:
-    return {
+def trace_env(*, size: int, tiles: str, out_dir: str | Path,
+              lateral: bool = False, distribute: bool = False) -> dict[str, str]:
+    env = {
         "ARTLITE_PROFILE": "trace",
         "ARTLITE_PROFILE_TRACE_SIZE": str(size),
         "ARTLITE_PROFILE_TILES": tiles,
         "ARTLITE_PROFILE_DIR": str(out_dir),
     }
+    if lateral:
+        env["ARTLITE_PROFILE_LATERAL"] = "1"
+    if distribute:
+        env["ARTLITE_PROFILE_DISTRIBUTE"] = "1"
+    return env
 
 
 def run(command: list[str], *, size: int, tiles: str = "all", out_dir: str | Path,
-        timeout_s: float | None = None) -> tuple[int, list[Path]]:
+        timeout_s: float | None = None, lateral: bool = False,
+        distribute: bool = False) -> tuple[int, list[Path]]:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
-    env.update(trace_env(size=size, tiles=tiles, out_dir=out))
+    env.update(trace_env(size=size, tiles=tiles, out_dir=out,
+                         lateral=lateral, distribute=distribute))
     proc = subprocess.run(command, env=env, timeout=timeout_s)
     files = [f for f in sorted(out.glob("*.json")) if not f.name.endswith(".meta.json")]
     return proc.returncode, files

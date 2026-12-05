@@ -102,7 +102,8 @@ def _cmd_trace(args: argparse.Namespace) -> int:
                 if not grp:
                     continue
                 rc_i, files = trace.run(command, size=args.size, tiles=grp, out_dir=out_dir,
-                                        timeout_s=args.timeout)
+                                        timeout_s=args.timeout, lateral=args.lateral,
+                                        distribute=args.distribute)
                 rc = rc or rc_i
                 if files:
                     parsed.append(trace.load(files[-1]))
@@ -110,7 +111,8 @@ def _cmd_trace(args: argparse.Namespace) -> int:
                     warnings.append({"code": "W_NO_TRACE", "detail": f"rotate group {i}: no JSON"})
         else:
             rc, files = trace.run(command, size=args.size, tiles=args.tiles, out_dir=out_dir,
-                                  timeout_s=args.timeout)
+                                  timeout_s=args.timeout, lateral=args.lateral,
+                                  distribute=args.distribute)
             if files:
                 parsed.append(trace.load(files[-1]))
             else:
@@ -234,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("--size", type=int, default=262144)
     tr.add_argument("--tiles", default="all")
     tr.add_argument("--rotate", type=int, default=1)
+    tr.add_argument("--lateral", action="store_true", help="route the trace to a spare shim column")
+    tr.add_argument("--distribute", action="store_true", help="split trace across two S2MM channels")
     tr.add_argument("--worker-count", type=int, default=None,
                     help="with --rotate: total workers, split into skip:M:first:N groups")
     tr.add_argument("--tile-list", default=None, help="col,row;col,row for --rotate")

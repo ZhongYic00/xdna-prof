@@ -103,14 +103,19 @@ Host anchor: artlite writes a `<name>.meta.json` sidecar per dispatch
 `clock.source=tile_cycles+per_dispatch_anchor`, `confidence=high`, and records the
 host overhead after the last window (sync) separately from clock error.
 
-Known gaps:
-- the anchor is written host-side, not inside the trace buffer (a 64 B in-buffer
-  header is still the C++ follow-up);
-- `--rotate --worker-count N` now emits `skip:M:first:N` groups (artlite's
-  `TileSelection` gained offset support), but tracing more than one worker still
-  fails routing on these GELU designs (`aiecc: pipeline failed`, <=4 southbound
-  streams); only 1-worker traces are verified;
-- odd packet count loses the last packet; the tool warns (`W_TAIL_PARITY`).
+Routing/completeness (measured):
+- one worker: 64/64 windows; host anchor works.
+- two workers: **requires `--lateral`** (a spare shim column), then 128/128 windows.
+- eight workers: routes only with `--lateral`, but just **119/512 windows (23%)**;
+  the tool warns `W_TRACE_IMBALANCE` / `W_SUSPECT_PAIRING` and the durations must
+  not be read as kernel time.
+- `--rotate --worker-count N` uses `skip:M:first:N` groups; 2x1 on a 2-core design
+  gives two runs of 64 windows. Trace tile labels are packet ids, not physical
+  tile coordinates (`W_TRACE_TILE_LABELS`).
+
+Known gap: the anchor is a host-side `meta.json` sidecar, not a 64 B header inside
+the trace buffer (a C++ follow-up); odd packet counts lose the last packet and
+warn (`W_TAIL_PARITY`).
 
 ## Figures
 
