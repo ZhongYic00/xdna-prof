@@ -1,0 +1,181 @@
+"""Trace mode (M2): artlite `.ttbin` -> Chromium JSON -> ``xdna.trace/v1``.
+
+What M2 does here:
+* runs the command with ``ARTLITE_PROFILE=trace`` and parses the converted JSON
+* synthesizes kernel windows from ``INSTR_EVENT_0`` (B) to ``INSTR_EVENT_1`` (B)
+* validates marker parity (an odd count means the shim lost the last packet)
+* converts cycles to ns at the nominal clock *for display only* and marks the
+  clock confidence low: the trace has no host anchor yet (a 64-byte run header
+  in the C++ runtime is the missing piece; see the M2 notes)
+
+``--rotate`` runs the command once per tile group (requires ``--tile-list``);
+the artlite switch has no offset selector, so this is the only portable way to
+cover more tiles than one routing pass allows.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import statistics
+import subprocess
+import tempfile
+from pathlib import Path
+
+from xdna_prof import machine as machine_mod
+
+_SCHEMA = "xdna.trace/v1"
+_TILE = re.compile(r"tile\s*\(?(\d+),\s*(\d+)\)?")
+
+
+def parse_events(events: list[dict]) -> dict:
+    pid_to_tile = {}
+    for e in events:
+        if e.get("ph") == "M" and e.get("name") == "process_name":
+            name = str(e.get("args", {}).get("name", ""))
+            m = _TILE.search(name)
+            if m:
+                pid_to_tile[int(e["pid"])] = (int(m.group(1)), int(m.group(2)))
+
+    opens: dict[int, list[float]] = {}
+    slices = []
+    for e in events:
+        if e.get("ph") != "B":
+            continue
+        pid = int(e.get("pid", 0))
+        if e.get("name") == "INSTR_EVENT_0":
+            opens.setdefault(pid, []).append(float(e["ts"]))
+        elif e.get("name") == "INSTR_EVENT_1" and opens.get(pid):
+            start = opens[pid].pop(0)
+            tile = pid_to_tile.get(pid)
+            slices.append({"tile": list(tile) if tile else None, "pid": pid,
+                           "start_cycle": start, "end_cycle": float(e["ts"]),
+                           "cycles": float(e["ts"]) - start})
+    slices.sort(key=lambda s: (s["pid"], s["start_cycle"]))
+    # Dispatches are separated by a host gap; kernel calls inside one dispatch are
+    # ~333 cycles apart (gap ~40 cycles).  A 2000-cycle gap is a safe delimiter.
+    dispatch = 0
+    prev_end = None
+    for s in slices:
+        if prev_end is not None and s["start_cycle"] - prev_end > 2000:
+            dispatch += 1
+        s["dispatch"] = dispatch
+        prev_end = s["end_cycle"]
+    return {"tiles": sorted(pid_to_tile.items()), "slices": slices}
+
+
+def _summary(slices: list[dict], hz: int) -> dict:
+    if not slices:
+        return {"count": 0, "min": None, "median": None, "max": None, "total_cycles": 0,
+                "total_ns": 0}
+    cyc = [s["cycles"] for s in slices]
+    total = sum(cyc)
+    return {
+        "count": len(cyc),
+        "min": min(cyc),
+        "median": statistics.median(cyc),
+        "max": max(cyc),
+        "total_cycles": round(total, 1),
+        "total_ns": round(total / hz * 1e9, 1),
+    }
+
+
+def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: int | None,
+           out_dir: str | Path, config: dict, warnings: list[dict] | None = None) -> dict:
+    machine = machine_mod.load()
+    hz = int(machine["clock_hz"])
+    slices = []
+    for run_idx, parsed in enumerate(parsed_runs):
+        for s in parsed["slices"]:
+            slices.append({"run": run_idx, **s})
+
+    per_tile = {}
+    for s in slices:
+        key = tuple(s["tile"]) if s["tile"] else (-1, -1)
+        per_tile.setdefault(key, []).append(s["cycles"])
+    tiles = []
+    for pid, tile in (parsed_runs[0]["tiles"] if parsed_runs else []):
+        key = tuple(tile)
+        vals = per_tile.get(key, [])
+        tiles.append({"pid": pid, "col": tile[0], "row": tile[1],
+                      "windows": len(vals),
+                      "cycles_median": round(statistics.median(vals), 2) if vals else None})
+
+    warns = list(warnings or [])
+    if slices and len(slices) % 2 == 1:
+        warns.append({"code": "W_TAIL_PARITY",
+                      "detail": "odd window count: the shim writes 32 B packets in 64 B bursts; "
+                                "the last packet of a run can stay in the DMA"})
+    warns.append({"code": "W_NO_RUN_HEADER",
+                  "detail": "no per-run (seq, t0_host_ns) header yet: timestamps are not anchored to the host clock"})
+    warns.append({"code": "W_CLOCK_UNANCHORED",
+                  "detail": "cycles converted at the nominal clock for display only; confidence=low"})
+
+    return {
+        "schema": _SCHEMA,
+        "mode": "trace",
+        "env": {
+            "tool": "xdna-prof/0.1.0",
+            "machine": {"schema": machine["schema"], "name": machine.get("name"), "clock_hz": hz},
+            "config": config,
+        },
+        "run": {"command": command, "returncode": returncode, "out_dir": str(out_dir),
+                "runs": len(parsed_runs)},
+        "tiles": tiles,
+        "slices": slices,
+        "summary": _summary(slices, hz),
+        "clock": {"source": "tile_cycles", "hz": hz, "ns_per_cycle": round(1e9 / hz, 4),
+                  "confidence": "low", "anchor": None},
+        "warnings": warns,
+    }
+
+
+def trace_env(*, size: int, tiles: str, out_dir: str | Path) -> dict[str, str]:
+    return {
+        "ARTLITE_PROFILE": "trace",
+        "ARTLITE_PROFILE_TRACE_SIZE": str(size),
+        "ARTLITE_PROFILE_TILES": tiles,
+        "ARTLITE_PROFILE_DIR": str(out_dir),
+    }
+
+
+def run(command: list[str], *, size: int, tiles: str = "all", out_dir: str | Path,
+        timeout_s: float | None = None) -> tuple[int, list[Path]]:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ)
+    env.update(trace_env(size=size, tiles=tiles, out_dir=out))
+    proc = subprocess.run(command, env=env, timeout=timeout_s)
+    files = sorted(out.glob("*.json"))
+    return proc.returncode, files
+
+
+def load(path: str | Path) -> dict:
+    return parse_events(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def to_perfetto(rep: dict) -> list[dict]:
+    """Chromium/Perfetto JSON: one process per tile, one X slice per window."""
+    hz = rep["clock"]["hz"]
+    tiles = {(t["col"], t["row"]): i for i, t in enumerate(rep.get("tiles", []))}
+    t0 = min(s["start_cycle"] for s in rep["slices"]) if rep["slices"] else 0
+    out = []
+    for i, t in enumerate(rep.get("tiles", [])):
+        out.append({"name": "process_name", "ph": "M", "pid": i,
+                    "args": {"name": f"tile({t['col']},{t['row']})"}})
+        out.append({"name": "thread_name", "ph": "M", "pid": i, "tid": 0,
+                    "args": {"name": "windows"}})
+    for s in rep["slices"]:
+        pid = tiles.get(tuple(s["tile"]), 0) if s.get("tile") else 0
+        ts = (s["start_cycle"] - t0) / hz * 1e9
+        dur = s["cycles"] / hz * 1e9
+        out.append({"name": "window", "cat": "npu_window", "ph": "X", "pid": pid, "tid": 0,
+                    "ts": round(ts, 3), "dur": round(dur, 3),
+                    "args": {"dispatch": s.get("dispatch"),
+                             "cycles": round(s["cycles"], 2)}})
+    return out
+
+
+def default_out_dir() -> Path:
+    return Path(tempfile.mkdtemp(prefix="xdna-trace-"))

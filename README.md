@@ -5,14 +5,14 @@ is **statically scheduled**: the compiler already knows the ideal cycle count, s
 pipeline bubbles are a subtraction and SOL is an accounting problem, not a sampling
 problem.
 
-**Status: M0 (static) and M1 (counters) implemented and verified on this machine.**
+**Status: M0 (static), M1 (counters) and M2 (trace) implemented; M2 lacks the host clock anchor and tile rotation (see below).**
 
 | tool | layer | device | output |
 |---|---|---|---|
 | `xdna-sched` | static: schedule, VLIW mix, bubble, SOL, txn diff | none | `xdna.sched/v1`, `xdna.analysis/v1` |
-| `xdna-prof` (M1) | counters via the artlite adapter | read-only | `xdna.prof/v1` |
+| `xdna-prof` (M1/M2) | counters + trace via the artlite adapter | read-only | `xdna.prof/v1`, `xdna.trace/v1` |
 
-M1 covers counters only. Trace, PC sampling and the clock model are M2/M4.
+PC sampling and the host-anchored clock model remain M4 / artlite C++ work.
 
 Design notes live in the AIE workspace:
 `~/Packages/NPU/docs/notes/2026-12-04-xdna-profiling-tooling-plan.md`.
@@ -59,15 +59,20 @@ level: LOCK_STALL = 42439 cycles-high; MEMORY_STALL = 1206 cycles-high
 The window count/cycle ratio is still deterministic across runs; treat the
 absolute numbers as a lower bound under clock gating.
 
-**Measured overhead on this host** (1-tile GELU, one sampled dispatch):
+**Measured overhead on this host** (8-core GELU, turbo, host tracks off, medians of 3):
 
-| cost | measured | note |
-|---|---|---|
-| `H clock MHz` host track | **3.73 ms/query** | dominates small ops; `--no-host-tracks` skips it |
-| counter read | **~60 µs/read** (40–85, noisy) | documented 20 µs; `--read-us` overrides the plan |
+| section | reads | added time | per read |
+|---|---:|---:|---:|
+| window (2 pairs) | 16 | +298 us | 18.6 us |
+| banks (3 pairs) | 24 | +744 us | 31.0 us |
+| stalls (4 pairs) | 32 | +728 us | 22.7 us |
 
-`--no-host-tracks` needs artlite's `ARTLITE_PROFILE_HOST_TRACKS` switch (added with
-this tool; `0` skips the clock/busy tracks and their driver queries).
+A linear fit gives **24.7 us/read** (the documented 20 us is the right order). At 1
+core the increment is 40-170 us and is buried in process noise.
+
+`H clock MHz` host track = **3.73 ms/query**: for a single sampled dispatch it is
+larger than the counter readback. `--no-host-tracks` skips it via artlite's
+`ARTLITE_PROFILE_HOST_TRACKS` switch (added with this tool).
 
 ### Joining the two tools (the point of M0+M1)
 
@@ -82,6 +87,35 @@ bin/xdna-sched analyze s.json --measured-cycles 21366 --calls 64
 
 So the static model is exact modulo the instrumentation floor; there is no
 mystery stall to sample. That is the M0/M1 claim.
+
+## M2: trace
+
+```bash
+bin/xdna-prof trace --size 262144 --out t.json --perfetto t.perfetto.json -- <cmd>
+```
+
+Measured on the 1-core GELU (2 dispatches): 128 windows, 329-336 cycles, median
+333, total 42731 cycles = 23.6 us - the same cycle count as the counters (42731).
+`--perfetto` writes Chromium JSON for `ui.perfetto.dev`.
+
+Known gaps (artlite C++, not tool-side):
+- no `(seq, t0_host_ns)` run header -> `clock.confidence=low`;
+- `--rotate` needs `--tile-list`, but `ARTLITE_PROFILE_TILES` only accepts `all`,
+  `first:N` or already-pinned tiles; this GELU design rejects both, and 8-tile
+  trace fails routing (<=4 southbound streams);
+- odd packet count loses the last packet; the tool warns (`W_TAIL_PARITY`).
+
+## Figures
+
+`docs/figures/` (rendered by `scripts/plot_results.py`, PIL):
+
+![overhead](docs/figures/overhead_scaling.png)
+![pmode](docs/figures/pmode_ab.png)
+![static vs measured](docs/figures/static_vs_measured.png)
+![VLIW](docs/figures/vliw_slots.png)
+![trace timeline](docs/figures/trace_timeline.png)
+![flame](docs/figures/trace_flame.png)
+![histogram](docs/figures/window_hist.png)
 
 ## What the numbers mean
 

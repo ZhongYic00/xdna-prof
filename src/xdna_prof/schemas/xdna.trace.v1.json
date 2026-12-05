@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.trace/v1",
+  "title": "XDNA trace report (M2)",
+  "type": "object",
+  "required": ["schema", "mode", "env", "run", "tiles", "slices", "summary", "clock", "warnings"],
+  "properties": {
+    "schema": {"const": "xdna.trace/v1"},
+    "mode": {"const": "trace"},
+    "env": {"type": "object", "required": ["tool", "machine", "config"]},
+    "run": {"type": "object", "required": ["command", "returncode", "out_dir", "runs"]},
+    "tiles": {"type": "array"},
+    "slices": {"type": "array", "items": {"type": "object",
+      "required": ["run", "pid", "start_cycle", "end_cycle", "cycles"]}},
+    "summary": {"type": "object", "required": ["count", "total_cycles", "total_ns"]},
+    "clock": {"type": "object", "required": ["source", "hz", "confidence"]},
+    "warnings": {"type": "array", "items": {"type": "object", "required": ["code"]}}
+  }
+}

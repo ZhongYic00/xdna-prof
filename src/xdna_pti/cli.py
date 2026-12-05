@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema
-from xdna_pti import __version__, metrics
+from xdna_pti import __version__, metrics, pmode, trace
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -73,6 +73,74 @@ def _emit(rep: dict, out: str | None, *, no_print: bool) -> int:
     return 0
 
 
+def _cmd_pmode(args: argparse.Namespace) -> int:
+    res = pmode.configure(args.mode, use_pkexec=not args.no_pkexec)
+    print(res.output)
+    return 0 if res.ok else 1
+
+
+def _cmd_trace(args: argparse.Namespace) -> int:
+    command = [a for a in args.command if a != "--"]
+    if not command:
+        print("xdna-prof trace: give a command after --", file=sys.stderr)
+        return 2
+    out_dir = Path(args.profile_dir) if args.profile_dir else trace.default_out_dir()
+    config = {"trace_size": args.size, "tiles": args.tiles, "rotate": args.rotate}
+    parsed, rc, warnings = [], 0, []
+    try:
+        if args.rotate > 1:
+            if not args.tile_list:
+                print("xdna-prof trace: --rotate needs --tile-list (col,row;col,row)", file=sys.stderr)
+                return 2
+            groups = [g for g in args.tile_list.split(";") if g]
+            per = max(1, (len(groups) + args.rotate - 1) // args.rotate)
+            for i in range(args.rotate):
+                grp = ";".join(groups[i * per:(i + 1) * per])
+                if not grp:
+                    continue
+                rc_i, files = trace.run(command, size=args.size, tiles=grp, out_dir=out_dir,
+                                        timeout_s=args.timeout)
+                rc = rc or rc_i
+                if files:
+                    parsed.append(trace.load(files[-1]))
+                else:
+                    warnings.append({"code": "W_NO_TRACE", "detail": f"rotate group {i}: no JSON"})
+        else:
+            rc, files = trace.run(command, size=args.size, tiles=args.tiles, out_dir=out_dir,
+                                  timeout_s=args.timeout)
+            if files:
+                parsed.append(trace.load(files[-1]))
+            else:
+                warnings.append({"code": "W_NO_TRACE", "detail": f"no JSON under {out_dir}"})
+    except Exception as exc:
+        print(f"xdna-prof trace: {exc}", file=sys.stderr)
+        return 6
+
+    rep = trace.report(parsed, command=command, returncode=rc, out_dir=out_dir,
+                       config=config, warnings=warnings)
+    with (_SCHEMAS / "xdna.trace.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof trace: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out == "-":
+        print(json.dumps(rep, indent=2, sort_keys=True))
+        return 0
+    if args.out:
+        Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if args.perfetto:
+        Path(args.perfetto).write_text(json.dumps(trace.to_perfetto(rep)) + "\n", encoding="utf-8")
+    if not args.no_print:
+        s = rep["summary"]
+        print(f"trace: runs={rep['run']['runs']} tiles={len(rep['tiles'])} windows={s['count']} "
+              f"min/median/max={s['min']}/{s['median']}/{s['max']} cycles")
+        print(f"clock: {rep['clock']['source']} @ {rep['clock']['hz']} Hz, confidence={rep['clock']['confidence']}")
+        for w in rep["warnings"]:
+            print(f"  [{w['code']}] {w.get('detail','')}")
+    return 0 if rep["summary"]["count"] else 6
+
+
 def _cmd_sections(args: argparse.Namespace) -> int:
     for p in sorted(metrics._SECTION_DIR.glob("*.json")):
         sec = metrics.load_section(p.stem)
@@ -103,10 +171,20 @@ def _cmd_counters(args: argparse.Namespace) -> int:
         print("xdna-prof: give a command after --", file=sys.stderr)
         return 2
     out_dir = Path(args.profile_dir) if args.profile_dir else Path(tempfile.mkdtemp(prefix="xdna-prof-"))
+    set_res = restore_res = None
     try:
-        rc, parsed = metrics.run_command(command, out_dir=out_dir, section=section,
-                                         sample_every=args.sample_every, timeout_s=args.timeout,
-                                         host_tracks=host_tracks)
+        if args.pmode == "turbo":
+            with pmode.turbo(restore_to=args.restore_to, use_pkexec=not args.no_pkexec) as (set_res, holder):
+                rc, parsed = metrics.run_command(command, out_dir=out_dir, section=section,
+                                                 sample_every=args.sample_every, timeout_s=args.timeout,
+                                                 host_tracks=host_tracks)
+            restore_res = holder.get("restore")
+        else:
+            if args.pmode == "default":
+                set_res = pmode.configure("default", use_pkexec=not args.no_pkexec)
+            rc, parsed = metrics.run_command(command, out_dir=out_dir, section=section,
+                                             sample_every=args.sample_every, timeout_s=args.timeout,
+                                             host_tracks=host_tracks)
     except FileNotFoundError as exc:
         print(f"xdna-prof: {exc}", file=sys.stderr)
         return 6
@@ -114,8 +192,22 @@ def _cmd_counters(args: argparse.Namespace) -> int:
         print(f"xdna-prof: command failed: {exc}", file=sys.stderr)
         return 6
 
+    extra = []
+    if set_res is not None:
+        extra.append({"code": "I_PMODE", "detail": f"pmode {set_res.requested}: rc={set_res.rc} "
+                                                  f"(pkexec={set_res.used_pkexec})"})
+        if not set_res.ok:
+            extra.append({"code": "W_PMODE", "detail": f"pmode not set: {set_res.output[:200]}"})
+    if restore_res is not None and not restore_res.ok:
+        extra.append({"code": "W_PMODE_RESTORE", "detail": f"restore failed: {restore_res.output[:200]}"})
     rep = metrics.report(section=section, plan_obj=plan, command=command, returncode=rc,
-                         out_dir=out_dir, parsed=parsed, host_tracks=host_tracks)
+                         out_dir=out_dir, parsed=parsed, host_tracks=host_tracks,
+                         extra_warnings=extra)
+    rep["env"]["pmode"] = {
+        "requested": args.pmode,
+        "set": None if set_res is None else {"rc": set_res.rc, "ok": set_res.ok, "pkexec": set_res.used_pkexec},
+        "restored": None if restore_res is None else {"rc": restore_res.rc, "ok": restore_res.ok},
+    }
     code = _emit(rep, args.out, no_print=args.no_print)
     if code:
         return code
@@ -132,6 +224,24 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("sections", help="list built-in counter sections")
     s.set_defaults(func=_cmd_sections)
 
+    tr = sub.add_parser("trace", help="trace mode -> xdna.trace/v1 (M2)")
+    tr.add_argument("--size", type=int, default=262144)
+    tr.add_argument("--tiles", default="all")
+    tr.add_argument("--rotate", type=int, default=1)
+    tr.add_argument("--tile-list", default=None, help="col,row;col,row for --rotate")
+    tr.add_argument("--profile-dir", default=None)
+    tr.add_argument("--timeout", type=float, default=None)
+    tr.add_argument("--out")
+    tr.add_argument("--perfetto", help="write Chromium JSON for ui.perfetto.dev")
+    tr.add_argument("--no-print", action="store_true")
+    tr.add_argument("command", nargs=argparse.REMAINDER)
+    tr.set_defaults(func=_cmd_trace)
+
+    pm = sub.add_parser("pmode", help="set the NPU power mode (pkexec)")
+    pm.add_argument("mode", choices=("turbo", "default", "performance", "balanced", "powersaver"))
+    pm.add_argument("--no-pkexec", action="store_true")
+    pm.set_defaults(func=_cmd_pmode)
+
     c = sub.add_parser("counters", help="collect hardware counters around a command")
     c.add_argument("--section", default="window")
     c.add_argument("--tiles", type=int, default=32, help="tiles the design has (for the budget)")
@@ -145,6 +255,10 @@ def main(argv: list[str] | None = None) -> int:
                    help="cost per counter read (documented 20 us; measured ~60 us on this host)")
     c.add_argument("--no-host-tracks", action="store_true",
                    help="skip the H-clock/busy host tracks (3.7 ms/query here; counters only)")
+    c.add_argument("--pmode", choices=("turbo", "default"), default=None,
+                   help="set the NPU power mode via pkexec for this run, restore afterwards")
+    c.add_argument("--restore-to", default="default")
+    c.add_argument("--no-pkexec", action="store_true")
     c.add_argument("--out", help="JSON path ('-' for stdout)")
     c.add_argument("--no-print", action="store_true")
     c.add_argument("command", nargs=argparse.REMAINDER,
