@@ -96020,6 +96020,7 @@
         "first_cycle": 10044.0,
         "host_overhead_us": 1102.78,
         "predicted_end_ns": 275583950563908,
+        "return_ns": 275583951666687,
         "t0_ns": 275583950550781
       },
       {
@@ -96027,6 +96028,7 @@
         "first_cycle": 41647.0,
         "host_overhead_us": 108.39,
         "predicted_end_ns": 275583952028752,
+        "return_ns": 275583952137143,
         "t0_ns": 275583952015626
       }
     ],
@@ -96071,6 +96073,26 @@
     },
     "tool": "xdna-prof/0.1.0"
   },
+  "host": [
+    {
+      "device_end_ns": 275583950563908,
+      "device_start_ns": 275583950550781,
+      "dispatch": 0,
+      "host_before_us": null,
+      "return_ns": 275583951666687,
+      "submit_ns": 275583950550781,
+      "windows": 64
+    },
+    {
+      "device_end_ns": 275583952028752,
+      "device_start_ns": 275583952015626,
+      "dispatch": 1,
+      "host_before_us": 348.94,
+      "return_ns": 275583952137143,
+      "submit_ns": 275583952015626,
+      "windows": 64
+    }
+  ],
   "lanes": [
     {
       "bin_cycles": 512,

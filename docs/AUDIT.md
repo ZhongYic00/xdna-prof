@@ -5,13 +5,13 @@
 ```bash
 cd ~/Github/xdna-prof
 PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
-# 45 passed, 0 failed
+# 52 passed, 0 failed
 ```
 
 审计只读 `docs/viz/data/`（含 `gelu_sched.json` 的调度快照），重算派生量并对照已知实测/实验细节；
 不依赖 `/tmp` 或设备。
 
-## 通过项（45）
+## 通过项（52）
 
 | 组 | 检查 | 结果 |
 |---|---|---|
@@ -29,6 +29,9 @@ PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
 | Bubble | 47 / 267，steady+gap+ramp 不再重复计数 | PASS |
 | pmode | H clock 841→1786 MHz；wall 118.576→91.237 µs | PASS |
 | Readback | 点 298/744/728 µs；拟合 **24.73 µs/read** | PASS |
+| Host/device | host d0 **1115.9 µs** vs device **13.127 µs**；host gap 348.9 µs | PASS |
+| 带宽 lane | peak 14.48 GB/s；均值 10.00 ≈ 逻辑字节/时间 9.98 | PASS |
+| 带宽口径 | basis 明确 "not a DRAM counter"；窗口 × 2048 B/call | PASS |
 
 ## 这些检查说明了什么 / 没说明什么
 
@@ -43,5 +46,7 @@ PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
 
 - 这是**自洽性 + 已知 fixture 常数**的审计，不是独立第三方 oracle；它不能证明模型口径本身正确。
 - SOL/Roofline 的常数（7 个发射槽、27.6 B/cyc DDR 上限）来自文档/实测标定，不是本次重新测的。
+- 带宽 lane 是**逻辑流量估算**（窗口 × 2048 B/call），不是 DRAM 计数器；host 时间线是 dispatch 级，
+  不是 API/CUPTI 级。
 - 只覆盖 GELU 1-core fixture；多 worker/rotate 的覆盖数另有审计（`W_TRACE_IMBALANCE` 等），但不在本脚本。
 - `activities` 是 merged busy intervals，不是逐事件原始流；`hierarchy` 渲染还会合并 ≤4 ns 的亚像素间隙。

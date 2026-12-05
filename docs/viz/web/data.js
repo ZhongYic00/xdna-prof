@@ -98708,6 +98708,105 @@ window.XDNA_VIZ = {
       "x": "ns"
     }
   },
+  "trace_1core_host": {
+    "kind": "timeline",
+    "notes": [
+      "host span = perf_counter from submit to dispatch return (includes sync)",
+      "device span = first to last kernel window, anchored at submit",
+      "the gap row is host work between dispatches"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "tracks": [
+        {
+          "depth": 0,
+          "id": "host",
+          "intervals": [
+            {
+              "category": "dispatch",
+              "end": 1115.906,
+              "id": "h0",
+              "label": "dispatch 0",
+              "start": 0.0,
+              "value": 1115.906
+            },
+            {
+              "category": "dispatch",
+              "end": 1586.362,
+              "id": "h1",
+              "label": "dispatch 1",
+              "start": 1464.845,
+              "value": 121.517
+            }
+          ],
+          "label": "host dispatch",
+          "role": "row"
+        },
+        {
+          "depth": 0,
+          "id": "device",
+          "intervals": [
+            {
+              "category": "window",
+              "end": 13.127,
+              "id": "d0",
+              "label": "dispatch 0",
+              "start": 0.0,
+              "value": 13.127
+            },
+            {
+              "category": "window",
+              "end": 1477.971,
+              "id": "d1",
+              "label": "dispatch 1",
+              "start": 1464.845,
+              "value": 13.126
+            }
+          ],
+          "label": "device windows",
+          "role": "row"
+        },
+        {
+          "depth": 0,
+          "id": "gap",
+          "intervals": [
+            {
+              "category": "suspect",
+              "end": 1464.845,
+              "id": "g1",
+              "label": "host gap",
+              "start": 1115.906,
+              "value": 348.939
+            }
+          ],
+          "label": "host gap",
+          "role": "row"
+        }
+      ],
+      "x_domain": [
+        0,
+        1586.362
+      ],
+      "x_label": "time from first submit (us)"
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "host dispatch span vs device window span",
+    "title": "Host vs device",
+    "units": {
+      "x": "us"
+    }
+  },
   "trace_1core_flame": {
     "kind": "flame",
     "notes": [
@@ -100556,6 +100655,249 @@ window.XDNA_VIZ = {
     "units": {
       "x": "ns",
       "y": "busy fraction"
+    }
+  },
+  "trace_1core_bandwidth": {
+    "kind": "lanes",
+    "notes": [
+      "derived from instrumented windows and bytes/call; NOT measured DRAM bandwidth",
+      "the dashed peak is 8 B/cyc per shim channel at 1.81 GHz"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "basis": "window bytes distributed over window duration; logical traffic, not a DRAM counter",
+      "bin_cycles": 512,
+      "bytes_per_call": 2048,
+      "channels": 1,
+      "panels": [
+        {
+          "dispatch": 0,
+          "name": "dispatch 0",
+          "series": {
+            "estimated_gbps": [
+              10.364,
+              10.269,
+              9.458,
+              10.293,
+              10.296,
+              9.414,
+              10.29,
+              9.471,
+              10.242,
+              10.287,
+              9.473,
+              10.288,
+              10.175,
+              9.538,
+              10.291,
+              9.414,
+              10.296,
+              10.294,
+              9.458,
+              10.266,
+              10.084,
+              9.653,
+              10.257,
+              9.462,
+              10.285,
+              10.286,
+              9.464,
+              10.254,
+              9.979,
+              9.761,
+              10.263,
+              9.458,
+              10.295,
+              10.295,
+              9.414,
+              10.292,
+              9.863,
+              9.849,
+              10.289,
+              9.473,
+              10.286,
+              10.245,
+              9.469,
+              10.289,
+              9.74,
+              9.971,
+              11.098
+            ]
+          },
+          "x": [
+            0.0,
+            282.873,
+            565.746,
+            848.619,
+            1131.492,
+            1414.365,
+            1697.238,
+            1980.11,
+            2262.983,
+            2545.856,
+            2828.729,
+            3111.602,
+            3394.475,
+            3677.348,
+            3960.221,
+            4243.094,
+            4525.967,
+            4808.84,
+            5091.713,
+            5374.586,
+            5657.459,
+            5940.331,
+            6223.204,
+            6506.077,
+            6788.95,
+            7071.823,
+            7354.696,
+            7637.569,
+            7920.442,
+            8203.315,
+            8486.188,
+            8769.061,
+            9051.934,
+            9334.807,
+            9617.68,
+            9900.552,
+            10183.425,
+            10466.298,
+            10749.171,
+            11032.044,
+            11314.917,
+            11597.79,
+            11880.663,
+            12163.536,
+            12446.409,
+            12729.282,
+            13012.155
+          ]
+        },
+        {
+          "dispatch": 1,
+          "name": "dispatch 1",
+          "series": {
+            "estimated_gbps": [
+              10.393,
+              10.306,
+              9.414,
+              10.293,
+              10.275,
+              9.436,
+              10.29,
+              9.473,
+              10.285,
+              10.249,
+              9.467,
+              10.288,
+              10.153,
+              9.559,
+              10.291,
+              9.458,
+              10.275,
+              10.271,
+              9.458,
+              10.266,
+              10.063,
+              9.675,
+              10.289,
+              9.47,
+              10.245,
+              10.286,
+              9.464,
+              10.254,
+              9.958,
+              9.798,
+              10.292,
+              9.414,
+              10.295,
+              10.295,
+              9.414,
+              10.292,
+              9.841,
+              9.914,
+              10.254,
+              9.463,
+              10.286,
+              10.245,
+              9.47,
+              10.289,
+              9.719,
+              10.02,
+              11.032
+            ]
+          },
+          "x": [
+            0.0,
+            282.873,
+            565.746,
+            848.619,
+            1131.492,
+            1414.365,
+            1697.238,
+            1980.11,
+            2262.983,
+            2545.856,
+            2828.729,
+            3111.602,
+            3394.475,
+            3677.348,
+            3960.221,
+            4243.094,
+            4525.967,
+            4808.84,
+            5091.713,
+            5374.586,
+            5657.459,
+            5940.331,
+            6223.204,
+            6506.077,
+            6788.95,
+            7071.823,
+            7354.696,
+            7637.569,
+            7920.442,
+            8203.315,
+            8486.188,
+            8769.061,
+            9051.934,
+            9334.807,
+            9617.68,
+            9900.552,
+            10183.425,
+            10466.298,
+            10749.171,
+            11032.044,
+            11314.917,
+            11597.79,
+            11880.663,
+            12163.536,
+            12446.409,
+            12729.282,
+            13012.155
+          ]
+        }
+      ],
+      "peak_gbps": 14.48
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "2048 B/call, 1 channel(s), peak 14.48 GB/s",
+    "title": "Estimated bandwidth",
+    "units": {
+      "x": "ns",
+      "y": "GB/s (estimated)"
     }
   },
   "sol": {
@@ -149599,8 +149941,8 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "4111739c6d98cff3425cefc5f4a7cae187bcfc40664886969d598235108c22c3",
-  "datasets": 16,
+  "digest": "3fbd3aa827f055f7e14c61960b60092a1019bf55476ec575ea892ba5c19b8b19",
+  "datasets": 18,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -149638,6 +149980,11 @@ window.XDNA_VIZ_BUILD = {
       "sha256": "798bd0f2858a55cb7cd337fa616c6df739081149084aed4a24367820dfd5a556"
     },
     {
+      "name": "trace_1core_bandwidth.viz.json",
+      "bytes": 4899,
+      "sha256": "9ac1ecefe9febe937c98405c7d126962982b10ae8002c0207bdba24710c1d5d7"
+    },
+    {
       "name": "trace_1core_diagnostics.viz.json",
       "bytes": 916,
       "sha256": "c7e27bbeb381568f542ae7f679ada0c3d157460b27f10c0f4d7194bd91e60709"
@@ -149656,6 +150003,11 @@ window.XDNA_VIZ_BUILD = {
       "name": "trace_1core_histogram.viz.json",
       "bytes": 1126,
       "sha256": "8c15a27b65536c7a93a44722c94fde8a2272b21e6efc69ca62963957a34201e3"
+    },
+    {
+      "name": "trace_1core_host.viz.json",
+      "bytes": 2242,
+      "sha256": "8e1b44c52c3284765fdd2b41858296e5a729a01ccdfa4cb5ac4c0b21caf3c7ae"
     },
     {
       "name": "trace_1core_lanes.viz.json",

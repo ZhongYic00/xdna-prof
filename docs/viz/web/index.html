@@ -141,6 +141,8 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .chart-narrow{max-width:1000px;margin-left:auto;margin-right:auto}
 .chart-hierarchy{min-height:280px}
 .chart-lanes{min-height:440px}
+.chart-host{min-height:360px}
+.chart-bandwidth{min-height:400px}
 .chart-error{margin:16px 20px;padding:10px 12px;border:1px solid #f1c1c1;background:var(--red-soft);color:#8b2f2f;border-radius:9px;font-size:13px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .grid-2 > .card{min-width:0}
@@ -329,7 +331,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <div class="hero-meta">
       <span class="chip"><span class="mini-dot"></span>Offline · 离线可用</span>
       <span class="chip">schema <code>xdna.viz/v1</code></span>
-      <span class="chip" id="chip-datasets">16 datasets</span>
+      <span class="chip" id="chip-datasets">18 datasets</span>
       <span class="chip" id="chip-diagnostics">diagnostics …</span>
       <span class="chip" id="chip-fingerprint">data …</span>
       <span class="chip" id="chip-libs">ECharts · d3 · flame graph</span>
@@ -340,9 +342,10 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       nanosecond axis, with hover, zoom and explicit dispatch/cycle metadata.
       <span class="zh">时间线为主视图：每行一条 track，x 轴由 ns 转换为 µs/ms；悬停查看 cycles 与 dispatch。</span>
       <br>
-      Nsight-style views: <b>hierarchy</b>, <b>launch table</b>, <b>sampled metric lanes</b>,
-      <b>diagnostics</b>, <b>speed of light</b>, <b>roofline</b> and <b>latency hiding</b> follow the
-      primary trace. <span class="zh">后续章节给出层级树、启动表、采样指标、诊断、光速上限、屋顶线与延迟隐藏。</span>
+      Nsight-style views: <b>host vs device</b> correlation, <b>hierarchy</b>, <b>launch table</b>,
+      <b>sampled metric lanes</b>, <b>estimated bandwidth</b>, <b>diagnostics</b>, <b>speed of light</b>,
+      <b>roofline</b> and <b>latency hiding</b> follow the primary trace.
+      <span class="zh">后续章节给出主机/设备对照、层级树、启动表、采样指标、估算带宽、诊断、光速上限、屋顶线与延迟隐藏。</span>
     </p>
   </header>
 
@@ -360,16 +363,18 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
   <div class="nav-inner">
     <a class="nav-link is-active" href="#timeline"><span class="num">01</span>Timeline <span class="zh">时间线</span></a>
     <a class="nav-link" href="#hierarchy"><span class="num">02</span>Hierarchy <span class="zh">层级树</span></a>
-    <a class="nav-link" href="#flame"><span class="num">03</span>Flame <span class="zh">火焰图</span></a>
-    <a class="nav-link" href="#launches"><span class="num">04</span>Launches <span class="zh">启动表</span></a>
-    <a class="nav-link" href="#speed-of-light"><span class="num">05</span>SOL <span class="zh">光速</span></a>
-    <a class="nav-link" href="#roofline"><span class="num">06</span>Roofline <span class="zh">屋顶线</span></a>
-    <a class="nav-link" href="#latency"><span class="num">07</span>Latency <span class="zh">延迟隐藏</span></a>
-    <a class="nav-link" href="#bubble"><span class="num">08</span>Bubble <span class="zh">气泡预算</span></a>
-    <a class="nav-link" href="#bars"><span class="num">09</span>Bars <span class="zh">柱状图</span></a>
-    <a class="nav-link" href="#line"><span class="num">10</span>Line <span class="zh">折线图</span></a>
-    <a class="nav-link" href="#histogram"><span class="num">11</span>Histogram <span class="zh">直方图</span></a>
-    <a class="nav-link" href="#data"><span class="num">12</span>Data <span class="zh">数据</span></a>
+    <a class="nav-link" href="#host"><span class="num">03</span>Host vs device <span class="zh">主机/设备</span></a>
+    <a class="nav-link" href="#flame"><span class="num">04</span>Flame <span class="zh">火焰图</span></a>
+    <a class="nav-link" href="#launches"><span class="num">05</span>Launches <span class="zh">启动表</span></a>
+    <a class="nav-link" href="#speed-of-light"><span class="num">06</span>SOL <span class="zh">光速</span></a>
+    <a class="nav-link" href="#roofline"><span class="num">07</span>Roofline <span class="zh">屋顶线</span></a>
+    <a class="nav-link" href="#bandwidth"><span class="num">08</span>Bandwidth <span class="zh">估算带宽</span></a>
+    <a class="nav-link" href="#latency"><span class="num">09</span>Latency <span class="zh">延迟隐藏</span></a>
+    <a class="nav-link" href="#bubble"><span class="num">10</span>Bubble <span class="zh">气泡预算</span></a>
+    <a class="nav-link" href="#bars"><span class="num">11</span>Bars <span class="zh">柱状图</span></a>
+    <a class="nav-link" href="#line"><span class="num">12</span>Line <span class="zh">折线图</span></a>
+    <a class="nav-link" href="#histogram"><span class="num">13</span>Histogram <span class="zh">直方图</span></a>
+    <a class="nav-link" href="#data"><span class="num">14</span>Data <span class="zh">数据</span></a>
   </div>
 </nav>
 
@@ -461,6 +466,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
         <div id="chart-hierarchy" class="chart chart-hierarchy" role="img" aria-label="Indented collapsible hierarchy timeline of dispatch, tile and class rows"></div>
         <div class="legend">
           <span><i class="swatch group"></i>dispatch / tile group</span>
+          <span><i class="swatch window"></i><b>windows</b></span>
           <span><i class="swatch dispatch"></i><b>dma</b></span>
           <span><i class="swatch vector"></i><b>vector</b></span>
           <span><i class="swatch mem"></i><b>mem stall</b></span>
@@ -471,11 +477,58 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 03 FLAME ================= -->
+    <!-- ================= 03 HOST VS DEVICE ================= -->
+    <section class="section" id="host" aria-labelledby="host-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 · Host vs device</p>
+          <h2 id="host-h">Host vs device <span class="zh">主机/设备对照</span></h2>
+          <p class="section-desc">
+            The same dispatch on one wall-clock axis: <strong>host dispatch</strong> is submit→return
+            (includes sync), <strong>device windows</strong> is first→last kernel window, and
+            <strong>host gap</strong> is host work between dispatches. x is <strong>µs</strong>.
+            Dispatch 0 is ~1,115.9 µs host vs 13.1 µs device — the asymmetry is the point.
+            <br><span class="zh">同一墙钟轴上的主机/设备对照；dispatch 0 主机约 1115.9 µs、设备 13.1 µs，主机开销是主导项。</span>
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill" id="host-state">Active dispatch —</span>
+          <button class="btn" type="button" id="host-reset">↺ Fit all <span>全部显示</span></button>
+        </div>
+      </div>
+      <div class="stats" id="host-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="host-title">Host vs device</h3>
+            <p id="host-subtitle">host submit→return vs device windows (µs)</p>
+          </div>
+          <span class="tag">ECharts custom · x in µs</span>
+        </div>
+        <div id="chart-host" class="chart chart-host" role="img" aria-label="Host dispatch and device window timeline correlation"></div>
+        <div class="legend">
+          <span><i class="swatch dispatch"></i><b>host dispatch</b>&nbsp;submit→return (includes sync)</span>
+          <span><i class="swatch window"></i><b>device windows</b>&nbsp;first→last kernel</span>
+          <span><i class="swatch suspect"></i><b>host gap</b>&nbsp;between dispatches</span>
+          <span class="legend-hint">x = µs · tooltip shows µs/ms · follows active dispatch</span>
+        </div>
+        <div class="callout info">
+          <h4>Host is the bottleneck, not the NPU / 瓶颈在主机</h4>
+          <p>
+            Dispatch 0: <b>1,115.9 µs</b> host vs <b>13.1 µs</b> device (~85×). Dispatch 1:
+            <b>121.5 µs</b> host vs <b>13.1 µs</b>. The <b>348.9 µs</b> host gap between dispatches is
+            host-side work, not device idle time. <span class="zh">主机提交/同步开销远大于设备窗口；gap 是主机侧工作。</span>
+          </p>
+        </div>
+        <div class="notes" id="host-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= 04 FLAME ================= -->
     <section class="section" id="flame" aria-labelledby="flame-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">03 · Flame</p>
+          <p class="section-kicker">04 · Flame</p>
           <h2 id="flame-h">Flame graph <span class="zh">火焰图</span></h2>
           <p class="section-desc">
             Width = <strong>ns</strong>; depth = dispatch → tile → call. Click a frame to zoom,
@@ -509,11 +562,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 04 LAUNCHES & LANES ================= -->
+    <!-- ================= 05 LAUNCHES & LANES ================= -->
     <section class="section" id="launches" aria-labelledby="launches-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">04 · Launches &amp; sampled metrics</p>
+          <p class="section-kicker">05 · Launches &amp; sampled metrics</p>
           <h2 id="launches-h">Launches &amp; metric lanes <span class="zh">启动表与采样指标</span></h2>
           <p class="section-desc">
             The launch table is the cross-chart selector: click a dispatch row and the timeline above
@@ -561,11 +614,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 05 SPEED OF LIGHT ================= -->
+    <!-- ================= 06 SPEED OF LIGHT ================= -->
     <section class="section" id="speed-of-light" aria-labelledby="sol-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">05 · Hardware ceilings</p>
+          <p class="section-kicker">06 · Hardware ceilings</p>
           <h2 id="sol-h">Speed of light <span class="zh">光速上限</span></h2>
           <p class="section-desc">
             How close is this kernel to the machine’s ceilings? <strong>100% = the hardware ceiling</strong>
@@ -592,11 +645,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 04 ROOFLINE ================= -->
+    <!-- ================= 07 ROOFLINE ================= -->
     <section class="section" id="roofline" aria-labelledby="roofline-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">06 · Roofline</p>
+          <p class="section-kicker">07 · Roofline</p>
           <h2 id="roofline-h">Roofline <span class="zh">屋顶线</span></h2>
           <p class="section-desc">
             Arithmetic intensity vs achieved throughput. The flat line is the <strong>issue-width</strong>
@@ -624,11 +677,51 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 05 LATENCY HIDING ================= -->
+    <!-- ================= 08 ESTIMATED BANDWIDTH ================= -->
+    <section class="section" id="bandwidth" aria-labelledby="bandwidth-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">08 · Estimated bandwidth</p>
+          <h2 id="bandwidth-h">Estimated bandwidth <span class="zh">估算带宽</span></h2>
+          <p class="section-desc">
+            <strong>Estimated</strong> bandwidth derived from <strong>2048 B/call</strong> and window
+            duration — <strong>logical traffic, NOT a DRAM counter</strong>. The dashed reference is the
+            <strong>14.48 GB/s</strong> peak (8 B/cyc × 1 channel at 1.81 GHz); the solid lane is the
+            estimated value. Select a dispatch with the shared launch/metric selector.
+            <br><span class="zh">由 2048 B/call 与窗口时长推导的<strong>估算</strong>带宽，是逻辑流量，不是 DRAM 实测；虚线是 14.48 GB/s 参考峰值。</span>
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill" id="bandwidth-state">Active dispatch —</span>
+        </div>
+      </div>
+      <div class="stats" id="bandwidth-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="bandwidth-title">Estimated bandwidth</h3>
+            <p id="bandwidth-subtitle">estimated GB/s per dispatch</p>
+          </div>
+          <span class="tag">estimated · NOT a DRAM counter</span>
+        </div>
+        <div class="lanes-toolbar">
+          <span class="lanes-label">Dispatch</span>
+          <div id="bandwidth-dispatch-tabs"></div>
+        </div>
+        <div id="chart-bandwidth" class="chart chart-bandwidth" role="img" aria-label="Estimated bandwidth per dispatch with reference peak"></div>
+        <div class="callout info" id="bandwidth-callout">
+          <h4>Estimated bandwidth — not a DRAM counter / 估算带宽，不是 DRAM 计数器</h4>
+          <p>Waiting for data.js…</p>
+        </div>
+        <div class="notes" id="bandwidth-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= 09 LATENCY HIDING ================= -->
     <section class="section" id="latency" aria-labelledby="latency-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">07 · Latency hiding</p>
+          <p class="section-kicker">09 · Latency hiding</p>
           <h2 id="latency-h">Latency hiding <span class="zh">延迟隐藏</span></h2>
           <p class="section-desc">
             Five merged busy timelines — <strong>windows, DMA, vector, memory stall, lock stall</strong> —
@@ -682,11 +775,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 06 BUBBLE BUDGET ================= -->
+    <!-- ================= 10 BUBBLE BUDGET ================= -->
     <section class="section" id="bubble" aria-labelledby="bubble-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">08 · Static schedule</p>
+          <p class="section-kicker">10 · Static schedule</p>
           <h2 id="bubble-h">Bubble budget <span class="zh">气泡预算</span></h2>
           <p class="section-desc">
             Static per-call cycle budget split into <strong>steady, scheduler gap and ramp</strong>.
@@ -708,11 +801,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 07 BARS ================= -->
+    <!-- ================= 11 BARS ================= -->
     <section class="section" id="bars" aria-labelledby="bars-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">09 · Aggregates</p>
+          <p class="section-kicker">11 · Aggregates</p>
           <h2 id="bars-h">Bars <span class="zh">柱状图</span></h2>
           <p class="section-desc">
             Grouped by default; <strong>stacked</strong> when the payload says so. Legends and y-axis
@@ -761,11 +854,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 04 LINE ================= -->
+    <!-- ================= 12 LINE ================= -->
     <section class="section" id="line" aria-labelledby="line-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">10 · Scaling</p>
+          <p class="section-kicker">12 · Scaling</p>
           <h2 id="line-h">Line <span class="zh">折线图</span></h2>
           <p class="section-desc">
             Points plus a horizontal <code>markLine</code> for each payload annotation; x/y labels are
@@ -788,11 +881,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 05 HISTOGRAM ================= -->
+    <!-- ================= 13 HISTOGRAM ================= -->
     <section class="section" id="histogram" aria-labelledby="hist-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">11 · Distribution</p>
+          <p class="section-kicker">13 · Distribution</p>
           <h2 id="hist-h">Histogram <span class="zh">直方图</span></h2>
           <p class="section-desc">
             Every bin is a bar; x labels are cycle ranges, y is the window count.
@@ -813,11 +906,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 06 DATA ================= -->
+    <!-- ================= 14 DATA ================= -->
     <section class="section" id="data" aria-labelledby="data-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">12 · Provenance</p>
+          <p class="section-kicker">14 · Provenance</p>
           <h2 id="data-h">Data &amp; build <span class="zh">数据与构建</span></h2>
           <p class="section-desc">
             Generated from <code>docs/viz/data/*.viz.json</code> by <code>docs/viz/web/build.py</code>.
@@ -864,6 +957,21 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/d3-flamegraph.umd.min.js"></script>
 <script src="data.js"></script>
+<script src="core.js"></script>
+<script src="renderers/timeline.js"></script>
+<script src="renderers/hierarchy.js"></script>
+<script src="renderers/flame.js"></script>
+<script src="renderers/bars.js"></script>
+<script src="renderers/sol.js"></script>
+<script src="renderers/roofline.js"></script>
+<script src="renderers/line.js"></script>
+<script src="renderers/histogram.js"></script>
+<script src="renderers/activity.js"></script>
+<script src="renderers/overlap.js"></script>
+<script src="renderers/diagnostics.js"></script>
+<script src="renderers/launches.js"></script>
+<script src="renderers/lanes.js"></script>
+<script src="renderers/bandwidth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

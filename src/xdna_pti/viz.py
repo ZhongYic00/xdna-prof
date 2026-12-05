@@ -336,6 +336,78 @@ def hierarchy_timeline(trace_report: dict) -> dict:
                             "tile labels are mlir-aie trace packet ids"])
 
 
+def host_device_timeline(trace_report: dict) -> dict:
+    """Host dispatch spans vs device window spans on one ns axis."""
+    h = trace_report.get("host") or []
+    if not h:
+        return _envelope("timeline", "Host vs device", "no host anchors", {"tracks": [], "x_domain": [0, 0]})
+    base = min(x["submit_ns"] for x in h)
+    tracks = [
+        {"id": "host", "label": "host dispatch", "depth": 0, "role": "row", "intervals": [
+            {"id": f"h{i}", "start": round((x["submit_ns"] - base) / 1000, 3),
+             "end": round((x["return_ns"] - base) / 1000, 3), "label": f"dispatch {x['dispatch']}",
+             "category": "dispatch", "value": round((x["return_ns"] - x["submit_ns"]) / 1000, 3)}
+            for i, x in enumerate(h)]},
+        {"id": "device", "label": "device windows", "depth": 0, "role": "row", "intervals": [
+            {"id": f"d{i}", "start": round((x["device_start_ns"] - base) / 1000, 3),
+             "end": round((x["device_end_ns"] - base) / 1000, 3), "label": f"dispatch {x['dispatch']}",
+             "category": "window", "value": round((x["device_end_ns"] - x["device_start_ns"]) / 1000, 3)}
+            for i, x in enumerate(h)]},
+    ]
+    gaps = []
+    for i in range(1, len(h)):
+        a, b = h[i - 1]["return_ns"], h[i]["submit_ns"]
+        if b > a:
+            gaps.append({"id": f"g{i}", "start": round((a - base) / 1000, 3),
+                         "end": round((b - base) / 1000, 3), "label": "host gap",
+                         "category": "suspect", "value": round((b - a) / 1000, 3)})
+    if gaps:
+        tracks.append({"id": "gap", "label": "host gap", "depth": 0, "role": "row", "intervals": gaps})
+    end = max((i["end"] for t in tracks for i in t["intervals"]), default=0)
+    return _envelope("timeline", "Host vs device", "host dispatch span vs device window span",
+                     {"tracks": tracks, "x_domain": [0, round(end, 3)],
+                      "x_label": "time from first submit (us)"},
+                     units={"x": "us"},
+                     notes=["host span = perf_counter from submit to dispatch return (includes sync)",
+                            "device span = first to last kernel window, anchored at submit",
+                            "the gap row is host work between dispatches"])
+
+
+def bandwidth_lanes(trace_report: dict, *, bytes_per_call: int = 2048, channels: int = 1) -> dict:
+    """Logical GB/s per 512-cycle bin, derived from windows x bytes/call (estimate)."""
+    hz = trace_report["clock"]["hz"]
+    panels = []
+    for ln in trace_report.get("lanes", []):
+        d = ln["dispatch"]
+        wins = [s for s in trace_report["slices"] if s.get("dispatch") == d]
+        span = ln["span_cycles"]
+        bin_cycles = ln["bin_cycles"]
+        nbin = len(ln["x"])
+        gbps = []
+        for j in range(nbin):
+            x0, x1 = j * bin_cycles, min((j + 1) * bin_cycles, span)
+            bytes_j = 0.0
+            for s in wins:
+                a, b = max(s["start_cycle"] - min(x["start_cycle"] for x in wins), x0),                        min(s["end_cycle"] - min(x["start_cycle"] for x in wins), x1)
+                if b > a and s["cycles"] > 0:
+                    bytes_j += bytes_per_call * (b - a) / s["cycles"]
+            dt_s = (x1 - x0) / hz
+            gbps.append(round(bytes_j / dt_s / 1e9, 3) if dt_s else 0.0)
+        panels.append({"dispatch": d, "name": f"dispatch {d}",
+                       "x": [round(x / hz * 1e9, 3) for x in ln["x"]],
+                       "series": {"estimated_gbps": gbps}})
+    peak = channels * 8.0 * hz / 1e9
+    return _envelope("lanes", "Estimated bandwidth",
+                     f"{bytes_per_call} B/call, {channels} channel(s), peak {peak:.2f} GB/s",
+                     {"bin_cycles": trace_report["lanes"][0]["bin_cycles"] if trace_report.get("lanes") else 0,
+                      "panels": panels, "peak_gbps": round(peak, 3),
+                      "bytes_per_call": bytes_per_call, "channels": channels,
+                      "basis": "window bytes distributed over window duration; logical traffic, not a DRAM counter"},
+                     units={"x": "ns", "y": "GB/s (estimated)"},
+                     notes=["derived from instrumented windows and bytes/call; NOT measured DRAM bandwidth",
+                            "the dashed peak is 8 B/cyc per shim channel at 1.81 GHz"])
+
+
 def diagnostics(trace_report: dict) -> dict:
     items = []
     for w in trace_report.get("warnings", []):

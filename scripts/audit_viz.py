@@ -124,6 +124,27 @@ def main() -> int:
     slope = sum(x * y for x, y in pts) / sum(x * x for x, _ in pts)
     check("readback fit ~24.7 us/read", near(slope, 24.7, 0.2), f"{slope:.2f}")
 
+    # 9) host/device timeline and estimated bandwidth
+    host = load("trace_1core_host.viz.json")["payload"]
+    htracks = {t["label"]: t["intervals"] for t in host["tracks"]}
+    check("host timeline has host/device tracks", "host dispatch" in htracks and "device windows" in htracks)
+    check("host dispatch 0 = 1.1157 ms", near(htracks["host dispatch"][0]["value"], 1115.7, 1),
+          f"{htracks['host dispatch'][0]['value']} us")
+    check("device span 0 = 13.127 us", near(htracks["device windows"][0]["value"], 13.127, 0.01),
+          f"{htracks['device windows'][0]['value']} us")
+    check("host gap ~348.9 us", near(htracks["host gap"][0]["value"], 348.94, 0.5),
+          f"{htracks['host gap'][0]['value']} us")
+
+    bw = load("trace_1core_bandwidth.viz.json")["payload"]
+    check("bandwidth peak 14.48 GB/s", near(bw["peak_gbps"], 14.48, 0.01))
+    check("bandwidth basis is estimate", "not a DRAM counter" in bw["basis"])
+    total_bytes = 128 * 2048
+    total_s = (23760 * 2) / 1.81e9
+    want = total_bytes / total_s / 1e9
+    means = [sum(p["series"]["estimated_gbps"]) / len(p["series"]["estimated_gbps"]) for p in bw["panels"]]
+    check("bandwidth mean = logical bytes/time", near(sum(means) / len(means), want, 0.3),
+          f"{sum(means) / len(means):.2f} vs {want:.2f} GB/s")
+
     print(f"\n{OK} passed, {BAD} failed")
     return 0 if BAD == 0 else 1
 

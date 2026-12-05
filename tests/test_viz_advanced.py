@@ -20,6 +20,8 @@ def _report():
         "activity": [{"run": 0, "0": {"span": [100, 900], "tracks": {}}}],
         "activity_tiles": [{"run": 0, "0": {"2,0": {"span": [100, 900], "tracks": {
             "dma": [[0.0, 100.0]], "vector": [[10.0, 50.0]], "mem_stall": [], "lock_stall": []}}}}],
+        "host": [{"dispatch": 0, "submit_ns": 1000, "return_ns": 2000,
+                  "device_start_ns": 1000, "device_end_ns": 1800, "windows": 2}],
         "lanes": [{"run": 0, "dispatch": 0, "bin_cycles": 512, "span_cycles": 1000,
                    "x": [0, 512], "series": {"windows": [0.7, 0.6], "dma": [0.4, 0.3],
                                              "vector": [0.5, 0.4], "mem_stall": [0.0, 0.1],
@@ -57,3 +59,18 @@ def test_diagnostics_table_lanes():
     assert l["payload"]["bin_cycles"] == 512
     assert len(l["payload"]["panels"]) == 1
     assert len(l["payload"]["panels"][0]["series"]["dma"]) == 2
+
+
+def test_host_timeline():
+    v = viz.host_device_timeline(_report())
+    _check(v)
+    labels = [t["label"] for t in v["payload"]["tracks"]]
+    assert "host dispatch" in labels and "device windows" in labels
+    assert v["payload"]["tracks"][0]["intervals"][0]["value"] == 1.0  # 1 us
+
+
+def test_bandwidth_lanes_estimate():
+    v = viz.bandwidth_lanes(_report(), bytes_per_call=2048, channels=1)
+    _check(v)
+    assert v["payload"]["peak_gbps"] == 14.48
+    assert len(v["payload"]["panels"][0]["series"]["estimated_gbps"]) == 2

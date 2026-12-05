@@ -251,6 +251,7 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
             pred_end = int(run["t0_ns"]) + (last - first) / meta_hz * 1e9
             residual = abs(pred_end - run["t1_ns"]) / 1000
             anchors.append({"dispatch": d, "t0_ns": int(run["t0_ns"]),
+                            "return_ns": int(run.get("t1_ns", run["t0_ns"])),
                             "first_cycle": first, "predicted_end_ns": int(pred_end),
                             "host_overhead_us": round(residual, 2)})
         worst = max((a["host_overhead_us"] for a in anchors), default=0.0)
@@ -288,6 +289,20 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         warns.append({"code": "W_CLOCK_UNANCHORED",
                       "detail": "cycles converted at the nominal clock for display only; confidence=low"})
 
+    host = []
+    for a in clock.get("anchors", []):
+        d = a["dispatch"]
+        wins = [s_ for s_ in slices if s_.get("dispatch", 0) == d]
+        host.append({
+            "dispatch": d,
+            "submit_ns": a["t0_ns"],
+            "return_ns": a["return_ns"],
+            "device_start_ns": a["t0_ns"],
+            "device_end_ns": a["predicted_end_ns"],
+            "host_before_us": None if not host else round((a["t0_ns"] - host[-1]["return_ns"]) / 1000, 2),
+            "windows": len(wins),
+        })
+
     return {
         "schema": _SCHEMA,
         "mode": "trace",
@@ -306,6 +321,7 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         "lanes": [{"run": i, **l} for i, p in enumerate(parsed_runs) for l in p.get("lanes", [])],
         "summary": _summary(slices, hz),
         "clock": clock,
+        "host": host,
         "warnings": warns,
     }
 

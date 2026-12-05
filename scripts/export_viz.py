@@ -46,7 +46,9 @@ def main() -> int:
                      ("hierarchy", viz.hierarchy_timeline),
                      ("diagnostics", viz.diagnostics),
                      ("launches", viz.launches),
-                     ("lanes", viz.metric_lanes)):
+                     ("lanes", viz.metric_lanes),
+                     ("host", viz.host_device_timeline),
+                     ("bandwidth", viz.bandwidth_lanes)):
         data = fn(trep)
         (OUT / "data" / f"trace_1core_{kind}.viz.json").write_text(json.dumps(data, indent=2, sort_keys=True))
 

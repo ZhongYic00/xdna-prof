@@ -1,0 +1,99 @@
+{
+  "kind": "timeline",
+  "notes": [
+    "host span = perf_counter from submit to dispatch return (includes sync)",
+    "device span = first to last kernel window, anchored at submit",
+    "the gap row is host work between dispatches"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "tracks": [
+      {
+        "depth": 0,
+        "id": "host",
+        "intervals": [
+          {
+            "category": "dispatch",
+            "end": 1115.906,
+            "id": "h0",
+            "label": "dispatch 0",
+            "start": 0.0,
+            "value": 1115.906
+          },
+          {
+            "category": "dispatch",
+            "end": 1586.362,
+            "id": "h1",
+            "label": "dispatch 1",
+            "start": 1464.845,
+            "value": 121.517
+          }
+        ],
+        "label": "host dispatch",
+        "role": "row"
+      },
+      {
+        "depth": 0,
+        "id": "device",
+        "intervals": [
+          {
+            "category": "window",
+            "end": 13.127,
+            "id": "d0",
+            "label": "dispatch 0",
+            "start": 0.0,
+            "value": 13.127
+          },
+          {
+            "category": "window",
+            "end": 1477.971,
+            "id": "d1",
+            "label": "dispatch 1",
+            "start": 1464.845,
+            "value": 13.126
+          }
+        ],
+        "label": "device windows",
+        "role": "row"
+      },
+      {
+        "depth": 0,
+        "id": "gap",
+        "intervals": [
+          {
+            "category": "suspect",
+            "end": 1464.845,
+            "id": "g1",
+            "label": "host gap",
+            "start": 1115.906,
+            "value": 348.939
+          }
+        ],
+        "label": "host gap",
+        "role": "row"
+      }
+    ],
+    "x_domain": [
+      0,
+      1586.362
+    ],
+    "x_label": "time from first submit (us)"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "host dispatch span vs device window span",
+  "title": "Host vs device",
+  "units": {
+    "x": "us"
+  }
+}
