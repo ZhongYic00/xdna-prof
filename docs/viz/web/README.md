@@ -49,8 +49,9 @@ No server. A browser with `file://` + classic `<script>` support is enough
 |---|---|---|
 | 01 Timeline | `trace_1core_timeline.viz.json` | ECharts `custom` floating bars, one row per track |
 | 02 Hierarchy | `trace_1core_hierarchy.viz.json` | indented collapsible tree rows, dispatch → tile → windows/DMA/vector/stalls |
-| 03 Host vs device | `trace_1core_host.viz.json` (kind `timeline`, x in **µs**) | host submit→return vs device windows; stat cards show 1,115.9 µs vs 13.1 µs |
+| 03 Host vs device | `trace_1core_host.viz.json` (kind `timeline`, x in **µs**) | host submit→return vs device windows; stat cards show wall / fdinfo busy / host tax / device window, and follow the active dispatch (d0 660.8 µs wall, tax 473.8, warmup; d1 194.4 / 126.0) |
 | 04 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
+| 04b VLIW bundles | `gelu_bundles.viz.json` (kind `bundle_table`) | per-loop bundle table: `stage = index % II`, slot columns (`lda ldb st vec mv alu lng`), nops, post-RA instruction text |
 | 05 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + 512-cycle sampled lanes; row click syncs dispatch |
 | 06 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
 | 07 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
@@ -60,7 +61,13 @@ No server. A browser with `file://` + classic `<script>` support is enough
 | 11 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
 | 12 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
 | 13 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
-| 14 Data | build manifest | dataset table, source SHA-256, versions |
+| 14 Data | build manifest | dataset table (19 datasets), source SHA-256, versions |
+
+`gelu_bundles.viz.json` comes from `xdna-sched schedule --bundles`: the VLIW
+bundle sequence is **static post-RA assembly**, not a runtime PC trace, and the
+nop variants are slot fillers. It is the "see the instruction sequence and
+annotate it" view; dynamic per-instruction annotation needs PC sampling
+(`TraceMode.EventPC`) and a PC→bundle map, which is not implemented.
 
 A **diagnostics panel** sits under the header:
 `trace_1core_diagnostics.viz.json` (kind `diagnostics`) renders warn/info badges
