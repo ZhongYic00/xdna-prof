@@ -88,7 +88,8 @@ def _print_analysis(rep: dict) -> None:
 
 def _cmd_schedule(args: argparse.Namespace) -> int:
     try:
-        rep = sched.schedule(args.source, trip_count=args.trip_count)
+        rep = sched.schedule(args.source, trip_count=args.trip_count,
+                             include_bundles=args.bundles)
     except ImportError:
         print("xdna-sched: artlite (measure_ii) not importable; run with the artlite venv", file=sys.stderr)
         return 3
@@ -197,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("schedule", help="measure one kernel source")
     s.add_argument("source")
     s.add_argument("--trip-count", type=int, default=32)
+    s.add_argument("--bundles", action="store_true", help="include per-bundle VLIW rows")
     s.add_argument("--json", help="write JSON here ('-' for stdout)")
     s.add_argument("--no-print", action="store_true")
     s.add_argument("--no-validate", action="store_true")

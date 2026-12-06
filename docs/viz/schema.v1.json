@@ -6,7 +6,7 @@
   "required": ["schema", "kind", "title", "palette", "payload"],
   "properties": {
     "schema": {"const": "xdna.viz/v1"},
-    "kind": {"enum": ["timeline", "flame", "bars", "line", "histogram", "roofline", "diagnostics", "table", "lanes"]},
+    "kind": {"enum": ["timeline", "flame", "bars", "line", "histogram", "roofline", "diagnostics", "table", "lanes", "bundle_table"]},
     "title": {"type": "string"},
     "subtitle": {"type": "string"},
     "units": {"type": "object"},

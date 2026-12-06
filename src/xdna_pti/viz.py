@@ -367,7 +367,12 @@ def host_device_timeline(trace_report: dict) -> dict:
     end = max((i["end"] for t in tracks for i in t["intervals"]), default=0)
     return _envelope("timeline", "Host vs device", "host dispatch span vs device window span",
                      {"tracks": tracks, "x_domain": [0, round(end, 3)],
-                      "x_label": "time from first submit (us)"},
+                      "x_label": "time from first submit (us)",
+                      "host_stats": [{"dispatch": x["dispatch"],
+                                      "wall_us": round(x.get("wall_ns", 0) / 1000, 3),
+                                      "busy_us": round(x.get("device_busy_ns", 0) / 1000, 3),
+                                      "tax_us": round(x.get("host_tax_ns", 0) / 1000, 3),
+                                      "warmup": x.get("warmup", False)} for x in h]},
                      units={"x": "us"},
                      notes=["host span = perf_counter from submit to dispatch() return; the first dispatch also "
                             "contains context/PDI setup, and the span includes device wait, not only host tax",
@@ -408,6 +413,23 @@ def bandwidth_lanes(trace_report: dict, *, bytes_per_call: int = 2048, channels:
                      units={"x": "ns", "y": "GB/s (estimated)"},
                      notes=["derived from instrumented windows and bytes/call; NOT measured DRAM bandwidth",
                             "the dashed peak is 8 B/cyc per shim channel at 1.81 GHz"])
+
+
+def bundle_table(sched: dict) -> dict:
+    """Packaged VLIW bundles per loop: slot occupancy + instruction text."""
+    loops = []
+    for l in sched.get("loops", []):
+        if not l.get("bundles"):
+            continue
+        full = l["function"]
+        short = "km_gelu_lut" if "gelu_lut" in full else ("km_gelu_tab" if "gelu_tab" in full else full[:28])
+        loops.append({"name": short, "function": full, "ii": l.get("ii"),
+                      "bundles": l["bundles"]})
+    return _envelope("bundle_table", "VLIW bundle sequence", f"{len(loops)} loop(s)",
+                     {"loops": loops, "slot_order": ["lda", "ldb", "st", "vec", "mv", "alu", "lng"]},
+                     notes=["one row per bundle in the scheduled loop body; stage = index % II",
+                            "instructions are the compiler's final asm (post-RA), not a runtime PC trace",
+                            "nopx/nopv/nopa/nopb are no-op slot fillers"])
 
 
 def diagnostics(trace_report: dict) -> dict:

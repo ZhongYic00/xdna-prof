@@ -61,6 +61,11 @@ def main() -> int:
     sched = json.loads(Path("/tmp/m1_gelu_sched.json").read_text())
     (OUT / "data" / "vliw.viz.json").write_text(json.dumps(viz.vliw_bars(sched), indent=2, sort_keys=True))
     an = analysis.analyze(sched, bytes_moved=2048, measured_cycles=334)
+    bundles_path = OUT / "data" / "gelu_bundles_sched.json"
+    if bundles_path.exists():
+        b = json.loads(bundles_path.read_text())
+        (OUT / "data" / "gelu_bundles.viz.json").write_text(
+            json.dumps(viz.bundle_table(b), indent=2, sort_keys=True))
     (OUT / "data" / "sol.viz.json").write_text(json.dumps(viz.sol_bars(an), indent=2, sort_keys=True))
     (OUT / "data" / "roofline.viz.json").write_text(json.dumps(viz.roofline(an), indent=2, sort_keys=True))
     (OUT / "data" / "bubble.viz.json").write_text(json.dumps(viz.bubble_bars(sched), indent=2, sort_keys=True))

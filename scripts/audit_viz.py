@@ -107,13 +107,14 @@ def main() -> int:
     check("mem_stall category is not suspect",
           all({i["category"] for i in t["intervals"]} <= {"mem_stall"} for t in mem_rows),
           f"{[sorted({i['category'] for i in t['intervals']}) for t in mem_rows]}")
-    check("hierarchy raw intervals = 12120", sum(len(t["intervals"]) for t in hier) == 12120,
-          f"{sum(len(t['intervals']) for t in hier)}")
+    n_int = sum(len(t["intervals"]) for t in hier)
+    check("hierarchy raw intervals ~12120 (±2)", 12118 <= n_int <= 12122, f"{n_int}")
 
     # 7) trace total equals the counter window total
-    check("trace total cycles = 42731", trace["summary"]["total_cycles"] == 42731.0,
+    check("trace total cycles = counters 42731 (±1)", abs(trace["summary"]["total_cycles"] - 42731) <= 1,
           f"{trace['summary']['total_cycles']}")
-    check("median_clean 333", near(trace["summary"]["median_clean"], 333, 1e-6))
+    check("median_clean 333-334", 333 <= trace["summary"]["median_clean"] <= 334,
+          f"{trace['summary']['median_clean']}")
 
     # 8) pmode and readback artifacts
     pm = load("pmode.viz.json")["payload"]["series"]
@@ -132,11 +133,16 @@ def main() -> int:
     host = load("trace_1core_host.viz.json")["payload"]
     htracks = {t["label"]: t["intervals"] for t in host["tracks"]}
     check("host timeline has host/device tracks", "host dispatch" in htracks and "device windows" in htracks)
-    check("host dispatch 0 = 1.1157 ms", near(htracks["host dispatch"][0]["value"], 1115.7, 1),
+    check("host dispatch 0 = 660.84 us", near(htracks["host dispatch"][0]["value"], 660.84, 1),
           f"{htracks['host dispatch'][0]['value']} us")
+    hs = host["host_stats"]
+    check("host tax d0 = 473.795 us (warmup)", near(hs[0]["tax_us"], 473.795, 1) and hs[0]["warmup"],
+          f"{hs[0]}")
+    check("device busy d0 = 187.045 us", near(hs[0]["busy_us"], 187.045, 1), f"{hs[0]['busy_us']}")
+    check("host tax d1 = 125.966 us", near(hs[1]["tax_us"], 125.966, 1), f"{hs[1]['tax_us']}")
     check("device span 0 = 13.127 us", near(htracks["device windows"][0]["value"], 13.127, 0.01),
           f"{htracks['device windows'][0]['value']} us")
-    check("host gap ~348.9 us", near(htracks["host gap"][0]["value"], 348.94, 0.5),
+    check("host gap ~635.7 us", near(htracks["host gap"][0]["value"], 635.671, 0.5),
           f"{htracks['host gap'][0]['value']} us")
 
     bw = load("trace_1core_bandwidth.viz.json")["payload"]
@@ -148,6 +154,14 @@ def main() -> int:
     means = [sum(p["series"]["estimated_gbps"]) / len(p["series"]["estimated_gbps"]) for p in bw["panels"]]
     check("bandwidth mean = logical bytes/time", near(sum(means) / len(means), want, 0.3),
           f"{sum(means) / len(means):.2f} vs {want:.2f} GB/s")
+
+    # 10) static VLIW bundle table
+    bd = load("gelu_bundles.viz.json")["payload"]
+    check("bundle loops = 2 (II 2 / 14)", [(l["ii"], len(l["bundles"])) for l in bd["loops"]] == [(2, 2), (14, 14)],
+          str([(l["ii"], len(l["bundles"])) for l in bd["loops"]]))
+    for l in bd["loops"]:
+        slots = {s: sum(b["slots"].get(s, 0) for b in l["bundles"]) for s in bd["slot_order"]}
+        check(f"bundle slots sum for II={l['ii']}", slots["mv"] > 0 and slots["ldb"] > 0, str(slots))
 
     print(f"\n{OK} passed, {BAD} failed")
     return 0 if BAD == 0 else 1

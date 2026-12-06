@@ -20,6 +20,22 @@
     "window": "#3470c8"
   },
   "payload": {
+    "host_stats": [
+      {
+        "busy_us": 187.045,
+        "dispatch": 0,
+        "tax_us": 473.795,
+        "wall_us": 660.84,
+        "warmup": true
+      },
+      {
+        "busy_us": 68.408,
+        "dispatch": 1,
+        "tax_us": 125.966,
+        "wall_us": 194.374,
+        "warmup": false
+      }
+    ],
     "tracks": [
       {
         "depth": 0,
@@ -27,19 +43,19 @@
         "intervals": [
           {
             "category": "dispatch",
-            "end": 1115.906,
+            "end": 660.84,
             "id": "h0",
             "label": "dispatch 0",
             "start": 0.0,
-            "value": 1115.906
+            "value": 660.84
           },
           {
             "category": "dispatch",
-            "end": 1586.362,
+            "end": 1490.885,
             "id": "h1",
             "label": "dispatch 1",
-            "start": 1464.845,
-            "value": 121.517
+            "start": 1296.511,
+            "value": 194.374
           }
         ],
         "label": "host dispatch",
@@ -59,11 +75,11 @@
           },
           {
             "category": "window",
-            "end": 1477.971,
+            "end": 1309.638,
             "id": "d1",
             "label": "dispatch 1",
-            "start": 1464.845,
-            "value": 13.126
+            "start": 1296.511,
+            "value": 13.127
           }
         ],
         "label": "device windows",
@@ -75,11 +91,11 @@
         "intervals": [
           {
             "category": "suspect",
-            "end": 1464.845,
+            "end": 1296.511,
             "id": "g1",
             "label": "host gap",
-            "start": 1115.906,
-            "value": 348.939
+            "start": 660.84,
+            "value": 635.671
           }
         ],
         "label": "host gap",
@@ -88,7 +104,7 @@
     ],
     "x_domain": [
       0,
-      1586.362
+      1490.885
     ],
     "x_label": "time from first submit (us)"
   },

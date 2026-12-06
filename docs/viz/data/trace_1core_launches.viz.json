@@ -86,10 +86,10 @@
       },
       {
         "dispatch": 1,
-        "dma": 36.44,
+        "dma": 36.42,
         "lock_stall": 1.06,
-        "median_clean": 333.0,
-        "mem_stall": 5.07,
+        "median_clean": 333.5,
+        "mem_stall": 5.08,
         "overlap": 16.48,
         "span_us": 13.127,
         "vector": 47.68,

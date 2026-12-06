@@ -50,6 +50,29 @@ fused/overlay 不经过它，所以 Profiler/trace 都不会挂上。这不是�
 4. **采样策略**：模型级别默认 `SAMPLE_EVERY=10`，host tracks 关闭；只在
    `--deep` 时全采。
 
+## 观测税实测（GELU 1 列，20 次 median，per dispatch call）
+
+| 配置 | median µs | 相对 baseline |
+|---|---:|---:|
+| 无 profiling | **166.7** | 1.00× |
+| `counters` + host tracks（默认） | **3008.5** | **18.0×** |
+| `counters --no-host-tracks` | **286.6** | 1.72× |
+| `trace` | **285.2** | 1.71× |
+
+**host tracks 是主要税源**：每次采样额外调 `Device.clocks()`（≈3.7 ms/query）。
+关掉后 counters/trace 都只剩 **+120 µs/采样**（≈2 次回读 × 24.7 µs + start/stop）。
+⇒ 大设计必须 `--no-host-tracks`，并按 tile 数 × pair 数摊薄（32 tiles × 2 pairs ≈ 1.28 ms）。
+
+### `--no-host-tracks` 是什么
+
+默认 counters 每次采样会额外读一次主机侧时钟/队列轨道（`Device.clocks()`），
+把 host 侧时间点放进同一时间线。它**不是必需数据**：kernel 窗口、DMA/vector/stall 全来自 tile 侧 trace；
+host 对齐用 per-dispatch 的 `t0_ns/t1_ns`（µs 级，几乎免费）。所以：
+
+- 要做 **host/device 统一时间线** → 用 trace 的 sidecar/BO header 锚点，**不需要** host tracks；
+- host tracks 只提供更密的 host 采样，代价是 3.7 ms/sample，性价比极低。
+- 结论：**host 侧开销大且可完全替代**，不是“无法优化”，而是“有更便宜的等价物”。
+
 ## 结论
 
 - **能测**：单算子/普通 `Program`（GELU 等）已经全链路可用。

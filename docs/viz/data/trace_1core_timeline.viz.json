@@ -799,770 +799,770 @@
         "intervals": [
           {
             "category": "window",
-            "end": 17641.989,
+            "end": 17782.873,
             "id": "r0-d1-c2-r0-i0",
             "label": "call 0",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 17460.221,
+            "start": 17601.105,
             "value": 329.0
           },
           {
             "category": "window",
-            "end": 17846.961,
+            "end": 17988.398,
             "id": "r0-d1-c2-r0-i1",
             "label": "call 1",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 17662.983,
-            "value": 333.0
+            "start": 17803.867,
+            "value": 334.0
           },
           {
             "category": "window",
-            "end": 18051.934,
+            "end": 18193.37,
             "id": "r0-d1-c2-r0-i2",
             "label": "call 2",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 17867.956,
+            "start": 18009.392,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 18258.564,
+            "end": 18400.0,
             "id": "r0-d1-c2-r0-i3",
             "label": "call 3",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 18072.928,
+            "start": 18214.365,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 18463.536,
+            "end": 18604.972,
             "id": "r0-d1-c2-r0-i4",
             "label": "call 4",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 18279.558,
+            "start": 18420.994,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 18669.061,
+            "end": 18810.497,
             "id": "r0-d1-c2-r0-i5",
             "label": "call 5",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 18484.53,
+            "start": 18625.967,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 18874.033,
+            "end": 19015.47,
             "id": "r0-d1-c2-r0-i6",
             "label": "call 6",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 18690.055,
+            "start": 18831.492,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 19080.663,
+            "end": 19222.099,
             "id": "r0-d1-c2-r0-i7",
             "label": "call 7",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 18895.028,
+            "start": 19036.464,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 19285.635,
+            "end": 19427.072,
             "id": "r0-d1-c2-r0-i8",
             "label": "call 8",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 19101.657,
+            "start": 19243.094,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 19491.16,
+            "end": 19632.597,
             "id": "r0-d1-c2-r0-i9",
             "label": "call 9",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 19306.63,
+            "start": 19448.066,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 19696.133,
+            "end": 19837.569,
             "id": "r0-d1-c2-r0-i10",
             "label": "call 10",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 19512.155,
+            "start": 19653.591,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 19901.657,
+            "end": 20043.094,
             "id": "r0-d1-c2-r0-i11",
             "label": "call 11",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 19717.127,
+            "start": 19858.564,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 20106.63,
+            "end": 20248.066,
             "id": "r0-d1-c2-r0-i12",
             "label": "call 12",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 19922.652,
+            "start": 20064.088,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 20313.26,
+            "end": 20454.696,
             "id": "r0-d1-c2-r0-i13",
             "label": "call 13",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 20127.624,
+            "start": 20269.061,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 20518.232,
+            "end": 20659.669,
             "id": "r0-d1-c2-r0-i14",
             "label": "call 14",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 20334.254,
+            "start": 20475.691,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 20723.757,
+            "end": 20865.193,
             "id": "r0-d1-c2-r0-i15",
             "label": "call 15",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 20539.227,
+            "start": 20680.663,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 20928.729,
+            "end": 21070.166,
             "id": "r0-d1-c2-r0-i16",
             "label": "call 16",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 20744.751,
+            "start": 20886.188,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 21135.359,
+            "end": 21276.796,
             "id": "r0-d1-c2-r0-i17",
             "label": "call 17",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 20949.724,
+            "start": 21091.16,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 21340.331,
+            "end": 21481.768,
             "id": "r0-d1-c2-r0-i18",
             "label": "call 18",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 21156.354,
+            "start": 21297.79,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 21545.856,
+            "end": 21687.293,
             "id": "r0-d1-c2-r0-i19",
             "label": "call 19",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 21361.326,
+            "start": 21502.762,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 21750.829,
+            "end": 21892.265,
             "id": "r0-d1-c2-r0-i20",
             "label": "call 20",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 21566.851,
+            "start": 21708.287,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 21956.354,
+            "end": 22097.79,
             "id": "r0-d1-c2-r0-i21",
             "label": "call 21",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 21771.823,
+            "start": 21913.26,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 22161.326,
+            "end": 22302.762,
             "id": "r0-d1-c2-r0-i22",
             "label": "call 22",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 21977.348,
+            "start": 22118.785,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 22367.956,
+            "end": 22509.392,
             "id": "r0-d1-c2-r0-i23",
             "label": "call 23",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 22182.32,
+            "start": 22323.757,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 22572.928,
+            "end": 22714.365,
             "id": "r0-d1-c2-r0-i24",
             "label": "call 24",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 22388.95,
+            "start": 22530.387,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 22778.453,
+            "end": 22919.89,
             "id": "r0-d1-c2-r0-i25",
             "label": "call 25",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 22593.923,
+            "start": 22735.359,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 22983.425,
+            "end": 23124.862,
             "id": "r0-d1-c2-r0-i26",
             "label": "call 26",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 22799.448,
+            "start": 22940.884,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 23190.055,
+            "end": 23331.492,
             "id": "r0-d1-c2-r0-i27",
             "label": "call 27",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 23004.42,
+            "start": 23145.856,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 23395.028,
+            "end": 23536.464,
             "id": "r0-d1-c2-r0-i28",
             "label": "call 28",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 23211.05,
+            "start": 23352.486,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 23600.552,
+            "end": 23741.989,
             "id": "r0-d1-c2-r0-i29",
             "label": "call 29",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 23416.022,
+            "start": 23557.459,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 23805.525,
+            "end": 23946.961,
             "id": "r0-d1-c2-r0-i30",
             "label": "call 30",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 23621.547,
+            "start": 23762.983,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 24011.05,
+            "end": 24152.486,
             "id": "r0-d1-c2-r0-i31",
             "label": "call 31",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 23826.519,
+            "start": 23967.956,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 24216.022,
+            "end": 24357.459,
             "id": "r0-d1-c2-r0-i32",
             "label": "call 32",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 24032.044,
+            "start": 24173.481,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 24422.652,
+            "end": 24564.088,
             "id": "r0-d1-c2-r0-i33",
             "label": "call 33",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 24237.017,
+            "start": 24378.453,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 24627.624,
+            "end": 24769.061,
             "id": "r0-d1-c2-r0-i34",
             "label": "call 34",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 24443.646,
+            "start": 24585.083,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 24833.149,
+            "end": 24974.586,
             "id": "r0-d1-c2-r0-i35",
             "label": "call 35",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 24648.619,
+            "start": 24790.055,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 25038.122,
+            "end": 25179.558,
             "id": "r0-d1-c2-r0-i36",
             "label": "call 36",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 24854.144,
+            "start": 24995.58,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 25244.751,
+            "end": 25386.188,
             "id": "r0-d1-c2-r0-i37",
             "label": "call 37",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 25059.116,
+            "start": 25200.552,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 25449.724,
+            "end": 25591.16,
             "id": "r0-d1-c2-r0-i38",
             "label": "call 38",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 25265.746,
+            "start": 25407.182,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 25655.249,
+            "end": 25796.685,
             "id": "r0-d1-c2-r0-i39",
             "label": "call 39",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 25470.718,
+            "start": 25612.155,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 25860.221,
+            "end": 26001.657,
             "id": "r0-d1-c2-r0-i40",
             "label": "call 40",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 25676.243,
+            "start": 25817.68,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 26065.746,
+            "end": 26207.182,
             "id": "r0-d1-c2-r0-i41",
             "label": "call 41",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 25881.215,
+            "start": 26022.652,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 26270.718,
+            "end": 26412.155,
             "id": "r0-d1-c2-r0-i42",
             "label": "call 42",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 26086.74,
+            "start": 26228.177,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 26477.348,
+            "end": 26618.785,
             "id": "r0-d1-c2-r0-i43",
             "label": "call 43",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 26291.713,
+            "start": 26433.149,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 26682.32,
+            "end": 26823.757,
             "id": "r0-d1-c2-r0-i44",
             "label": "call 44",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 26498.343,
+            "start": 26639.779,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 26887.845,
+            "end": 27029.282,
             "id": "r0-d1-c2-r0-i45",
             "label": "call 45",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 26703.315,
+            "start": 26844.751,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 27092.818,
+            "end": 27234.254,
             "id": "r0-d1-c2-r0-i46",
             "label": "call 46",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 26908.84,
+            "start": 27050.276,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 27299.448,
+            "end": 27440.884,
             "id": "r0-d1-c2-r0-i47",
             "label": "call 47",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 27113.812,
+            "start": 27255.249,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 27504.42,
+            "end": 27645.856,
             "id": "r0-d1-c2-r0-i48",
             "label": "call 48",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 27320.442,
+            "start": 27461.878,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 27709.945,
+            "end": 27851.381,
             "id": "r0-d1-c2-r0-i49",
             "label": "call 49",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 27525.414,
+            "start": 27666.851,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 27914.917,
+            "end": 28056.354,
             "id": "r0-d1-c2-r0-i50",
             "label": "call 50",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 27730.939,
+            "start": 27872.376,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 28120.442,
+            "end": 28261.878,
             "id": "r0-d1-c2-r0-i51",
             "label": "call 51",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 27935.912,
+            "start": 28077.348,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 28325.414,
+            "end": 28466.851,
             "id": "r0-d1-c2-r0-i52",
             "label": "call 52",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 28141.436,
+            "start": 28282.873,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 28532.044,
+            "end": 28673.481,
             "id": "r0-d1-c2-r0-i53",
             "label": "call 53",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 28346.409,
+            "start": 28487.845,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 28737.017,
+            "end": 28878.453,
             "id": "r0-d1-c2-r0-i54",
             "label": "call 54",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 28553.039,
+            "start": 28694.475,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 28942.541,
+            "end": 29083.978,
             "id": "r0-d1-c2-r0-i55",
             "label": "call 55",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 28758.011,
+            "start": 28899.448,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 29147.514,
+            "end": 29288.95,
             "id": "r0-d1-c2-r0-i56",
             "label": "call 56",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 28963.536,
+            "start": 29104.972,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 29354.144,
+            "end": 29495.58,
             "id": "r0-d1-c2-r0-i57",
             "label": "call 57",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 29168.508,
+            "start": 29309.945,
             "value": 336.0
           },
           {
             "category": "window",
-            "end": 29559.116,
+            "end": 29700.552,
             "id": "r0-d1-c2-r0-i58",
             "label": "call 58",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 29375.138,
+            "start": 29516.575,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 29764.641,
+            "end": 29906.077,
             "id": "r0-d1-c2-r0-i59",
             "label": "call 59",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 29580.11,
+            "start": 29721.547,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 29969.613,
+            "end": 30111.05,
             "id": "r0-d1-c2-r0-i60",
             "label": "call 60",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 29785.635,
+            "start": 29927.072,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 30175.138,
+            "end": 30316.575,
             "id": "r0-d1-c2-r0-i61",
             "label": "call 61",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 29990.608,
+            "start": 30132.044,
             "value": 334.0
           },
           {
             "category": "window",
-            "end": 30380.11,
+            "end": 30521.547,
             "id": "r0-d1-c2-r0-i62",
             "label": "call 62",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 30196.133,
+            "start": 30337.569,
             "value": 333.0
           },
           {
             "category": "window",
-            "end": 30586.74,
+            "end": 30728.177,
             "id": "r0-d1-c2-r0-i63",
             "label": "call 63",
             "meta": {
               "dispatch": 1,
               "run": 0
             },
-            "start": 30401.105,
+            "start": 30542.541,
             "value": 336.0
           }
         ],
@@ -1571,7 +1571,7 @@
     ],
     "x_domain": [
       0,
-      30586.74
+      30728.177
     ],
     "x_label": "time since first window (ns)"
   },

@@ -77,7 +77,27 @@ def _asm_stats(asm_body: list[list[str]]) -> dict:
     }
 
 
-def schedule(source: str | Path, *, trip_count: int = 32, clang_cmd: list[str] | None = None) -> dict:
+def _bundle_rows(asm_body: list[list[str]], ii: int | None) -> list[dict]:
+    """One row per VLIW bundle: slot/port occupancy and instruction text."""
+    from artlite.measure_ii import SLOTS, count_slots
+
+    rows = []
+    for i, bundle in enumerate(asm_body):
+        c = count_slots([bundle])
+        rows.append({
+            "index": i,
+            "stage": (i % ii) if ii else None,
+            "slots": {s: int(sum(c.ops.get(s, Counter()).values())) for s in SLOTS},
+            "ports": {p: int(sum(c.port_ops.get(p, Counter()).values()))
+                      for p in machine_mod.load()["ports"]},
+            "instructions": [ins.strip() for ins in bundle if ins.strip()],
+            "nops": sum(1 for ins in bundle if ins.strip().lower().startswith("nop")),
+        })
+    return rows
+
+
+def schedule(source: str | Path, *, trip_count: int = 32, clang_cmd: list[str] | None = None,
+             include_bundles: bool = False) -> dict:
     """Measure one kernel source and return the ``xdna.sched/v1`` report."""
     from artlite.measure_ii import measure  # imported lazily: no artlite, no tool
 
@@ -142,6 +162,8 @@ def schedule(source: str | Path, *, trip_count: int = 32, clang_cmd: list[str] |
             "calls": list(loop.loop_calls or []),
             **stats,
         })
+        if include_bundles:
+            loops[-1]["bundles"] = _bundle_rows(loop.asm_body or [], ii)
 
     warnings: list[dict] = []
     if not loops:

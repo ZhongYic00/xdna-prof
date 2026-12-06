@@ -29,7 +29,7 @@ DEFAULT_OUT = HERE / "data.js"
 
 SCHEMA = "xdna.viz/v1"
 KINDS = ("timeline", "flame", "bars", "line", "histogram", "roofline",
-         "diagnostics", "table", "lanes")
+         "diagnostics", "table", "lanes", "bundle_table")
 
 # Presentation order used by the dashboard; unknown datasets are appended
 # alphabetically so adding a new export keeps working without editing this file.
@@ -38,6 +38,7 @@ ORDER = (
     "trace_1core_hierarchy",
     "trace_1core_host",
     "trace_1core_flame",
+    "gelu_bundles",
     "trace_1core_diagnostics",
     "trace_1core_launches",
     "trace_1core_lanes",
@@ -191,6 +192,32 @@ def validate(name: str, doc: Any) -> None:
             for key, values in series.items():
                 _require(isinstance(values, list) and len(values) == len(xs), name,
                          f"lanes series {key!r} length != x length")
+    elif kind == "bundle_table":
+        slots = payload.get("slot_order")
+        loops = payload.get("loops")
+        _require(isinstance(slots, list) and slots, name, "bundle_table.slot_order is empty")
+        _require(all(isinstance(s, str) and s for s in slots), name,
+                 "bundle_table.slot_order must be strings")
+        _require(isinstance(loops, list) and loops, name, "bundle_table.loops is empty")
+        for loop in loops:
+            _require(isinstance(loop, dict), name, "bundle_table loop must be an object")
+            _require(isinstance(loop.get("name"), str) and loop["name"], name,
+                     "bundle_table loop.name required")
+            _require(isinstance(loop.get("ii"), int) and loop["ii"] >= 1, name,
+                     "bundle_table loop.ii must be a positive int")
+            bundles = loop.get("bundles")
+            _require(isinstance(bundles, list) and bundles, name,
+                     "bundle_table loop.bundles is empty")
+            for bundle in bundles:
+                _require(isinstance(bundle, dict), name, "bundle_table bundle must be an object")
+                _require(isinstance(bundle.get("index"), int), name, "bundle.index must be an int")
+                _require(isinstance(bundle.get("slots"), dict), name, "bundle.slots must be an object")
+                for key, value in bundle["slots"].items():
+                    _require(key in slots, name, f"bundle.slots key {key!r} not in slot_order")
+                    _require(_is_number(value), name, f"bundle.slots.{key} must be numeric")
+                insns = bundle.get("instructions")
+                _require(isinstance(insns, list) and all(isinstance(i, str) for i in insns),
+                         name, "bundle.instructions must be a list of strings")
     elif kind == "bars":
         _require(isinstance(payload.get("categories"), list), name, "bars.categories required")
         series = payload.get("series")
@@ -255,6 +282,10 @@ def summarize(doc: dict[str, Any]) -> str:
         bins = len(panels[0].get("x") or []) if panels else 0
         nseries = len(panels[0].get("series") or {}) if panels else 0
         return f"lanes     {len(panels)} panels / {bins} bins / {nseries} series"
+    if kind == "bundle_table":
+        loops = payload.get("loops") or []
+        bundles = sum(len(loop.get("bundles") or []) for loop in loops)
+        return f"bundle_table {len(loops)} loops / {bundles} bundles / {len(payload.get('slot_order') or [])} slots"
     if kind == "bars":
         p = payload
         return (f"bars      {len(p['categories'])} categories / {len(p['series'])} series / "

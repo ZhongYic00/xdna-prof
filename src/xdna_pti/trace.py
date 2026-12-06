@@ -252,6 +252,7 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
             residual = abs(pred_end - run["t1_ns"]) / 1000
             anchors.append({"dispatch": d, "t0_ns": int(run["t0_ns"]),
                             "return_ns": int(run.get("t1_ns", run["t0_ns"])),
+                            "busy_ns": int(run.get("busy_ns") or 0),
                             "first_cycle": first, "predicted_end_ns": int(pred_end),
                             "host_overhead_us": round(residual, 2)})
         worst = max((a["host_overhead_us"] for a in anchors), default=0.0)
@@ -293,12 +294,17 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
     for a in clock.get("anchors", []):
         d = a["dispatch"]
         wins = [s_ for s_ in slices if s_.get("dispatch", 0) == d]
+        wall_ns = max(0, a["return_ns"] - a["t0_ns"])
+        busy_ns = max(0, min(wall_ns, a.get("busy_ns", 0)))
         host.append({
             "dispatch": d,
             "submit_ns": a["t0_ns"],
             "return_ns": a["return_ns"],
             "device_start_ns": a["t0_ns"],
             "device_end_ns": a["predicted_end_ns"],
+            "wall_ns": wall_ns,
+            "device_busy_ns": busy_ns,
+            "host_tax_ns": max(0, wall_ns - busy_ns),
             "host_before_us": None if not host else round((a["t0_ns"] - host[-1]["return_ns"]) / 1000, 2),
             "windows": len(wins),
             "warmup": d == 0,

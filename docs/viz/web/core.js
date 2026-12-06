@@ -6,7 +6,7 @@
 
   var VIZ = window.XDNA_VIZ || {};
   var BUILD = window.XDNA_VIZ_BUILD || {};
-  var EXPECTED_DATASETS = 18;
+  var EXPECTED_DATASETS = 19;
 
   var COLORS = {
     blue: "#3470c8",

@@ -559,11 +559,11 @@
                 },
                 {
                   "meta": {
-                    "cycles": 333.0,
+                    "cycles": 334.0,
                     "suspect": false
                   },
                   "name": "call 1",
-                  "value": 183.978
+                  "value": 184.53
                 },
                 {
                   "meta": {
@@ -1063,15 +1063,15 @@
                 }
               ],
               "name": "tile(2,0)",
-              "value": 11803.859
+              "value": 11804.411
             }
           ],
           "name": "dispatch 1",
-          "value": 11803.859
+          "value": 11804.411
         }
       ],
       "name": "trace",
-      "value": 23608.27
+      "value": 23608.822
     }
   },
   "schema": "xdna.viz/v1",

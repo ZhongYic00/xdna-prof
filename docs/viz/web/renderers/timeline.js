@@ -76,24 +76,63 @@
       });
     });
 
-    if (cfg.stats === "host") {
-      var hostTrack = tracks.filter(function (t) { return t.id === "host" || /host dispatch/.test(t.label || ""); })[0];
-      var devTrack = tracks.filter(function (t) { return t.id === "device" || /device/.test(t.label || ""); })[0];
-      var gapTrack = tracks.filter(function (t) { return t.id === "gap" || /gap/.test(t.label || ""); })[0];
-      var h0 = hostTrack && hostTrack.intervals[0];
-      var d0 = devTrack && devTrack.intervals[0];
-      var h1 = hostTrack && hostTrack.intervals[1];
-      var gap = gapTrack && gapTrack.intervals[0];
-      var stats = $("host-stats");
-      if (stats && h0 && d0) {
-        var ratio = d0.value ? h0.value / d0.value : NaN;
-        stats.innerHTML =
-          statCard(num(h0.value, 3) + " µs", "Host dispatch 0", "submit→return, includes sync") +
-          statCard(num(d0.value, 3) + " µs", "Device window 0", "first→last kernel window") +
-          statCard(num(ratio, 1) + "×", "Host / device", "asymmetry of dispatch 0") +
-          statCard(gap ? num(gap.value, 1) + " µs" : "—", "Host gap", h1 ? "d1 host: " + num(h1.value, 1) + " µs" : "between dispatches");
+    var hostTrack = tracks.filter(function (t) { return t.id === "host" || /host dispatch/.test(t.label || ""); })[0];
+    var devTrack = tracks.filter(function (t) { return t.id === "device" || /device/.test(t.label || ""); })[0];
+    var hostStats = (p.host_stats || []).slice();
+
+    function intervalForDispatch(track, dispatch) {
+      if (!track) return null;
+      for (var i = 0; i < track.intervals.length; i += 1) {
+        var iv = track.intervals[i];
+        var d = iv.meta && iv.meta.dispatch != null ? iv.meta.dispatch : null;
+        if (d == null) {
+          var m = /dispatch (\d+)/.exec(iv.label || "");
+          if (m) d = Number(m[1]);
+        }
+        if (Number(d) === Number(dispatch)) return iv;
       }
-    } else {
+      return null;
+    }
+
+    function renderHostStats(dispatch) {
+      var hs = null;
+      for (var i = 0; i < hostStats.length; i += 1) {
+        if (Number(hostStats[i].dispatch) === Number(dispatch)) { hs = hostStats[i]; break; }
+      }
+      var hostIv = intervalForDispatch(hostTrack, dispatch);
+      var devIv = intervalForDispatch(devTrack, dispatch);
+      var wall = hs && isNum(hs.wall_us) ? hs.wall_us : (hostIv ? hostIv.value : NaN);
+      var busy = hs && isNum(hs.busy_us) ? hs.busy_us : (devIv ? devIv.value : NaN);
+      var tax = hs && isNum(hs.tax_us) ? hs.tax_us : (isNum(wall) && isNum(busy) ? wall - busy : NaN);
+      var warmup = !!(hs && hs.warmup);
+      var devWindow = devIv ? devIv.value : NaN;
+      var stats = $("host-stats");
+      if (stats) {
+        stats.innerHTML =
+          statCard(num(wall, 3) + " µs", "Host wall", warmup ? "warmup · includes context/PDI setup" : "submit→dispatch return (includes sync)") +
+          statCard(num(busy, 3) + " µs", "Device busy (fdinfo)", "fdinfo device busy, not kernel window") +
+          statCard(num(tax, 3) + " µs", "Host tax", "wall − fdinfo device busy") +
+          statCard(num(devWindow, 3) + " µs", "Device window", "first→last kernel window");
+      }
+      var badge = $("host-warmup");
+      if (badge) {
+        badge.hidden = !warmup;
+        badge.textContent = "warmup";
+      }
+      var callout = $("host-callout");
+      if (callout) {
+        callout.className = "callout " + (warmup ? "bound" : "info");
+        callout.innerHTML = "<h4>Host tax = wall − fdinfo device busy / 主机税 = wall − fdinfo 设备忙</h4><p>" +
+          (warmup ? "<b>Dispatch 0 is the warmup dispatch.</b> " : "") +
+          "Wall <b>" + num(wall, 3) + " µs</b> = fdinfo device busy <b>" + num(busy, 3) +
+          " µs</b> + host tax <b>" + num(tax, 3) + " µs</b>. Device window is <b>" + num(devWindow, 3) +
+          " µs</b>; the wall span includes device wait and sync, not only host work." +
+          (warmup ? " Dispatch 0 also includes context/PDI setup, so its tax is not a steady-state cost." : "") +
+          "<br><span class=\"zh\">主机税 = wall − fdinfo 设备忙；dispatch 0 是 warmup，含 context/PDI setup，不能当作稳态开销。</span></p>";
+      }
+    }
+
+    if (cfg.stats !== "host") {
       var medNs = median(durations);
       var stats = $("timeline-stats");
       if (stats) {
@@ -331,6 +370,7 @@
 
     var chart = mountECharts(cfg.chartId, wrapped, cfg.chartId);
     state[base + "Chart"] = chart;
+    if (cfg.stats === "host") renderHostStats(initialDispatch);
 
     var reset = $(cfg.resetId);
     if (reset) {
@@ -357,6 +397,7 @@
       current.setOption({ series: [{ id: "dispatch-highlight", data: [{ value: [range.trackIndex] }] }] });
       setText(cfg.stateId, "Active dispatch " + dispatch + " · " +
         spanText(range.min, rawUnit) + "–" + spanText(range.max, rawUnit));
+      if (cfg.stats === "host") renderHostStats(dispatch);
     });
 
     noteBlock(cfg.notesId, data, cfg.extraNotes || []);

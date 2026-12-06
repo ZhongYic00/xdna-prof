@@ -21,7 +21,7 @@
     "items": [
       {
         "code": "I_CLOCK_ANCHOR",
-        "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 1102.8 us (sync), not clock error",
+        "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 647.7 us (sync), not clock error",
         "severity": "info"
       },
       {

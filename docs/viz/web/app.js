@@ -41,6 +41,11 @@
       }
       case "table":
         return (p.columns || []).length + " columns · " + (p.rows || []).length + " rows";
+      case "bundle_table": {
+        var loops = p.loops || [];
+        var bundles = loops.reduce(function (a, l) { return a + (l.bundles || []).length; }, 0);
+        return loops.length + " loops · " + bundles + " bundles · " + (p.slot_order || []).length + " slots";
+      }
       case "lanes": {
         var panels = p.panels || [];
         var bins = panels.length ? (panels[0].x || []).length : 0;
@@ -192,6 +197,7 @@
     "trace_1core_host",
     "trace_1core_diagnostics",
     "trace_1core_flame",
+    "gelu_bundles",
     "trace_1core_launches",
     "trace_1core_lanes",
     "trace_1core_bandwidth",

@@ -53,11 +53,12 @@ ls docs/figures
 ## 模型推理探测
 
 0.6B Q4_1 基线 145 tok/s、9 dispatch × 7.3 ms；但 counters/trace 均为 0 数据：
-fused/overlay 绕过 `ARTLITE_PROFILE` hook。详见 [MODEL-PROBING.md](MODEL-PROBING.md)。
+fused/overlay 绕过 `ARTLITE_PROFILE` hook。观测税：baseline 166.7 µs → host tracks 3008.5 µs（18×）→
+`--no-host-tracks` 286.6 µs（1.72×）→ trace 285.2 µs。详见 [MODEL-PROBING.md](MODEL-PROBING.md)。
 
 ## 一致性审计
 
-`scripts/audit_viz.py`：**53 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
+`scripts/audit_viz.py`：**59 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
 SOL/roofline 公式、lanes↔coverage、launches、bubble 47/267、pmode、readback）。
 详见 [AUDIT.md](AUDIT.md)。
 
