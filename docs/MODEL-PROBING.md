@@ -156,8 +156,17 @@ counters（decode）：480 事件、**128 非零**（修复前 480 全 0）；�
 2. **事件窗**：没有 `event0/event1` 就没有 `INSTR_EVENT_0/1` → windows/counters 都是 0；用
    `ARTLITE_PROFILE_WIN=tile` 的 stats build 解决。
 
+### 其它模型实测（2026-12-08 晚）
+
+| 模型 | 结果 | 数字 |
+|---|---|---|
+| **Qwen3.5-9B Q4_K_M**（`qwen35`，GDN + full attention） | **counters ✅ / trace ✅** | decode counters 32/128 非零（最大 2.14e8 cycles）；trace 2 tiles / **58,053 windows** / confidence high；d1 wall 153.0 µs（host tax 78.6 µs）；3 dispatch × 91.4 ms，13.8 tok/s |
+| **MOSS-Image-SFT（DiT）** | **❌ 不支持** | `artlite-cli: pipeline 'MOSSImagePipeline' is not supported (supported: StableDiffusionPipeline)`；artlite 的图像路径只有 SD 1.5（并断言 `block_out_channels == [320,640,1280,1280]`），MOSS 是另一套 `MOSSImageTransformer`（dim 3072、42 层） |
+| Qwen3.5-9B 的 prefill（GDN：`GdnPrep/GdnScan/GdnOut`） | ⚠️ counters 0、trace 不支持 | 与 0.6B 的 fused prefill 同因 |
+
 ### 已知口径问题（重要）
 
+「kernel 级」= 一次 kernel 调用的时长（Nsight 里一个 GPU kernel 一行那种）。
 `ARTLITE_PROFILE_WIN=tile` 的窗口是**每 ~1000 cycle 一个的固定切片**，不是 kernel 调用时长——
 所以 median 恒为 1000 cycles，而且 57k 个窗口会把「按 cycle 间隙切 dispatch」的启发式打散成 1690 个伪
 dispatch。因此当前只导出 host / tiles / diagnostics 三个视图；**kernel 级时长需要另一个窗口**
