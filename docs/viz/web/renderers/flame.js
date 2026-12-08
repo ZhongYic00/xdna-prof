@@ -39,6 +39,7 @@
 
   function renderFlame(data) {
     var host = $("chart-flame");
+    var flameCounted = false;
     var details = $("flame-details");
     if (!host) throw new Error("chart-flame container missing");
     var fg = window.flamegraph && (window.flamegraph.default || window.flamegraph);
@@ -113,7 +114,7 @@
         .tooltip(makeTooltip())
         .onClick(showDetails);
       window.d3.select(host).datum(data.payload.root).call(state.flameChart);
-      X.countChart();
+      if (!flameCounted) { X.countChart(); flameCounted = true; }
     }
 
     build();

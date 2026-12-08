@@ -92,12 +92,12 @@
 
       var node = $(cfg.tableId);
       if (node) node.innerHTML = bundleTableHtml(bundles, slotOrder);
-      setText(cfg.summaryId, loop.name + " · II=" + loop.ii + " · " + bundles.length +
-        " " + (bundles.length === 1 ? "bundle" : "bundles") + " · " +
-        numCompact(totalOps) + " slot ops · " + numCompact(totalNops) + " NOPs");
-      setText(cfg.stateId, "loop " + (loopIndex + 1) + "/" + loops.length + " · " + loop.name +
+      setText(cfg.summaryId, loop.name + " · II=" + loop.ii + " " + bundles.length +
+        " " + (bundles.length === 1 ? "bundle" : "bundles") + " " +
+        numCompact(totalOps) + " slot ops " + numCompact(totalNops) + " NOPs");
+      setText(cfg.stateId, "loop " + (loopIndex + 1) + "/" + loops.length + " " + loop.name +
         " · II=" + loop.ii);
-      setText(cfg.subtitleId, (dataRef.subtitle || "VLIW bundle sequence") + " · " +
+      setText(cfg.subtitleId, (dataRef.subtitle || "VLIW bundle sequence") + " " +
         loop.name + " II=" + loop.ii);
 
       var legend = $(cfg.legendId);
@@ -138,7 +138,7 @@
           return '<button class="lanes-tab bundle-tab" type="button" data-loop-index="' + i +
             '" title="' + esc(loop.function || "") + '" aria-pressed="false">' +
             '<span class="bundle-tab-name">' + esc(loop.name) + "</span>" +
-            '<span class="bundle-tab-meta">II=' + esc(loop.ii) + " · " + count + " bundle" + (count === 1 ? "" : "s") + "</span></button>";
+            '<span class="bundle-tab-meta">II=' + esc(loop.ii) + " " + count + " bundle" + (count === 1 ? "" : "s") + "</span></button>";
         }).join("");
         tabs.addEventListener("click", function (event) {
           var btn = event.target && event.target.closest ? event.target.closest(".bundle-tab") : null;
@@ -147,7 +147,7 @@
       }
       renderLoop(0);
       noteBlock(cfg.notesId, data, [
-        "Static post-RA asm, not a runtime PC trace. NOP fillers (nopa/nopb/nops/nopx/nopv…) are muted. · 静态 post-RA 汇编，不是运行时 PC 轨迹；nop 填充以灰色显示。"
+        "Static post-RA asm, not a runtime PC trace. NOP fillers (nopa/nopb/nops/nopx/nopv…) are muted."
       ]);
     };
   }

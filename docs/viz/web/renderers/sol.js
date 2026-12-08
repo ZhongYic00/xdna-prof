@@ -52,7 +52,7 @@
           return '<div style="min-width:210px"><div style="font-weight:650;margin-bottom:4px">' + esc(categories[i]) + "</div>" +
             '<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">' + percent(values[i], 2) +
             " of peak</div>" +
-            '<div style="color:#64748b;font-size:11px;margin-top:2px">100% = hardware ceiling / 100% 即硬件上限</div></div>';
+            '<div style="color:#64748b;font-size:11px;margin-top:2px">100% = hardware ceiling / 100% </div></div>';
         }
       },
       xAxis: {
@@ -128,21 +128,20 @@
       var busiest = categories[maxIndex] || "resource";
       if (maxValue < 0.5) {
         callout.className = "callout bound";
-        callout.innerHTML = "<h4>Latency-bound, not saturated / 延迟受限，而不是饱和</h4><p>" +
+        callout.innerHTML = "<h4>Latency-bound, not saturated</h4><p>" +
           "No resource is above 50% of its hardware ceiling. The busiest is <b>" + esc(busiest) + "</b> at <b>" +
           percent(maxValue, 1) + "</b>; the other two are lower. That pattern means the kernel is waiting on " +
           "latency / serialization, not limited by raw compute or DDR bandwidth." +
-          "<br><span class=\"zh\">没有任何资源超过硬件上限的 50%；最忙的 " + esc(busiest) + " 也只有 " + percent(maxValue, 1) +
-          "。这是延迟/串行受限，不是算力或带宽打满。</span></p>";
+          "</p>";
       } else {
         callout.className = "callout info";
-        callout.innerHTML = "<h4>Saturated resource / 饱和资源</h4><p>The busiest resource is <b>" + esc(busiest) +
+        callout.innerHTML = "<h4>Saturated resource </h4><p>The busiest resource is <b>" + esc(busiest) +
           "</b> at <b>" + percent(maxValue, 1) + "</b> of its hardware ceiling." +
-          "<br><span class=\"zh\">最忙的资源是 " + esc(busiest) + "，达到硬件上限的 " + percent(maxValue, 1) + "。</span></p>";
+          "</p>";
       }
     }
     noteBlock("sol-notes", data, [
-      "100% on this chart means the hardware ceiling; no kernel can sustain it. 100% 是理论天花板，不是可达目标。"
+      "100% on this chart means the hardware ceiling; no kernel can sustain it."
     ]);
   }
 

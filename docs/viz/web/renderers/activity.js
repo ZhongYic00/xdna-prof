@@ -171,7 +171,7 @@
               '</td><td style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">' + v + "</td></tr>";
           };
           return '<div style="min-width:250px"><div style="font-weight:650;margin-bottom:1px">' + esc(item.trackLabel) +
-            " · " + esc(iv.label || "") + "</div>" +
+            " " + esc(iv.label || "") + "</div>" +
             '<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#64748b;margin-bottom:6px">category ' +
             esc(iv.category || "—") + "</div>" +
             '<table style="border-collapse:collapse;font-size:12px;line-height:1.5">' +
@@ -268,20 +268,18 @@
         chart.dispatchAction({ type: "dataZoom", start: 0, end: 100 });
       });
     }
-    setText("activity-subtitle", (data.subtitle || "") + " · " + tracks.length + " tracks" +
+    setText("activity-subtitle", (data.subtitle || "") + " " + tracks.length + " tracks" +
       (offset ? " · normalized +" + num(offset / 1000, 2) + " µs" : ""));
 
     var callout = $("activity-callout");
     if (callout) {
       var ratio = dmaFrac ? overlapFrac / dmaFrac : 0;
       callout.className = "callout " + (ratio < 0.6 ? "bound" : "good");
-      callout.innerHTML = "<h4>Latency hiding / 延迟隐藏</h4><p>" +
+      callout.innerHTML = "<h4>Latency hiding</h4><p>" +
         "Windows cover <b>" + percent(windowFrac, 1) + "</b> of the dispatch. DMA is busy <b>" + percent(dmaFrac, 1) +
         "</b>, vector <b>" + percent(vecFrac, 1) + "</b>, and only <b>" + percent(overlapFrac, 1) +
         "</b> is genuine overlap. That is <b>" + percent(ratio, 0) + "</b> of the DMA stream hidden by compute" +
         (ratio < 0.6 ? "; the two streams mostly serialize." : "; the streams overlap well.") +
-        "<br><span class=\"zh\">DMA 与 vector 只有 " + percent(overlapFrac, 1) + " 的区间真正重叠；低重叠说明两条流基本串行。</span>" +
-        (offset ? "<br><span class=\"zh\">活动区间已按导出偏移归一化 +" + num(offset / 1000, 3) + " µs，覆盖比例与 overlap bars 一致。</span>" : "") +
         "</p>";
     }
     noteBlock("activity-notes", data, [

@@ -69,12 +69,12 @@
     if (toggle && list) {
       list.hidden = false;
       toggle.setAttribute("aria-expanded", "true");
-      toggle.innerHTML = 'Hide details <span>收起</span>';
+      toggle.innerHTML = 'Hide details <span></span>';
       toggle.onclick = function () {
         var wasOpen = !list.hidden;
         list.hidden = wasOpen;
         toggle.setAttribute("aria-expanded", wasOpen ? "false" : "true");
-        toggle.innerHTML = wasOpen ? 'Show details <span>展开</span>' : 'Hide details <span>收起</span>';
+        toggle.innerHTML = wasOpen ? 'Show details <span></span>' : 'Hide details <span></span>';
       };
     }
   }
@@ -86,7 +86,7 @@
       listId: "model-trace-diag-list"
     });
     window.XDNA_VIZ_MODEL_DIAGNOSTICS = { counts: counts, items: items.length };
-    setText("model-trace-diag-summary", items.length + " item(s) · " + counts.warn + " warning · " + counts.info + " info");
+    setText("model-trace-diag-summary", items.length + " item(s) " + counts.warn + " warning " + counts.info + " info");
     noteBlock("model-trace-diag-notes", data, []);
   }
 

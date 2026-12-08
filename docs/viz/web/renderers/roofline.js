@@ -85,7 +85,7 @@
         color: COLORS.ink,
         fontSize: 11.5,
         fontWeight: 650,
-        formatter: (point.name || "kernel") + "\n" + num(x, 3) + " ops/B · " + num(y, 2) + " ops/cyc",
+        formatter: (point.name || "kernel") + "\n" + num(x, 3) + " ops/B " + num(y, 2) + " ops/cyc",
         lineHeight: 15,
         backgroundColor: "rgba(255,255,255,.92)",
         padding: [3, 6],
@@ -200,15 +200,15 @@
     var callout = $("roofline-callout");
     if (callout) {
       callout.className = "callout info";
-      callout.innerHTML = "<h4>Reading the roofline / 如何读屋顶线</h4><p>" +
+      callout.innerHTML = "<h4>Reading the roofline</h4><p>" +
         "The kernel sits at <b>" + num(x, 3) + " ops/byte</b> and <b>" + num(y, 2) + " ops/cycle</b>. " +
         (roofY == null ? "" : "At this intensity the applicable ceiling is <b>" + num(roofY, 2) + " ops/cycle</b>; ") +
         (isNum(p.distance) ? "the export reports <b>" + num(p.distance, 2) + "×</b> distance (roof / achieved), and " : "") +
         "bound=<b>" + esc(point.bound || "—") + "</b>. The dashed vertical segment is that gap." +
-        "<br><span class=\"zh\">点为 kernel；两条线是 issue-width 与 DDR 屋顶。距离 = roof / achieved（倍数），不是绝对差值。</span></p>";
+        "</p>";
     }
     noteBlock("roofline-notes", data, [
-      "Distance is a ratio (roof / achieved), not an absolute ops/cycle gap. · 距离是倍数，不是绝对差值。"
+      "Distance is a ratio (roof / achieved), not an absolute ops/cycle gap. "
     ]);
   }
 

@@ -156,7 +156,7 @@
     window.XDNA_VIZ_LANES_SERIES = 5;
     updateLanesForDispatch(initial.dispatch);
     noteBlock("lanes-notes", data, [
-      "512-cycle busy fractions per class, sampled like Nsight GPU metrics; these are NOT hardware counters. · 这是 512-cycle 忙比例，不是硬件计数器。"
+      "512-cycle busy fractions per class, sampled like Nsight GPU metrics; these are NOT hardware counters."
     ]);
   }
 

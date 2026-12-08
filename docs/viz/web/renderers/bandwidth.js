@@ -59,7 +59,7 @@
           if (!rows.length) return "";
           var row = rows[0];
           return '<div style="min-width:220px"><div style="font-weight:650;margin-bottom:4px">' +
-            esc(panel.name) + " · " + esc(row.axisValue) + " " + tu.unit + "</div>" +
+            esc(panel.name) + " " + esc(row.axisValue) + " " + tu.unit + "</div>" +
             '<div style="font-size:12px">Estimated bandwidth: <b>' + num(row.value[1], 3) + " GB/s</b></div>" +
             '<div style="color:#64748b;font-size:11px;margin-top:2px">derived from windows × ' +
             esc(payload.bytes_per_call) + " B/call · not a DRAM counter</div></div>";
@@ -136,12 +136,12 @@
     var callout = $("bandwidth-callout");
     if (callout) {
       callout.className = "callout info";
-      callout.innerHTML = "<h4>Estimated bandwidth — not a DRAM counter / 估算带宽，不是 DRAM 计数器</h4><p>" +
+      callout.innerHTML = "<h4>Estimated bandwidth — not a DRAM counter</h4><p>" +
         "This lane is derived from <b>" + esc(payload.bytes_per_call) + " B/call</b> × windows distributed over window " +
         "duration. It is <b>logical traffic</b>, not measured DRAM bandwidth. The dashed reference is the peak " +
         "<b>" + num(peak, 2) + " GB/s</b> (8 B/cyc × " + esc(payload.channels) + " channel at 1.81 GHz). " +
         "Estimated max for " + esc(panel.name) + " is <b>" + num(panelMax(panel), 2) + " GB/s</b>." +
-        "<br><span class=\"zh\">由 2048 B/call 与窗口时长推导，是逻辑流量，不是 DRAM 实测带宽；虚线是参考峰值 14.48 GB/s。</span></p>";
+        "</p>";
     }
     var basis = $("bandwidth-basis");
     if (basis) basis.textContent = payload.basis || "logical traffic, not a DRAM counter";
@@ -184,7 +184,7 @@
     updateBandwidthForDispatch(initial.dispatch);
     X.onActiveDispatch(function (dispatch) { updateBandwidthForDispatch(dispatch); });
     noteBlock("bandwidth-notes", data, [
-      "Estimated from logical traffic, not a DRAM counter. 估算值，不是 DRAM 实测带宽。"
+      "Estimated from logical traffic, not a DRAM counter.  DRAM "
     ]);
   }
 

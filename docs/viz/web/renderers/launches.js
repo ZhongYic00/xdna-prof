@@ -81,7 +81,7 @@
     }
     setText("launches-subtitle", (data.subtitle || "dispatch table") + " · click a row to sync");
     noteBlock("launches-notes", data, [
-      "Clicking a row selects the dispatch for the timeline zoom and the metric-lanes panel. · 点行联动时间线与采样面板。"
+      "Clicking a row selects the dispatch for the timeline zoom and the metric-lanes panel. "
     ]);
   }
 
@@ -116,7 +116,7 @@
     }).join("");
     setText("model-trace-tiles-subtitle", (data.subtitle || "trace tiles") + " · event-window slice");
     noteBlock("model-trace-tiles-notes", data, [
-      "2 tiles × 28,578 windows = 57,156 windows; clean 28,577 per tile after suspect-pair exclusion. · 2 tile 共 57,156 窗口。"
+      "2 tiles × 28,578 windows = 57,156 windows; clean 28,577 per tile after suspect-pair exclusion."
     ]);
   }
 

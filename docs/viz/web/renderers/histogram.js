@@ -56,7 +56,7 @@
           var pct = total ? (100 * c / total) : 0;
           return '<div><div style="font-weight:650;margin-bottom:4px">' + esc(rows[0].axisValueLabel) + " cycles</div>" +
             '<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">' +
-            esc(num(c, 0)) + " windows" + (total ? " · " + num(pct, 1) + "%" : "") + "</div>" +
+            esc(num(c, 0)) + " windows" + (total ? " " + num(pct, 1) + "%" : "") + "</div>" +
             '<div style="color:#64748b;font-size:11px;margin-top:2px">bin ' + esc(numCompact(b.x0)) + " → " + esc(numCompact(b.x1)) + " cycles</div></div>";
         }
       },
@@ -109,7 +109,7 @@
     };
 
     mountECharts("chart-histogram", option);
-    setText("hist-subtitle", (data.subtitle || "cycles per window") + " · " + bins.length + " bins");
+    setText("hist-subtitle", (data.subtitle || "cycles per window") + " " + bins.length + " bins");
     noteBlock("hist-notes", data, [
       "Total " + num(total, 0) + " windows · peak " + numCompact(peak.x0) + "–" + numCompact(peak.x1) +
       " cycles (" + num(peak.count, 0) + ", " + num(total ? 100 * peak.count / total : 0, 1) + "%) · mean bin center " +

@@ -120,7 +120,7 @@
   function renderBars(data, prefix, containerId, opts) {
     var p = data.payload;
     applyHead(prefix, data);
-    setText(prefix + "-subtitle", (data.subtitle || "") + " · " + (p.stacked ? "stacked" : "grouped"));
+    setText(prefix + "-subtitle", (data.subtitle || "") + " " + (p.stacked ? "stacked" : "grouped"));
     var spec = {
       categories: p.categories,
       series: p.series,
@@ -142,8 +142,8 @@
 
   function groupPmode(p) {
     var groups = {
-      clock: { id: "clock", title: "H clock / 时钟 · MHz", yLabel: "H clock (MHz)", indices: [] },
-      time: { id: "time", title: "Host & device time / 时间 · µs", yLabel: "time (µs)", indices: [] }
+      clock: { id: "clock", title: "H clock · MHz", yLabel: "H clock (MHz)", indices: [] },
+      time: { id: "time", title: "Host & device time · µs", yLabel: "time (µs)", indices: [] }
     };
     p.categories.forEach(function (cat, i) {
       var isClock = /MHz|GHz|kHz|\bHz\b|clock/i.test(cat);
@@ -185,7 +185,7 @@
     });
     noteBlock("pmode-notes", data, [
       "Mixed units: the clock metric (MHz) and the time metrics (µs) are split into separate panels, so bars are only comparable within a panel.",
-      "单位不同的量已拆成独立面板；只在同一面板内比较柱高。"
+      ""
     ]);
   }
 
@@ -201,7 +201,7 @@
     });
     renderBars(data, "bubble", "chart-bubble", {
       extraNotes: extra.concat([
-        "Static budget only; measured stalls are in the activity timeline above. · 仅为静态预算。"
+        "Static budget only; measured stalls are in the activity timeline above. "
       ])
     });
     setText("bubble-subtitle", data.subtitle || "cycles per call (stacked)");

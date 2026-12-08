@@ -138,7 +138,7 @@
               '</td><td style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">' + v + "</td></tr>";
           };
           return '<div style="min-width:245px"><div style="font-weight:650;margin-bottom:1px">' +
-            esc(item.track.label) + " · " + esc(iv.label || "") + "</div>" +
+            esc(item.track.label) + " " + esc(iv.label || "") + "</div>" +
             '<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#64748b;margin-bottom:6px">category ' +
             esc(iv.category || "—") + "</div>" +
             '<table style="border-collapse:collapse;font-size:12px;line-height:1.5">' +
@@ -269,7 +269,7 @@
         esc(btn.getAttribute("data-label"));
     });
     setText("hierarchy-state", state.hierarchyVisible.length + " of " + state.hierarchyTracks.length +
-      " rows visible · " + (Object.keys(state.hierarchyCollapsed).length ? "collapsed groups: " + Object.keys(state.hierarchyCollapsed).length : "all expanded"));
+      " rows visible " + (Object.keys(state.hierarchyCollapsed).length ? "collapsed groups: " + Object.keys(state.hierarchyCollapsed).length : "all expanded"));
     state.hierarchy = window.XDNA_VIZ_HIERARCHY = {
       total: state.hierarchyTracks.length,
       visible: state.hierarchyVisible.length,
@@ -366,8 +366,8 @@
     }
 
     noteBlock("hierarchy-notes", data, [
-      "Group rows intentionally carry no bars; only class rows have intervals. · 组行没有区间条。",
-      "Tree rows coalesce sub-pixel gaps (≤4 ns) for rendering; exact intervals remain in the latency/activity timeline. · 树视图合并 ≤4ns 的亚像素间隙，精确区间见延迟章节。"
+      "Group rows intentionally carry no bars; only class rows have intervals. ",
+      "Tree rows coalesce sub-pixel gaps (≤4 ns) for rendering; exact intervals remain in the latency/activity timeline."
     ]);
   }
 

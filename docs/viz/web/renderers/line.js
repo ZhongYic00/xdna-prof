@@ -148,7 +148,7 @@
     };
 
     mountECharts("chart-readback", option);
-    setText("readback-subtitle", (data.subtitle || p.y_label || "") + (annotations.length ? " · " + annotations.length + " annotation" : ""));
+    setText("readback-subtitle", (data.subtitle || p.y_label || "") + (annotations.length ? " " + annotations.length + " annotation" : ""));
     noteBlock("readback-notes", data, []);
   }
 

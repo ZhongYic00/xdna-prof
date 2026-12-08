@@ -7,7 +7,7 @@ Double-click `index.html` (a `file://` URL) and the page works.
 
 ```
 docs/viz/web/
-├── index.html                  # header, diagnostics, 18-section nav, chart cards
+├── index.html                  # header, diagnostics, six-tab nav, chart cards
 ├── data.js                     # GENERATED: window.XDNA_VIZ = <25 datasets> (~4.8 MB)
 ├── core.js                     # shared state/utilities/registry/dispatch bus
 ├── app.js                      # bootstrap: render loop, data table, chrome/status
@@ -46,7 +46,24 @@ xdg-open docs/viz/web/index.html      # or double-click it in a file manager
 ```
 
 No server. A browser with `file://` + classic `<script>` support is enough
-(Chrome/Chromium/Firefox/Safari current versions). The page contains:
+(Chrome/Chromium/Firefox/Safari current versions).
+
+The dashboard uses six lazy-rendered tabbed views — **Overview**, **Trace (1-core)**,
+**Model trace**, **VLIW**, **Host & power**, **Data**. The sticky tab bar supports
+`role="tablist"`/`tab`/`tabpanel`, arrow keys, deep links (`#tab=vliw` or
+`?tab=model-trace`), and calls `resize()` on ECharts instances when a panel becomes
+visible. Only the active panel renders, so datasets are only charted when their
+tab is opened.
+
+Tab grouping:
+- **Overview** — Speed of light, Roofline, Bubble, Aggregate bars, Histogram.
+- **Trace (1-core)** — Timeline, Hierarchy, Flame, Latency hiding, Launches & metric lanes.
+- **Model trace** — Qwen3-0.6B decode host timeline, tiles, diagnostics and status.
+- **VLIW** — Bundle stream, GELU bundle table, model bundle table.
+- **Host & power** — Host vs device, Estimated bandwidth, Host metrics (pmode + readback).
+- **Data** — dataset/build manifest.
+
+The sections below are the underlying views:
 
 | Section | Dataset | Renderer |
 |---|---|---|
@@ -198,7 +215,8 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web14.png
+  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web15-overview.png
+# per-tab screenshots: /tmp/viz/web15-{overview,trace,model-trace,vliw,host-power,data}.png
 ```
 
 Expected `window.XDNA_VIZ_STATUS`:
@@ -213,11 +231,12 @@ Expected `window.XDNA_VIZ_STATUS`:
  "diagnostics": {"info": 1, "warn": 1, "error": 0}}
 ```
 
-**20 charts:** timeline, hierarchy, host/device, model host/device, flame,
-bundle-stream CFG, bundle-stream swimlane, metric lanes, estimated bandwidth,
-SOL, roofline, activity, overlap, bubble, 2 `pmode` panels, vliw, coverage,
-readback, histogram. Bundle tables + launch table + both diagnostics panels are
-HTML; model trace contributes one host timeline chart only.
+**20 charts after all tabs have been opened:** timeline, hierarchy, host/device,
+model host/device, flame, bundle-stream CFG, bundle-stream swimlane, metric
+lanes, estimated bandwidth, SOL, roofline, activity, overlap, bubble, 2 `pmode`
+panels, vliw, coverage, readback, histogram. Bundle tables + launch table + both
+diagnostics panels are HTML; model trace contributes one host timeline chart
+only. Charts are lazy: an initial Overview load reports only its own charts.
 **21 canvases** because the dense activity custom series uses three canvas
 layers. Request log has **zero** non-`file:` URLs.
 

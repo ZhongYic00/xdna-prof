@@ -43,8 +43,8 @@
 
   function datasetLabel(key, data) {
     var p = data.payload;
-    if (key === "model_stream") return "Qwen3-0.6B fused GEMV · " + p.total_bundles + " bundles";
-    return "GELU fixture · " + p.total_bundles + " bundles";
+    if (key === "model_stream") return "Qwen3-0.6B fused GEMV " + p.total_bundles + " bundles";
+    return "GELU fixture " + p.total_bundles + " bundles";
   }
 
   function shortName(name) {
@@ -75,7 +75,7 @@
     if (node.iters != null) bits.push("×" + node.iters);
     if (fn && fn.cycles != null) bits.push("cycles=" + numCompact(fn.cycles));
     if (dotLoopIters[node.id] != null) bits.push("↻×" + dotLoopIters[node.id]);
-    return bits.join(" · ");
+    return bits.join(" ");
   }
 
   function selectedNodeIds() {
@@ -139,7 +139,7 @@
         formatter: function (params) {
           if (params.seriesId === "cfg-nodes" && cfgNodes[params.dataIndex]) {
             var node = cfgNodes[params.dataIndex].node;
-            return "<div><b>" + esc(shortName(node.label)) + " · " + esc(node.block || "whole fn") + "</b><br>" +
+            return "<div><b>" + esc(shortName(node.label)) + " " + esc(node.block || "whole fn") + "</b><br>" +
               "<span style='font-family:ui-monospace,Menlo,monospace'>" + nodeFullSub(node) + "</span>" +
               "<br><span style='color:#64748b'>" + esc(node.function) + "</span></div>";
           }
@@ -356,14 +356,14 @@
               return (c.bundle.slots && c.bundle.slots[i]) ? s + ":" + c.bundle.slots[i] : null;
             }).filter(Boolean).join(" ");
             return '<div style="min-width:230px"><div style="font-weight:650">' +
-              esc(shortName(c.entry.node.label)) + " · " + esc(c.entry.node.block || "whole fn") + "</div>" +
+              esc(shortName(c.entry.node.label)) + " " + esc(c.entry.node.block || "whole fn") + "</div>" +
               '<div style="font-family:ui-monospace,Menlo,monospace;font-size:12px">bundle ' + esc(c.bundle.index) +
               " · slot " + esc(c.slot) + "</div>" +
               '<div style="color:#64748b;font-size:11px;margin-top:2px">' + esc(slotVals || "—") +
               " · nops " + esc(c.bundle.nops == null ? "—" : c.bundle.nops) + "</div></div>";
           }
           var b = boundaryNodes[params.dataIndex];
-          if (b) return '<div><b>' + esc(shortName(b.node.label)) + " · " + esc(b.node.block || "whole fn") +
+          if (b) return '<div><b>' + esc(shortName(b.node.label)) + " " + esc(b.node.block || "whole fn") +
             "</b><br><span style='font-family:ui-monospace,Menlo,monospace;font-size:11px'>" +
             nodeFullSub(b.node) + "</span><br><span style='color:#64748b;font-size:11px'>click for bundle table</span></div>";
           return "";
@@ -479,8 +479,8 @@
       swimChart.setOption(option, true);
       swimChart.resize();
     }
-    setText("stream-swimlane-subtitle", selectedNodeIds().length + " node(s) · " + total +
-      " bundles · " + slotOrder.length + " slot rows");
+    setText("stream-swimlane-subtitle", selectedNodeIds().length + " node(s) " + total +
+      " bundles " + slotOrder.length + " slot rows");
     return total;
   }
 
@@ -503,7 +503,7 @@
       var node = nodesById[id];
       var fn = functionsById[node.function] || {};
       return '<div class="stream-node-card">' +
-        '<span class="node-name">' + esc(shortName(node.label)) + " · " + esc(node.block || "whole fn") + "</span>" +
+        '<span class="node-name">' + esc(shortName(node.label)) + " " + esc(node.block || "whole fn") + "</span>" +
         '<span class="node-meta">' + esc(node.bundles) + " bundles · II=" + esc(node.ii == null ? "—" : node.ii) +
         (node.iters != null ? " ×" + esc(node.iters) : "") + " · cycles=" + esc(nodeCycles(node)) + "</span>" +
         '<button class="node-table" type="button" data-node-id="' + esc(node.id) + '">table</button></div>';
@@ -520,9 +520,9 @@
     var detail = $("stream-detail");
     var table = $("stream-detail-table");
     if (!detail || !table) return;
-    setText("stream-detail-title", shortName(node.label) + " · " + (node.block || "whole function"));
-    setText("stream-detail-subtitle", "bundles " + node.start + "–" + (node.end - 1) + " · " +
-      bundles.length + " rows · " + nodeFullSub(node));
+    setText("stream-detail-title", shortName(node.label) + " " + (node.block || "whole function"));
+    setText("stream-detail-subtitle", "bundles " + node.start + "–" + (node.end - 1) + " " +
+      bundles.length + " rows " + nodeFullSub(node));
     table.innerHTML = X.bundleTableHtml(bundles, slotOrder);
     detail.hidden = false;
     window.XDNA_VIZ_STREAM_DETAIL = {
@@ -573,9 +573,9 @@
     setText("stream-subtitle", (data.subtitle || "") + " · static");
     setText("stream-state", datasetLabel(key, data));
     var loops = edges.filter(function (e) { return e.kind === "loop"; }).length;
-    setText("stream-summary", nodes.length + " CFG nodes · " + edges.length + " edges · " +
+    setText("stream-summary", nodes.length + " CFG nodes " + edges.length + " edges " +
       p.total_bundles + " bundles in emission order");
-    setText("stream-cfg-stats", nodes.length + " nodes / " + edges.length + " edges / " +
+    setText("stream-cfg-stats", nodes.length + " nodes " + edges.length + " edges " +
       loops + " self-loops");
     var tabs = $("stream-dataset-tabs");
     if (tabs) {
@@ -606,7 +606,7 @@
       }).join("") + '<span class="legend-hint">each row = slot · lit cell = one slot op</span>';
     }
     noteBlock("stream-notes", data, [
-      "Swimlane rows are VLIW slots; selected CFG nodes are concatenated in program order. · 泳道行是 VLIW slot；选中 CFG 节点按程序顺序拼接。"
+      "Swimlane rows are VLIW slots; selected CFG nodes are concatenated in program order."
     ]);
   }
 
@@ -652,7 +652,7 @@
     }
     selectDataset(streamData.model_stream ? "model_stream" : "gelu_stream");
     noteBlock("stream-notes", data, [
-      "Static post-RA asm of the built object in emission order, not a runtime PC trace. Loop nodes are self-edges because the hardware loop has no back-branch node (lc/ls/le counted). · 静态 post-RA 汇编、按发射顺序；循环节点是自环，因为硬件循环没有回头分支节点。"
+      "Static post-RA asm of the built object in emission order, not a runtime PC trace. Loop nodes are self-edges because the hardware loop has no back-branch node (lc/ls/le counted)."
     ]);
   }
 

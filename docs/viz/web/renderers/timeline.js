@@ -122,13 +122,13 @@
       var callout = $(cfg.calloutId || "host-callout");
       if (callout) {
         callout.className = "callout " + (warmup ? "bound" : "info");
-        callout.innerHTML = "<h4>Host tax = wall − fdinfo device busy / 主机税 = wall − fdinfo 设备忙</h4><p>" +
+        callout.innerHTML = "<h4>Host tax = wall − fdinfo device busy</h4><p>" +
           (warmup ? "<b>Dispatch 0 is the warmup dispatch.</b> " : "") +
           "Wall <b>" + num(wall, 3) + " µs</b> = fdinfo device busy <b>" + num(busy, 3) +
           " µs</b> + host tax <b>" + num(tax, 3) + " µs</b>. Device window is <b>" + num(devWindow, 3) +
           " µs</b>; the wall span includes device wait and sync, not only host work." +
           (warmup ? " Dispatch 0 also includes context/PDI setup, so its tax is not a steady-state cost." : "") +
-          "<br><span class=\"zh\">主机税 = wall − fdinfo 设备忙；dispatch 0 是 warmup，含 context/PDI setup，不能当作稳态开销。</span></p>";
+          "</p>";
       }
     }
 
@@ -138,13 +138,13 @@
       if (stats) {
         stats.innerHTML =
           statCard(String(tracks.length), "Tracks", "one row per trace track") +
-          statCard(String(allIntervals.length), "Intervals", suspectCount + " suspect · " + (allIntervals.length - suspectCount) + " window") +
+          statCard(String(allIntervals.length), "Intervals", suspectCount + " suspect " + (allIntervals.length - suspectCount) + " window") +
           statCard(spanText(span, rawUnit), "Span", "x domain, " + rawUnit + " → " + unit) +
           statCard(spanText(medNs == null ? 0 : medNs, rawUnit), "Median window", "median " + (isNum(median(cycleValues)) ? cycles(median(cycleValues)) : "—") + " cycles");
       }
     }
 
-    setText(prefix + "-subtitle", (data.subtitle || "ns intervals per track") + " · " + unit);
+    setText(prefix + "-subtitle", (data.subtitle || "ns intervals per track") + " " + unit);
     if (prefix === "timeline") {
       var suspectNote = $("timeline-suspect-note");
       if (suspectNote) {
@@ -275,14 +275,14 @@
             }
             out += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #e2e8f0;color:#475569;font-size:11px;max-width:315px">' +
               "host tax = wall − fdinfo device busy" +
-              (hs ? " · " + num(hs.wall_us, 3) + " = " + num(hs.busy_us, 3) + " + " + num(hs.tax_us, 3) + " µs" : "") +
+              (hs ? " " + num(hs.wall_us, 3) + " = " + num(hs.busy_us, 3) + " + " + num(hs.tax_us, 3) + " µs" : "") +
               (hs && hs.warmup ? " · warmup includes context/PDI setup" : "") +
               "</div>";
           }
           if (suspect) {
             out += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #f0d2d2;color:#c84646;font-size:11.5px;max-width:300px">' +
               (iv.id && iv.id.indexOf("g") === 0 ? "Host gap — host work between dispatches, not device time." : "Dropped marker — width is not kernel time.") +
-              " 该区间不是有效内核时间。</div>";
+              " </div>";
           }
           return out + "</div>";
         }
@@ -407,7 +407,7 @@
         });
       }
       current.setOption({ series: [{ id: "dispatch-highlight", data: [{ value: [range.trackIndex] }] }] });
-      setText(cfg.stateId, "Active dispatch " + dispatch + " · " +
+      setText(cfg.stateId, "Active dispatch " + dispatch + " " +
         spanText(range.min, rawUnit) + "–" + spanText(range.max, rawUnit));
       if (cfg.stats === "host") renderHostStats(dispatch);
     });

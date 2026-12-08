@@ -107,15 +107,15 @@
     var callout = $("overlap-callout");
     if (callout) {
       callout.className = "callout " + (ratio < 0.6 ? "bound" : "good");
-      callout.innerHTML = "<h4>Serialization / 串行化</h4><p>" +
+      callout.innerHTML = "<h4>Serialization</h4><p>" +
         "DMA <b>" + percent(dma, 1) + "</b> · vector <b>" + percent(vec, 1) + "</b> · overlap <b>" + percent(ov, 1) +
         "</b>. Only <b>" + percent(ratio, 0) + "</b> of the DMA busy time is overlapped by vector work" +
         (ratio < 0.6 ? "; most of the memory stream is exposed." : "; most of the memory stream is hidden.") +
         " Stalls add <b>" + percent(mem + lock, 1) + "</b>." +
-        "<br><span class=\"zh\">overlap 只占 DMA 忙碌时间的 " + percent(ratio, 0) + "，大部分访存时间没有被计算掩盖；stall 另占 " + percent(mem + lock, 1) + "。</span></p>";
+        "</p>";
     }
     noteBlock("overlap-notes", data, [
-      "A low overlap with high DMA + vector means the streams serialize instead of hiding latency. · 低 overlap 说明串行。"
+      "A low overlap with high DMA + vector means the streams serialize instead of hiding latency."
     ]);
   }
 

@@ -228,21 +228,180 @@
     "trace_1core_histogram"
   ];
 
+  var TAB_CONFIG = [
+    {
+      id: "overview", label: "Overview",
+      sections: ["speed-of-light", "roofline", "bubble", "bars", "histogram"],
+      keys: ["sol", "roofline", "bubble", "vliw", "coverage", "trace_1core_histogram"]
+    },
+    {
+      id: "trace", label: "Trace (1-core)",
+      sections: ["timeline", "hierarchy", "flame", "latency", "launches"],
+      keys: ["trace_1core_timeline", "trace_1core_hierarchy", "trace_1core_flame",
+        "trace_1core_activity_timeline", "trace_1core_overlap", "trace_1core_launches",
+        "trace_1core_lanes"]
+    },
+    {
+      id: "model-trace", label: "Model trace",
+      sections: ["model-trace"],
+      keys: ["model_trace_host", "model_trace_tiles", "model_trace_diagnostics"]
+    },
+    {
+      id: "vliw", label: "VLIW",
+      sections: ["bundles", "model-bundles", "stream"],
+      keys: ["gelu_bundles", "model_bundles", "gelu_stream", "model_stream"]
+    },
+    {
+      id: "host-power", label: "Host & power",
+      sections: ["host", "bandwidth", "line"],
+      keys: ["trace_1core_host", "trace_1core_bandwidth", "pmode", "readback"]
+    },
+    {
+      id: "data", label: "Data",
+      sections: ["data"],
+      keys: []
+    }
+  ];
+
+  var tabById = {};
+  TAB_CONFIG.forEach(function (tab) { tabById[tab.id] = tab; });
+  var renderedKeys = {};
+  var activeTab = null;
+
+  function rendered(key) { return !!renderedKeys[key]; }
+
+  function renderOnce(key) {
+    if (renderedKeys[key]) return;
+    try {
+      X.renderKey(key);
+      renderedKeys[key] = true;
+    } catch (err) {
+      X.reportError(key, err);
+    }
+  }
+
+  function renderTab(tab) {
+    if (!tab) return;
+    tab.keys.forEach(renderOnce);
+  }
+
+  function resizeCharts() {
+    state.charts.forEach(function (chart) {
+      try { chart.resize(); } catch (err) { X.reportError("resize", err); }
+    });
+  }
+
+  function tabFromUrl() {
+    var hash = String(location.hash || "");
+    var m = hash.match(/(?:^#|&)tab=([A-Za-z0-9_-]+)/);
+    if (m && tabById[m[1]]) return m[1];
+    try {
+      var q = new URLSearchParams(location.search).get("tab");
+      if (q && tabById[q]) return q;
+    } catch (err) { /* file:// fallback below */ }
+    var section = hash.replace(/^#/, "");
+    if (section) {
+      for (var i = 0; i < TAB_CONFIG.length; i += 1) {
+        if (TAB_CONFIG[i].sections.indexOf(section) >= 0) return TAB_CONFIG[i].id;
+      }
+    }
+    return null;
+  }
+
+  function writeTabUrl(id) {
+    try {
+      history.replaceState(null, "", "#tab=" + id);
+    } catch (err) {
+      if (location.hash !== "#tab=" + id) location.hash = "tab=" + id;
+    }
+  }
+
+  function setupTabs() {
+    var holder = $("tab-panels");
+    if (!holder) throw new Error("tab-panels container missing");
+    TAB_CONFIG.forEach(function (tab) {
+      var panel = document.createElement("div");
+      panel.className = "tab-panel";
+      panel.id = "panel-" + tab.id;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", "tab-" + tab.id);
+      panel.tabIndex = 0;
+      panel.hidden = true;
+      tab.sections.forEach(function (id) {
+        var section = $(id);
+        if (section) panel.appendChild(section);
+      });
+      holder.appendChild(panel);
+      tab.panel = panel;
+      tab.button = $("tab-" + tab.id);
+      if (tab.button) {
+        tab.button.addEventListener("click", function () {
+          activateTab(tab.id, {});
+        });
+      }
+    });
+    var list = $("view-tabs");
+    if (list) {
+      list.addEventListener("keydown", function (event) {
+        var keys = { ArrowLeft: -1, ArrowRight: 1, Home: -99, End: 99 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        var current = TAB_CONFIG.findIndex(function (tab) { return tab.id === activeTab; });
+        var next = keys[event.key] === -99 ? 0
+          : keys[event.key] === 99 ? TAB_CONFIG.length - 1
+            : (current + keys[event.key] + TAB_CONFIG.length) % TAB_CONFIG.length;
+        var target = TAB_CONFIG[next];
+        activateTab(target.id, {});
+        if (target.button) target.button.focus();
+      });
+    }
+    window.addEventListener("hashchange", function () {
+      var id = tabFromUrl();
+      if (id && id !== activeTab) activateTab(id, { hashUrl: false, keepScroll: true });
+    });
+  }
+
+  function activateTab(id, opts) {
+    opts = opts || {};
+    var tab = tabById[id];
+    if (!tab) return;
+    activeTab = id;
+    TAB_CONFIG.forEach(function (t) {
+      var on = t.id === id;
+      t.panel.hidden = !on;
+      t.panel.setAttribute("aria-hidden", on ? "false" : "true");
+      if (t.button) {
+        t.button.classList.toggle("is-active", on);
+        t.button.setAttribute("aria-selected", on ? "true" : "false");
+        t.button.tabIndex = on ? 0 : -1;
+      }
+    });
+    renderTab(tab);
+    if (state.activeDispatch == null) state.activeDispatch = 0;
+    X.setActiveDispatch(state.activeDispatch, { zoom: false });
+    requestAnimationFrame(function () {
+      resizeCharts();
+      setTimeout(resizeCharts, 60);
+    });
+    if (opts.hashUrl !== false) writeTabUrl(id);
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+    updateChrome();
+  }
+
   function init() {
     try {
       if (typeof window.echarts === "undefined") throw new Error("ECharts failed to load from vendor/echarts.min.js");
       if (typeof window.d3 === "undefined") throw new Error("d3 failed to load from vendor/d3.min.js");
       if (typeof window.flamegraph === "undefined") throw new Error("d3-flame-graph failed to load from vendor/d3-flamegraph.umd.min.js");
 
-      RENDER_KEYS.forEach(function (key) {
-        X.renderSafe(key, function () { X.renderKey(key); });
-      });
-
-      var dispatchKeys = Object.keys(state.timelineDispatch).map(Number).sort(function (a, b) { return a - b; });
-      if (dispatchKeys.length) X.setActiveDispatch(dispatchKeys[0], { zoom: false });
-
+      if (!state.activeDispatch) state.activeDispatch = 0;
+      setupTabs();
+      renderOnce("trace_1core_diagnostics");
       renderDataTable();
-      setupNav();
+
+      var initial = tabFromUrl() || "overview";
+      activateTab(initial, { hashUrl: false, keepScroll: true });
+      updateChrome();
     } catch (err) {
       X.reportError("init", err);
     }

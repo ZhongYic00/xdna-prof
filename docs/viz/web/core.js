@@ -176,7 +176,7 @@
       return;
     }
     node.hidden = false;
-    node.innerHTML = "<strong>Export notes / 导出说明:</strong><ul>" +
+    node.innerHTML = "<strong>Export notes:</strong><ul>" +
       notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") +
       "</ul>";
   }
