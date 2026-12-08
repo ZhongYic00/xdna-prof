@@ -163,6 +163,24 @@ def main() -> int:
         slots = {s: sum(b["slots"].get(s, 0) for b in l["bundles"]) for s in bd["slot_order"]}
         check(f"bundle slots sum for II={l['ii']}", slots["mv"] > 0 and slots["ldb"] > 0, str(slots))
 
+    # 11) program-order bundle streams (from the built .s)
+    st = load("model_stream.viz.json")["payload"]
+    check("model stream 1038 bundles / 13 functions",
+          st["total_bundles"] == 1038 and len(st["functions"]) == 13,
+          f"{st['total_bundles']} / {len(st['functions'])}")
+    offsets = [f["start"] for f in st["functions"]]
+    check("stream indexes are continuous",
+          offsets == sorted(offsets) and
+          all(offsets[i] + st["functions"][i]["count"] == offsets[i + 1]
+              for i in range(len(offsets) - 1)))
+    check("gqd_mm II=32 x31", any(f["name"].startswith("gqd_mm") and f["ii"] == 32 and f["iters"] == 31
+                                  for f in st["functions"]))
+    gs = load("gelu_stream.viz.json")["payload"]
+    check("gelu stream 145 bundles / II 2 and 14",
+          gs["total_bundles"] == 145 and
+          sorted(f["ii"] for f in gs["functions"] if f["ii"]) == [2, 14],
+          f"{gs['total_bundles']}")
+
     print(f"\n{OK} passed, {BAD} failed")
     return 0 if BAD == 0 else 1
 
