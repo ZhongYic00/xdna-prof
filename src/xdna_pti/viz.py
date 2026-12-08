@@ -433,17 +433,21 @@ def bundle_table(sched: dict) -> dict:
 
 
 def bundle_stream(stream: dict, sched: dict | None = None) -> dict:
-    """Program-ordered VLIW bundle stream from the built ``.s`` (one continuous axis).
+    """Program-ordered VLIW stream with per-slot lanes and a loop-level CFG.
 
-    Unlike ``bundle_table`` (one loop at a time), this keeps the compiler's order:
-    function by function, bundle by bundle, with loop ranges marked.  ``sched``
-    (the ``xdna.sched/v1`` report of the same source) supplies II / iterations so a
-    loop can be labelled with how many times it runs.
+    Each function keeps the compiler's emission order; every bundle carries the
+    occupancy of all seven issue slots, so a renderer can show the slots as
+    parallel rows instead of collapsing them into one colored bar.  ``cfg`` holds
+    one node per loop (or per whole function when the schedule report knows no
+    loop) plus the order edges and a self edge annotated with the iteration
+    count: selecting several nodes and concatenating their ``bundles`` answers
+    "what does the issue pattern look like when these loops run back to back".
     """
     loops_meta: dict[str, dict] = {}
     for l in (sched or {}).get("loops", []):
         full = (l.get("function") or "").split("(")[0]
-        loops_meta[full] = {"ii": l.get("ii"), "iters": l.get("effective_iters")}
+        loops_meta[full] = {"ii": l.get("ii"), "iters": l.get("effective_iters"),
+                            "bound": l.get("bound"), "cycles": l.get("cycles")}
 
     def meta_for(name: str) -> dict:
         if name in loops_meta:
@@ -452,32 +456,58 @@ def bundle_stream(stream: dict, sched: dict | None = None) -> dict:
             if k.startswith(name) or name.startswith(k):
                 return v
         return {}
-    rows = []
+
+    slot_order = ["lda", "ldb", "st", "vec", "mv", "alu", "lng"]
+    functions, nodes = [], []
     offset = 0
     for f in stream.get("functions", []):
         name = f["name"]
         meta = meta_for(name)
+        bundles = []
+        for b in f["bundles"]:
+            bundles.append({"index": offset + b["index"],
+                            "slots": [int(b["slots"].get(s, 0)) for s in slot_order],
+                            "nops": sum(1 for i in b["instructions"]
+                                        if i.split()[0].lower().startswith("nop")),
+                            "instructions": [i for i in b["instructions"]
+                                             if not i.split()[0].lower().startswith("nop")]})
+        lane_idx = {s: [offset + i for i, b in enumerate(f["bundles"])
+                        if b["slots"].get(s, 0)] for s in slot_order}
         loops = [{"label": l["label"], "start": offset + l["start"],
                   "end": offset + l["end"], "bundles": l["bundles"]}
                  for l in stream.get("loops", []) if l["function"] == name]
-        rows.append({"name": name, "start": offset, "count": len(f["bundles"]),
-                     "ii": meta.get("ii"), "iters": meta.get("iters"),
-                     "loops": loops,
-                     "bundles": [{"index": offset + b["index"],
-                                  "slots": b["slots"],
-                                  "nops": sum(1 for i in b["instructions"]
-                                              if i.split()[0].lower().startswith("nop")),
-                                  "instructions": [i for i in b["instructions"]
-                                                   if not i.split()[0].lower().startswith("nop")]}
-                                 for b in f["bundles"]]})
-        offset += len(f["bundles"])
+        functions.append({"name": name, "start": offset, "count": len(bundles),
+                          "ii": meta.get("ii"), "iters": meta.get("iters"),
+                          "bound": meta.get("bound"), "cycles": meta.get("cycles"),
+                          "loops": loops, "slot_lanes": lane_idx, "bundles": bundles})
+        if loops and meta.get("ii"):
+            for l in loops:
+                nodes.append({"id": f"{name}:{l['label']}", "label": name,
+                              "function": name, "block": l["label"],
+                              "start": l["start"], "end": l["end"], "bundles": l["bundles"],
+                              "ii": meta.get("ii"), "iters": meta.get("iters")})
+        else:
+            nodes.append({"id": name, "label": name, "function": name, "block": None,
+                          "start": offset, "end": offset + len(bundles),
+                          "bundles": len(bundles), "ii": meta.get("ii"),
+                          "iters": meta.get("iters")})
+        offset += len(bundles)
+
+    edges = []
+    for i, n in enumerate(nodes):
+        if i + 1 < len(nodes):
+            edges.append({"from": n["id"], "to": nodes[i + 1]["id"], "kind": "next"})
+        if n["iters"] and n["iters"] > 1:
+            edges.append({"from": n["id"], "to": n["id"], "kind": "loop", "iters": n["iters"]})
     return _envelope("bundle_stream", "VLIW bundle stream",
-                     f"{len(rows)} function(s), {offset} bundles in program order",
-                     {"functions": rows, "total_bundles": offset,
-                      "slot_order": ["lda", "ldb", "st", "vec", "mv", "alu", "lng"],
+                     f"{len(functions)} function(s), {offset} bundles, {len(nodes)} CFG node(s)",
+                     {"functions": functions, "cfg": {"nodes": nodes, "edges": edges},
+                      "total_bundles": offset, "slot_order": slot_order,
                       "x_label": "bundle index (program order)"},
                      notes=["x is the compiler's own order: functions in .s order, bundles in emission order",
-                            "loops are marked as ranges; II/iterations come from the schedule report",
+                            "slot_lanes[s] lists the bundle indexes where slot s issues, so slots can be rows",
+                            "CFG nodes are loops (or whole functions without one); 'next' edges are program order, "
+                            "'loop' edges carry the iteration count",
                             "static post-RA asm of the built object, not a runtime PC trace"])
 
 

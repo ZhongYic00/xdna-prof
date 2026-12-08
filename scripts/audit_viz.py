@@ -175,6 +175,15 @@ def main() -> int:
               for i in range(len(offsets) - 1)))
     check("gqd_mm II=32 x31", any(f["name"].startswith("gqd_mm") and f["ii"] == 32 and f["iters"] == 31
                                   for f in st["functions"]))
+    slot_order = st["slot_order"]
+    fn = st["functions"][-1]
+    lda = slot_order.index("lda")
+    check("slot lanes index the slot array",
+          all(fn["bundles"][i - fn["start"]]["slots"][lda] for i in fn["slot_lanes"]["lda"]))
+    nodes = st["cfg"]["nodes"]
+    check("cfg nodes = 18, edges include next+loop",
+          len(nodes) == 18 and {"next", "loop"} <= {e["kind"] for e in st["cfg"]["edges"]},
+          f"{len(nodes)} nodes")
     gs = load("gelu_stream.viz.json")["payload"]
     check("gelu stream 145 bundles / II 2 and 14",
           gs["total_bundles"] == 145 and

@@ -60,6 +60,7 @@ def stats(text: str, *, machine: dict | None = None) -> dict:
 
 
 _LOOP_LABEL = re.compile(r"^(\.LBB\d+_\d+):\s*(?://\s*(.*))?$")
+_BB = re.compile(r"^//\s*%bb\.(\d+):\s*(?://\s*(.*))?$")
 _LOOP_HINT = re.compile(r"(?:This Inner Loop Header|Loop Header|%for\.|%while\.|for\.body|while\.body)", re.I)
 
 
@@ -84,12 +85,19 @@ def bundle_stream(text: str, *, machine: dict | None = None) -> dict:
         code = raw.split("//", 1)[0].strip()
         # The "=>This Inner Loop Header" hint sits on its own comment line, right
         # after the label: remember it for the label that preceded it.
-        if stripped.startswith("//") and ("Loop Header" in stripped or "Loop" in stripped and "Header" in stripped):
+        if stripped.startswith("//") and ("Loop Header" in stripped or "Loop Header" in stripped):
             if labels and not labels[-1].get("_hinted"):
                 labels[-1]["loop"] = True
                 labels[-1]["_hinted"] = True
             continue
         if stripped.startswith("//"):
+            # ``// %bb.N:  // %for.body``: a basic-block marker (unrolled code has
+            # these but no labels); keep it as a block boundary.
+            mb = _BB.match(stripped)
+            if mb and cur is not None:
+                labels.append({"label": f"bb{mb.group(1)}", "comment": (mb.group(2) or ""),
+                               "bundle": len(cur["bundles"]),
+                               "loop": bool(_LOOP_HINT.search(mb.group(2) or ""))})
             continue
         if stripped.startswith(".section") and ".text." in stripped:
             name = stripped.split(".text.", 1)[1].split(",")[0].strip()
@@ -148,4 +156,78 @@ def bundle_stream(text: str, *, machine: dict | None = None) -> dict:
             loops.append({"function": f["name"], "label": lab["label"],
                           "start": lab["bundle"], "end": end,
                           "bundles": end - lab["bundle"]})
+    for f in funcs:
+        f["cfg"] = _cfg_of(f)
     return {"schema": "xdna.asm.stream/v1", "functions": funcs, "loops": loops}
+
+
+_BRANCH = re.compile(r"^(j|jl|jz|jnz|je|jne|jg|jge|jlt|jle|jb|jbe|ja|jae|jump|br|call)\b", re.I)
+_COND = re.compile(r"^(jl|jz|jnz|je|jne|jg|jge|jlt|jle|jb|jbe|ja|jae)\b", re.I)
+
+
+def _branch_of(instrs: list[str]) -> dict | None:
+    """The control transfer a bundle performs, if any (``ret`` included)."""
+    for ins in reversed(instrs):
+        mn = ins.split()[0].lower()
+        if mn.startswith("nop"):
+            continue
+        if mn.startswith("ret"):
+            return {"kind": "ret"}
+        m = _BRANCH.match(ins)
+        if m:
+            target = None
+            for tok in ins.replace(",", " ").split()[1:]:
+                if tok.startswith(".L") or tok.startswith("."):
+                    target = tok
+                    break
+            return {"kind": "cond" if _COND.match(ins) else "jump", "target": target}
+        return None
+    return None
+
+
+def _cfg_of(func: dict) -> dict:
+    """Blocks and edges a reader can actually use for an aie2p function.
+
+    aie2p loops are counted by hardware (``lc``/``ls``/``le``, ``.L_LEnd<n>``):
+    there is *no* branch back to the header, so a branch-based CFG would show
+    every loop as straight-line code.  The blocks here are the labelled regions
+    plus an implicit entry, the edges are the fall-through order, and a loop
+    header gets a ``loop`` edge from its last block, annotated with the loop's
+    iteration count when the schedule report knows it.
+    """
+    labels = func["labels"]
+    n = len(func["bundles"])
+    starts = [0] + [lab["bundle"] for lab in labels if lab["bundle"] > 0]
+    seen = set()
+    starts = [x for x in starts if not (x in seen or seen.add(x))]
+    blocks = []
+    for i, start in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else n
+        lab = next((x for x in labels if x["bundle"] == start), None)
+        term = None
+        for b in reversed(func["bundles"][start:end]):
+            if b.get("branch"):
+                term = b["branch"]
+                break
+        blocks.append({"id": lab["label"] if lab else f"entry_{func['name'][:12]}",
+                       "label": lab["label"] if lab else "(entry)",
+                       "comment": lab.get("comment", "") if lab else "",
+                       "start": start, "end": end, "bundles": end - start,
+                       "loop": bool(lab and lab.get("loop")), "terminator": term})
+    edges = []
+    for i, b in enumerate(blocks):
+        nxt = blocks[i + 1]["id"] if i + 1 < len(blocks) else None
+        term = b["terminator"]
+        if term and term.get("kind") == "ret":
+            edges.append({"from": b["id"], "to": None, "kind": "return"})
+        elif term and term.get("kind") in ("jump", "cond") and term.get("target"):
+            edges.append({"from": b["id"], "to": term["target"], "kind": "taken"})
+            if term["kind"] == "cond" and nxt:
+                edges.append({"from": b["id"], "to": nxt, "kind": "fallthrough"})
+        elif nxt:
+            edges.append({"from": b["id"], "to": nxt, "kind": "fallthrough"})
+    for b in blocks:
+        if b["loop"]:
+            edges.append({"from": b["id"], "to": b["id"], "kind": "loop"})
+    return {"blocks": blocks, "edges": edges}
+

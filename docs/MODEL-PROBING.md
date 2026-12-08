@@ -20,12 +20,34 @@
 3. 采样点原本只在 `Program.dispatch` 里；模型走 overlay 的 `dispatch_async`+`dispatch_wait`，绕过了它。
    现在采样点放在 **Kernel 包装器**（`profiled_kernel` / `_ProfiledKernel`），fused 与 overlay 都覆盖。
 
-### trace 为什么还是不行
+### trace：环境层已打通，卡在 shim 通道被占满（2026-12-08 更新）
 
-trace 要靠 `aie-trace-to-config` 等 pass 在 **lowering 前**改写设计 MLIR（`enable_trace` / `pre_lower_trace`）。
-fused 产物是已经 lower 完的 full ELF（`--get-full-elf`），设计里没有可改的 trace 占位；
-`_write_design` 的 FUSED 分支因此不跑 trace 预处理。要做需要改成「设计期注入 trace + 重新 lower」，
-成本高，这一轮没做。
+**环境层 trace buffer 已完成**（不需要改任何模型入口）：
+
+- `Program` 把 trace BO 作为「运行时序列的最后一个参数」暴露成 `trace_args()`；
+- 新增 `_TraceKernel` 包装器，在 `dispatch` / `dispatch_async`+`dispatch_wait` 时自动 append 并把
+  `trace_pre`/`trace_post`（写 header、dump `.ttbin`、写 meta）挂上去；
+- 模型走 overlay 的 `Sequence.dispatch` 时同样经过它——**这正是之前 0 数据的原因**（原来只有
+  `Program.dispatch` 会 append）。
+
+`ARTLITE_PROFILE=trace` 跑 0.6B 已经能走到「trace op 注入 + 预 lowering」，但**构建失败**：
+
+```
+error: no S2MM channels available on shim tile at column 0
+       (both channels in use by existing flows or objectFifos);
+       set egress_shim_col ..., or enable lateral-routing
+```
+
+试过的组合：`lateral-routing=1`、`lateral-target-col=3/5/7`、`tiles=first:4` —— 都报同一错误。
+原因不是代码：**0.6B decode 的设计把 shim S2MM 通道用满了**，trace 需要独占一条 egress 通道，
+和之前发现的「≤4 南下流」是同一类硬件资源墙。
+
+可行路径（都需要改设计侧资源账，不是改入口）：
+1. 在设计里预留一条 shim S2MM 给 trace（代价：少一条数据流）；
+2. 减少列数/流数跑一版「可观测配置」（代价：性能数字不是生产配置）；
+3. 用 core 本地 counters（已可用）替代流式 trace。
+
+fused/full-ELF 路径仍然不支持 trace（ELF 已 lower 完，没有可改的 trace 占位）。
 
 ## 实测
 

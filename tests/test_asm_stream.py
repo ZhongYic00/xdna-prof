@@ -30,6 +30,23 @@ def test_stream_order_and_labels():
         {"function": "foo_1", "label": ".LBB1_1", "start": 1, "end": 3, "bundles": 2}]
 
 
+def test_stream_slot_lanes_and_cfg():
+    st = asm.bundle_stream(ASM)
+    mod = __import__("xdna_pti.viz", fromlist=["bundle_stream"])
+    v = mod.bundle_stream(st, {"loops": [{"function": "foo_1", "ii": 2, "effective_iters": 5}]})
+    pl = v["payload"]
+    foo = pl["functions"][0]
+    # slots become a 7-wide array in slot_order, and the lanes index into it
+    assert len(foo["bundles"][1]["slots"]) == len(pl["slot_order"])
+    lda = pl["slot_order"].index("lda")
+    assert foo["slot_lanes"]["lda"] == [
+        b["index"] for b in foo["bundles"] if b["slots"][lda]]
+    nodes = {n["id"]: n for n in pl["cfg"]["nodes"]}
+    assert foo["name"] in nodes or any(k.startswith("foo_1") for k in nodes)
+    kinds = {e["kind"] for e in pl["cfg"]["edges"]}
+    assert kinds <= {"next", "loop"}
+
+
 def test_stream_index_is_continuous():
     st = asm.bundle_stream(ASM)
     mod = __import__("xdna_pti.viz", fromlist=["bundle_stream"])

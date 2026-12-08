@@ -2,7 +2,8 @@
   "kind": "bundle_stream",
   "notes": [
     "x is the compiler's own order: functions in .s order, bundles in emission order",
-    "loops are marked as ranges; II/iterations come from the schedule report",
+    "slot_lanes[s] lists the bundle indexes where slot s issues, so slots can be rows",
+    "CFG nodes are loops (or whole functions without one); 'next' edges are program order, 'loop' edges carry the iteration count",
     "static post-RA asm of the built object, not a runtime PC trace"
   ],
   "palette": {
@@ -20,8 +21,114 @@
     "window": "#3470c8"
   },
   "payload": {
+    "cfg": {
+      "edges": [
+        {
+          "from": "gelu_lut_bf16_512",
+          "kind": "next",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1",
+          "kind": "next",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1",
+          "iters": 11,
+          "kind": "loop",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2",
+          "kind": "next",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2",
+          "iters": 11,
+          "kind": "loop",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1",
+          "kind": "next",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1",
+          "iters": 13,
+          "kind": "loop",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1"
+        },
+        {
+          "from": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2",
+          "iters": 13,
+          "kind": "loop",
+          "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2"
+        }
+      ],
+      "nodes": [
+        {
+          "block": null,
+          "bundles": 19,
+          "end": 19,
+          "function": "gelu_lut_bf16_512",
+          "id": "gelu_lut_bf16_512",
+          "ii": null,
+          "iters": null,
+          "label": "gelu_lut_bf16_512",
+          "start": 0
+        },
+        {
+          "block": ".LBB1_1",
+          "bundles": 2,
+          "end": 33,
+          "function": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+          "id": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1",
+          "ii": 2,
+          "iters": 11,
+          "label": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+          "start": 31
+        },
+        {
+          "block": "bb2",
+          "bundles": 13,
+          "end": 46,
+          "function": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+          "id": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2",
+          "ii": 2,
+          "iters": 11,
+          "label": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+          "start": 33
+        },
+        {
+          "block": ".LBB2_1",
+          "bundles": 14,
+          "end": 107,
+          "function": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+          "id": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1",
+          "ii": 14,
+          "iters": 13,
+          "label": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+          "start": 93
+        },
+        {
+          "block": "bb2",
+          "bundles": 38,
+          "end": 145,
+          "function": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+          "id": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2",
+          "ii": 14,
+          "iters": 13,
+          "label": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+          "start": 107
+        }
+      ]
+    },
     "functions": [
       {
+        "bound": null,
         "bundles": [
           {
             "index": 0,
@@ -29,29 +136,29 @@
               "jl\t#_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_"
             ],
             "nops": 3,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 1,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 2,
@@ -59,15 +166,15 @@
               "paddxm\t [sp], #64"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 3,
@@ -75,29 +182,29 @@
               "st\t lr, [sp, #-64]"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 4,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 5,
@@ -105,15 +212,15 @@
               "event\t#0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 1,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
           },
           {
             "index": 6,
@@ -122,99 +229,99 @@
               "event\t#1"
             ],
             "nops": 4,
-            "slots": {
-              "alu": 1,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
           },
           {
             "index": 7,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 8,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 9,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 10,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 11,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 12,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 13,
@@ -222,57 +329,57 @@
               "ret\tlr"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 1,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
           },
           {
             "index": 14,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 15,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 16,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 17,
@@ -280,39 +387,62 @@
               "paddxm\t [sp], #-64"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 18,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           }
         ],
         "count": 19,
+        "cycles": null,
         "ii": null,
         "iters": null,
         "loops": [],
         "name": "gelu_lut_bf16_512",
+        "slot_lanes": {
+          "alu": [
+            5,
+            6,
+            13
+          ],
+          "lda": [
+            6
+          ],
+          "ldb": [],
+          "lng": [
+            0,
+            2,
+            17
+          ],
+          "mv": [],
+          "st": [
+            3
+          ],
+          "vec": []
+        },
         "start": 0
       },
       {
+        "bound": 2,
         "bundles": [
           {
             "index": 19,
@@ -320,15 +450,15 @@
               "movxm\tr0, #2147450879"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 20,
@@ -337,15 +467,15 @@
               "movxm\tls, #.LBB1_1"
             ],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 21,
@@ -354,15 +484,15 @@
               "movxm\tle, #.L_LEnd0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 22,
@@ -370,15 +500,15 @@
               "vbcst.32\t x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 23,
@@ -387,15 +517,15 @@
               "movxm\tr0, #16640"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 24,
@@ -404,15 +534,15 @@
               "vbcst.16\t x2, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 25,
@@ -421,29 +551,29 @@
               "add.nc\tlc, r0, #-5"
             ],
             "nops": 4,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 26,
             "instructions": [],
             "nops": 5,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 27,
@@ -452,15 +582,15 @@
               "mov\tcrrnd, #12"
             ],
             "nops": 4,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 28,
@@ -468,15 +598,15 @@
               "vband\t x1, x10, x0"
             ],
             "nops": 5,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 29,
@@ -485,15 +615,15 @@
               "vmin_ge.bf16\t x3, r16, x1, x2"
             ],
             "nops": 4,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 30,
@@ -502,15 +632,15 @@
               "vband\t x1, x10, x0"
             ],
             "nops": 4,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 31,
@@ -520,15 +650,15 @@
               "vmin_ge.bf16\t x3, r16, x1, x2"
             ],
             "nops": 3,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 32,
@@ -536,15 +666,15 @@
               "vband\t x1, x10, x0"
             ],
             "nops": 5,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 33,
@@ -553,15 +683,15 @@
               "vmin_ge.bf16\t x3, r16, x1, x2"
             ],
             "nops": 4,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 34,
@@ -570,15 +700,15 @@
               "vband\t x1, x10, x0"
             ],
             "nops": 2,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 35,
@@ -587,15 +717,15 @@
               "vmin_ge.bf16\t x3, r16, x1, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 36,
@@ -603,15 +733,15 @@
               "vband\t x1, x10, x0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 37,
@@ -620,15 +750,15 @@
               "vmin_ge.bf16\t x3, r16, x1, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 38,
@@ -636,15 +766,15 @@
               "vband\t x1, x10, x0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 39,
@@ -653,15 +783,15 @@
               "vmin_ge.bf16\t x3, r16, x1, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 40,
@@ -669,15 +799,15 @@
               "j\t#_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 41,
@@ -685,15 +815,15 @@
               "vst\t x3, [p2], #64"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 42,
@@ -701,74 +831,134 @@
               "mov\tp2, p1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 43,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 44,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 45,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           }
         ],
         "count": 27,
+        "cycles": 47,
         "ii": 2,
         "iters": 11,
         "loops": [
           {
-            "bundles": 15,
-            "end": 46,
+            "bundles": 2,
+            "end": 33,
             "label": ".LBB1_1",
             "start": 31
+          },
+          {
+            "bundles": 13,
+            "end": 46,
+            "label": "bb2",
+            "start": 33
           }
         ],
         "name": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+        "slot_lanes": {
+          "alu": [],
+          "lda": [
+            24
+          ],
+          "ldb": [
+            21,
+            23,
+            25,
+            27,
+            29,
+            31
+          ],
+          "lng": [
+            19,
+            20,
+            21,
+            23,
+            40
+          ],
+          "mv": [
+            22,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            42
+          ],
+          "st": [
+            20,
+            30,
+            31,
+            33,
+            34,
+            35,
+            37,
+            39,
+            41
+          ],
+          "vec": []
+        },
         "start": 19
       },
       {
+        "bound": 10,
         "bundles": [
           {
             "index": 46,
@@ -776,15 +966,15 @@
               "movxm\tr1, ##_ZN12_GLOBAL__N_123km_gelu_tab_ab_b8cb1724E"
             ],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 47,
@@ -792,15 +982,15 @@
               "movxm\tr0, #-2048"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 48,
@@ -808,15 +998,15 @@
               "movxm\tp4, ##_ZN12_GLOBAL__N_123km_gelu_tab_cd_b8cb1724E"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 49,
@@ -824,15 +1014,15 @@
               "add\t r1, r1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 1,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
           },
           {
             "index": 50,
@@ -840,15 +1030,15 @@
               "vbcst.32\t x2, r1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 51,
@@ -857,15 +1047,15 @@
               "mov\tr1, p4"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 52,
@@ -874,15 +1064,15 @@
               "add\t r0, r1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 1,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
           },
           {
             "index": 53,
@@ -890,15 +1080,15 @@
               "vbcst.32\t x4, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 54,
@@ -906,15 +1096,15 @@
               "movxm\tr0, #16256"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 55,
@@ -922,15 +1112,15 @@
               "vbcst.16\t x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 56,
@@ -938,15 +1128,15 @@
               "movxm\tr0, #1098907648"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 57,
@@ -955,15 +1145,15 @@
               "vbcst.32\t x6, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 58,
@@ -972,15 +1162,15 @@
               "vmac.f\tdm3, dm0, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 59,
@@ -988,71 +1178,71 @@
               "vmov\tbmlh0, x6"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 60,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 61,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 62,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 63,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 64,
@@ -1060,15 +1250,15 @@
               "vconv.bf16.fp32\t x10, cml3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 65,
@@ -1077,15 +1267,15 @@
               "mov\ts0, #7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 66,
@@ -1096,15 +1286,15 @@
               "vmsc.f\tdm2, dm0, x10, x0, r0"
             ],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 1,
-              "mv": 0,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 67,
@@ -1113,15 +1303,15 @@
               "vsel.32\t x2, x2, x4, r16"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 68,
@@ -1130,15 +1320,15 @@
               "vadd.32\t x9, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 69,
@@ -1146,15 +1336,15 @@
               "vadd.32\t x7, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 70,
@@ -1163,15 +1353,15 @@
               "vmac.f\tdm3, dm2, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 71,
@@ -1179,15 +1369,15 @@
               "vldb.4x64.hi\t wh7, wl9"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 72,
@@ -1196,15 +1386,15 @@
               "vmac.f\tdm3, dm0, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 73,
@@ -1212,15 +1402,15 @@
               "vldb.4x64.hi\t wh5, wh9"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 74,
@@ -1228,15 +1418,15 @@
               "vldb.4x64.lo\t wl10, wl7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 75,
@@ -1244,15 +1434,15 @@
               "vldb.4x64.hi\t wh10, wl7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 76,
@@ -1261,15 +1451,15 @@
               "vconv.bf16.fp32\t x1, cml3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 77,
@@ -1277,15 +1467,15 @@
               "vldb.4x64.hi\t wh5, wh7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 78,
@@ -1295,15 +1485,15 @@
               "vmul.f\tdm3, x1, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 79,
@@ -1313,15 +1503,15 @@
               "vbcst.16\t x4, r3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 1,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0
+            ]
           },
           {
             "index": 80,
@@ -1333,15 +1523,15 @@
               "vmsc.f\tdm2, dm0, x10, x0, r0"
             ],
             "nops": 1,
-            "slots": {
-              "alu": 1,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ]
           },
           {
             "index": 81,
@@ -1350,15 +1540,15 @@
               "vshuffle\tbmll1, x7, x5, r2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 82,
@@ -1367,15 +1557,15 @@
               "vadd.32\t x9, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 83,
@@ -1383,15 +1573,15 @@
               "vadd.32\t x7, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 84,
@@ -1401,15 +1591,15 @@
               "vmac.f\tdm3, dm2, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 85,
@@ -1419,15 +1609,15 @@
               "vshuffle\tx6, x10, x5, r1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 86,
@@ -1439,15 +1629,15 @@
               "vmac.f\tdm3, dm0, x3, x0, r0"
             ],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 87,
@@ -1456,15 +1646,15 @@
               "vshuffle\tx8, x8, x6, r4"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 88,
@@ -1474,15 +1664,15 @@
               "vmac.f\tdm3, dm1, x10, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 89,
@@ -1490,15 +1680,15 @@
               "vldb.4x64.hi\t wh10, wl7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 90,
@@ -1508,15 +1698,15 @@
               "movxm\tls, #.LBB2_1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 1,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 91,
@@ -1527,15 +1717,15 @@
               "vmac.f\tdm2, dm3, x8, x5, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 1,
-              "lng": 1,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1
+            ]
           },
           {
             "index": 92,
@@ -1545,15 +1735,15 @@
               "vmul.f\tdm3, x1, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 93,
@@ -1561,15 +1751,15 @@
               "vlda\t x3, [p1], #64"
             ],
             "nops": 2,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 94,
@@ -1580,15 +1770,15 @@
               "vmsc.f\tdm2, dm0, x10, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 1,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 95,
@@ -1598,15 +1788,15 @@
               "vmac.f\tdm3, dm2, x9, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 96,
@@ -1615,15 +1805,15 @@
               "vadd.32\t x9, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 97,
@@ -1631,15 +1821,15 @@
               "vadd.32\t x7, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 98,
@@ -1649,15 +1839,15 @@
               "vmac.f\tdm3, dm2, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 99,
@@ -1666,15 +1856,15 @@
               "vshuffle\tx6, x10, x5, r1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 100,
@@ -1685,15 +1875,15 @@
               "vmac.f\tdm3, dm0, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 101,
@@ -1703,15 +1893,15 @@
               "vshuffle\tx8, x8, x6, r4"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 102,
@@ -1721,15 +1911,15 @@
               "vmac.f\tdm3, dm1, x10, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 103,
@@ -1737,15 +1927,15 @@
               "vldb.4x64.hi\t wh10, wl7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 104,
@@ -1754,15 +1944,15 @@
               "vconv.bf16.fp32\t x1, cml3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 105,
@@ -1771,15 +1961,15 @@
               "vmac.f\tdm2, dm3, x8, x5, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 106,
@@ -1788,29 +1978,29 @@
               "vmul.f\tdm3, x1, x1, r0"
             ],
             "nops": 3,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 107,
             "instructions": [],
             "nops": 3,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 108,
@@ -1820,15 +2010,15 @@
               "vmsc.f\tdm2, dm0, x10, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 109,
@@ -1838,15 +2028,15 @@
               "vmac.f\tdm3, dm2, x9, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 110,
@@ -1855,15 +2045,15 @@
               "vadd.32\t x9, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 111,
@@ -1871,15 +2061,15 @@
               "vadd.32\t x7, x7, x2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 112,
@@ -1889,15 +2079,15 @@
               "vmac.f\tdm3, dm2, x3, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 113,
@@ -1906,15 +2096,15 @@
               "vshuffle\tx6, x10, x5, r1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 114,
@@ -1924,15 +2114,15 @@
               "vshuffle\tx10, x8, x6, r3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 115,
@@ -1942,15 +2132,15 @@
               "vshuffle\tx8, x8, x6, r4"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 116,
@@ -1960,15 +2150,15 @@
               "vmac.f\tdm3, dm1, x10, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 117,
@@ -1976,15 +2166,15 @@
               "vldb.4x64.hi\t wh10, wl7"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 118,
@@ -1993,15 +2183,15 @@
               "vconv.bf16.fp32\t x1, cml3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 119,
@@ -2010,15 +2200,15 @@
               "vmac.f\tdm2, dm3, x8, x5, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 1,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 120,
@@ -2026,29 +2216,29 @@
               "vmul.f\tdm3, x1, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 121,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 122,
@@ -2056,15 +2246,15 @@
               "vshuffle\tx8, x7, x5, r1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 123,
@@ -2073,43 +2263,43 @@
               "vmac.f\tdm3, dm2, x9, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 124,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 125,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 126,
@@ -2117,15 +2307,15 @@
               "vshuffle\tbmlh1, x10, x5, r2"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 127,
@@ -2133,15 +2323,15 @@
               "vshuffle\tx6, x10, x5, r1"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 128,
@@ -2150,15 +2340,15 @@
               "vshuffle\tx10, x8, x6, r3"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 129,
@@ -2167,15 +2357,15 @@
               "vshuffle\tx8, x8, x6, r4"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 130,
@@ -2184,43 +2374,43 @@
               "vmac.f\tdm3, dm1, x10, x1, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 1,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
           },
           {
             "index": 131,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 132,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 133,
@@ -2228,57 +2418,57 @@
               "vmac.f\tdm2, dm3, x8, x5, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 134,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 135,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 136,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 137,
@@ -2286,29 +2476,29 @@
               "vmac.f\tdm3, dm2, x9, x0, r0"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 1
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 138,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 139,
@@ -2316,57 +2506,57 @@
               "ret\tlr"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 1,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
           },
           {
             "index": 140,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 141,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 142,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 143,
@@ -2374,43 +2564,227 @@
               "vst.conv.bf16.fp32\t cml3, [p3], #64"
             ],
             "nops": 0,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 1,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
           },
           {
             "index": 144,
             "instructions": [],
             "nops": 1,
-            "slots": {
-              "alu": 0,
-              "lda": 0,
-              "ldb": 0,
-              "lng": 0,
-              "mv": 0,
-              "st": 0,
-              "vec": 0
-            }
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           }
         ],
         "count": 99,
+        "cycles": 267,
         "ii": 14,
         "iters": 13,
         "loops": [
           {
-            "bundles": 52,
-            "end": 145,
+            "bundles": 14,
+            "end": 107,
             "label": ".LBB2_1",
             "start": 93
+          },
+          {
+            "bundles": 38,
+            "end": 145,
+            "label": "bb2",
+            "start": 107
           }
         ],
         "name": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+        "slot_lanes": {
+          "alu": [
+            49,
+            52,
+            79,
+            80,
+            139
+          ],
+          "lda": [
+            51,
+            52,
+            57,
+            65,
+            66,
+            78,
+            79,
+            80,
+            85,
+            86,
+            91,
+            93,
+            94
+          ],
+          "ldb": [
+            68,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            82,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            96,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            110,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119
+          ],
+          "lng": [
+            46,
+            47,
+            48,
+            54,
+            56,
+            66,
+            90,
+            91
+          ],
+          "mv": [
+            50,
+            51,
+            53,
+            55,
+            57,
+            58,
+            59,
+            65,
+            67,
+            68,
+            69,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            92,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            122,
+            123,
+            126,
+            127,
+            128,
+            129,
+            130
+          ],
+          "st": [
+            64,
+            66,
+            67,
+            76,
+            78,
+            80,
+            81,
+            86,
+            90,
+            92,
+            94,
+            95,
+            100,
+            101,
+            104,
+            106,
+            108,
+            109,
+            114,
+            115,
+            118,
+            128,
+            129,
+            143
+          ],
+          "vec": [
+            58,
+            66,
+            70,
+            72,
+            78,
+            80,
+            84,
+            86,
+            88,
+            91,
+            92,
+            94,
+            95,
+            98,
+            100,
+            102,
+            105,
+            106,
+            108,
+            109,
+            112,
+            116,
+            119,
+            120,
+            123,
+            130,
+            133,
+            137
+          ]
+        },
         "start": 46
       }
     ],
@@ -2427,7 +2801,7 @@
     "x_label": "bundle index (program order)"
   },
   "schema": "xdna.viz/v1",
-  "subtitle": "3 function(s), 145 bundles in program order",
+  "subtitle": "3 function(s), 145 bundles, 5 CFG node(s)",
   "title": "VLIW bundle stream",
   "units": {}
 }
