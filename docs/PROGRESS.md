@@ -12,6 +12,7 @@
 | **M2 trace** | PASS* | 1/2 worker 完整；4 worker 97% 捕获；8 worker 用 `--rotate 2 --worker-count 8 --lateral` 得 494–508/512；`verify_m2.sh` |
 | **pkexec turbo** | PASS | 841→1786 MHz，wall 118.6→91.2 µs，cycles 不变 |
 | **交叉验证** | PASS | 上游 test_profiling / schedule_ledger / artlite-probe 均对上 |
+| **模型推理 profiling** | 已交付 | counters ✅（samples=4/metrics=192）、phases ✅、静态 bundles ✅、trace ❌ |
 | **深度分析层** | 已交付 | SOL（compute/memory/issue，latency-bound 判定）、roofline（0.231 ops/B、1.42 ops/cyc、距顶 4.5×）、DMA/vector 重叠 16.5% |
 | **视觉接口 + Web** | 已交付 | `xdna.viz/v1` **19 份数据**；离线 Web 15 段：timeline/hierarchy/host-device/**VLIW-bundles**/launches/lanes/estimated-bandwidth/SOL/roofline/latency/bubble/bars/line/hist/data |
 
@@ -53,8 +54,9 @@ ls docs/figures
 ## 模型推理探测
 
 0.6B Q4_1 基线 145 tok/s、9 dispatch × 7.3 ms；但 counters/trace 均为 0 数据：
-fused/overlay 绕过 `ARTLITE_PROFILE` hook。观测税：baseline 166.7 µs → host tracks 3008.5 µs（18×）→
-`--no-host-tracks` 286.6 µs（1.72×）→ trace 285.2 µs。详见 [MODEL-PROBING.md](MODEL-PROBING.md)。
+原先 counters 为 0 的三个原因（fused 跳过 counter 注入、core 计数按 op 数校验、采样点绕过 overlay）已修；
+现在 `xdna-prof counters` 与 `xdna-prof phases` 都能跑模型。观测税：baseline 166.7 µs → host tracks 3008.5 µs（18×）→
+默认关闭 host tracks 后 286.6 µs（1.72×）。详见 [MODEL-PROBING.md](MODEL-PROBING.md)。
 
 ## 一致性审计
 

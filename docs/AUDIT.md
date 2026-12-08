@@ -33,6 +33,7 @@ PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
 | 语义 | `mem_stall` 的 category 是 `mem_stall`，不再误标 `suspect` | PASS |
 | 带宽 lane | peak 14.48 GB/s；均值 10.00 ≈ 逻辑字节/时间 9.98 | PASS |
 | VLIW bundles | 2 loops（II=2/14），bundle 数与 body 一致，slot 总和与循环统计一致 | PASS |
+| 模型 bundles | Qwen3-0.6B fused kernel 8 loops / 372 bundles（II 1–124） | PASS |
 | 带宽口径 | basis 明确 "not a DRAM counter"；窗口 × 2048 B/call | PASS |
 
 ## 这些检查说明了什么 / 没说明什么
