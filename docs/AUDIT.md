@@ -34,6 +34,7 @@ PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
 | 带宽 lane | peak 14.48 GB/s；均值 10.00 ≈ 逻辑字节/时间 9.98 | PASS |
 | VLIW bundles | 2 loops（II=2/14），bundle 数与 body 一致，slot 总和与循环统计一致 | PASS |
 | 模型 bundles | Qwen3-0.6B fused kernel 8 loops / 372 bundles（II 1–124） | PASS |
+| host phases | submit 11.2 µs/dispatch、wait 5281.7 µs/dispatch、h2d 3848.7 µs（加载）、d2h 65.0 µs | PASS |
 | 带宽口径 | basis 明确 "not a DRAM counter"；窗口 × 2048 B/call | PASS |
 
 ## 这些检查说明了什么 / 没说明什么

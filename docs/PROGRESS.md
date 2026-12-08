@@ -14,7 +14,7 @@
 | **交叉验证** | PASS | 上游 test_profiling / schedule_ledger / artlite-probe 均对上 |
 | **模型推理 profiling** | 已交付 | counters ✅（samples=4/metrics=192）、phases ✅、静态 bundles ✅、trace ❌ |
 | **深度分析层** | 已交付 | SOL（compute/memory/issue，latency-bound 判定）、roofline（0.231 ops/B、1.42 ops/cyc、距顶 4.5×）、DMA/vector 重叠 16.5% |
-| **视觉接口 + Web** | 已交付 | `xdna.viz/v1` **19 份数据**；离线 Web 15 段：timeline/hierarchy/host-device/**VLIW-bundles**/launches/lanes/estimated-bandwidth/SOL/roofline/latency/bubble/bars/line/hist/data |
+| **视觉接口 + Web** | 已交付 | `xdna.viz/v1` **20 份数据**；离线 Web 16 段：timeline/hierarchy/host-device/**VLIW-bundles(GELU+模型)**/launches/lanes/estimated-bandwidth/SOL/roofline/latency/bubble/bars/line/hist/data |
 
 M2 的硬边界：单次 8-worker trace 只有 23%（≤4 南下流），4-worker clean 配对低（marker 丢失）；rotate 是当前唯一可行解。
 
