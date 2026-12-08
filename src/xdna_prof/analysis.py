@@ -82,6 +82,9 @@ def analyze(
     }
 
     # --- bubble -------------------------------------------------------------
+    # Ramp = the pipeline's fill and drain.  The prologue is reported in cycles and the
+    # epilogue in bundles; one bundle occupies one issue cycle on this ISA, so the two add,
+    # but the value is an indicator: a partially filled epilogue bundle is counted whole.
     ramp_bundles = sum(int(l.get("prologue_cycles") or 0) + int(l.get("epilogue_bundles") or 0)
                        for l in top)
     ramp = round(ramp_bundles / ideal_per_call, 4) if ideal_per_call else 0.0
