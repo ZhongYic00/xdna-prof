@@ -5,13 +5,13 @@
 ```bash
 cd ~/Github/xdna-prof
 PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
-# 63 passed, 0 failed
+# 65 passed, 0 failed
 ```
 
 审计只读 `docs/viz/data/`（含 `gelu_sched.json` 的调度快照），重算派生量并对照已知实测/实验细节；
 不依赖 `/tmp` 或设备。
 
-## 通过项（63）
+## 通过项（65）
 
 | 组 | 检查 | 结果 |
 |---|---|---|
@@ -35,6 +35,8 @@ PYTHONPATH=src ~/Github/artlite/.venv/bin/python scripts/audit_viz.py
 | VLIW bundles | 2 loops（II=2/14），bundle 数与 body 一致，slot 总和与循环统计一致 | PASS |
 | 模型 bundles | Qwen3-0.6B fused kernel 8 loops / 372 bundles（II 1–124） | PASS |
 | 程序序 stream | 模型 1038 bundles / 13 functions，索引连续；`gqd_mm` II=32 ×31 | PASS |
+| slot lanes | `slot_lanes[s]` 恰好是 `slots[s]` 非零的 bundle 索引 | PASS |
+| CFG | 18 nodes，含 `next` 与 `loop` 边 | PASS |
 | GELU stream | 145 bundles，II 2 与 14 | PASS |
 | host phases | submit 11.2 µs/dispatch、wait 5281.7 µs/dispatch、h2d 3848.7 µs（加载）、d2h 65.0 µs | PASS |
 | 带宽口径 | basis 明确 "not a DRAM counter"；窗口 × 2048 B/call | PASS |

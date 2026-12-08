@@ -60,7 +60,7 @@ ls docs/figures
 
 ## 一致性审计
 
-`scripts/audit_viz.py`：**63 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
+`scripts/audit_viz.py`：**65 项通过、0 失败**（trace↔counters 42731、static 314 vs measured 333、
 SOL/roofline 公式、lanes↔coverage、launches、bubble 47/267、pmode、readback）。
 详见 [AUDIT.md](AUDIT.md)。
 
