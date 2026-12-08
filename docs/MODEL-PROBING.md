@@ -42,24 +42,26 @@ error: no S2MM channels available on shim tile at column 0
 原因不是代码：**0.6B decode 的设计把 shim S2MM 通道用满了**，trace 需要独占一条 egress 通道，
 和之前发现的「≤4 南下流」是同一类硬件资源墙。
 
-**trace 到底要预留多少通道？**（实测，2026-12-08）
+**trace 到底要预留多少通道？**（实测，2026-12-08，两轮）
 
-物理资源是 **shim tile 的 S2MM 通道**，按**被 trace 的列**计：
+答案：**全芯片一条 shim S2MM 通道就够**，不是每 core 一条，也不需要每列一条。
 
-| 场景 | 需要 | 实测 |
-|---|---|---|
-| 同列多个 core 被 trace | **该列 1 条 S2MM**（packet ID 区分 tile） | GELU 1-core：trace 占 `shim(0,0) S2MM ch1`，数据流用 ch0 / MM2S → 成功 |
-| 不同列被 trace | **每列各 1 条** | 2 worker（2 列）必须 `--lateral` 才能过 |
-| 0.6B 设计现状 | — | 每列 **4 个 shim endpoint = 2 S2MM + 2 MM2S 全被数据流占用**；8 列 × 2 = 16 条 S2MM 全满 |
+依据：
 
-所以：**不是每 core 一条，也不是全芯片加起来一条，而是「每个被 trace 的列一条」**。
-0.6B 连一条都腾不出：`lateral-target-col=0..7` 全部报同一错误（实测 8 个列都试过），
-因为每列的两条 S2MM 都给了 in 流。
+1. `aie-insert-trace-flows` 的参数是 **一个** `egress_shim_col`：所有被 trace 的 tile 的包都导到**同一条出口**；
+   `lateral-routing` 就是把这条出口挪到某个有空闲通道的列。
+2. 8-worker 实测（8 个列各 1 核，`--lateral`）确实只有**一条** trace 流，`.ttbin` 里 8 个 tile 的包混在一起、
+   靠**包头里的 tile 坐标**区分——这就是用户说的「采样其实是时分复用」，硬件不做 demux，只是把包追加到同一个 BD，
+   由软件按 header 分拣。覆盖只有 23% 是因为单通道带宽不够，不是不能共用。
+3. **不能共用的方向是「trace + 数据流」**：把某列的 S2MM 用 `aie.shareable_with` 强制与数据流共享，离线能构建
+   （`aie-opt` exit 0），但**上设备第一个 dispatch 就 TDR 超时挂死**。mlir-aie 的
+   `ObjectFifoCreateOp::sharedReceiveRefusal(shim=true)` 对此是无条件拒绝，理由是
+   "a shim's receiving channel writes into the runtime's tasks, which no object header picks"——shim 接收侧
+   没有「按包头选 BD」的能力，所以作者担保也救不了。
 
-可行路径（都要改设计侧资源账，不是改入口）：
-1. **只 trace 一列**，并在该列腾出 1 条 S2MM（合并该列两路输入到一条通道）；
-2. 减少列数/流数跑一版「可观测配置」（性能数字不是生产配置）；
-3. 用 core 本地 counters（已可用）替代流式 trace。
+0.6B 的现状因此是：16 条 shim S2MM（8 列 × 2）全被数据流占用 ⇒ **连 1 条都腾不出**。要 trace 0.6B，
+只需在**任意一列腾出 1 条** S2MM（例如把该列两路输入合并成一个 objectfifo，或用 `packet-sw-objFifos` 让它们
+共享发送侧通道），然后 `egress_shim_col` 指到那一列即可覆盖所有列的核。
 
 fused/full-ELF 路径仍然不支持 trace（ELF 已 lower 完，没有可改的 trace 占位）。
 
