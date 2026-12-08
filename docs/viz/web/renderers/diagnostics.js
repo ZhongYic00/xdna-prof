@@ -22,20 +22,14 @@
   var applyHead = X.applyHead;
   var COLORS = X.COLORS;
   var FALLBACK_SERIES = X.FALLBACK_SERIES;
-  function renderDiagnostics(data) {
-    var items = (data.payload && data.payload.items) || [];
+  function fillDiagnostics(items, cfg) {
     var counts = { info: 0, warn: 0, error: 0 };
     items.forEach(function (item) {
       var sev = item.severity || "info";
       if (!(sev in counts)) sev = "info";
       counts[sev] += 1;
     });
-    state.diagnostics = counts;
-    window.XDNA_VIZ_DIAGNOSTICS = counts;
-
-    var box = $("diagnostics");
-    if (box) box.hidden = items.length === 0;
-    var badges = $("diag-badges");
+    var badges = $(cfg.badgesId);
     if (badges) {
       var parts = [];
       if (counts.error) parts.push('<span class="diag-badge error">✕ ' + counts.error + " error" + (counts.error === 1 ? "" : "s") + "</span>");
@@ -44,7 +38,7 @@
       if (!counts.error && !counts.warn) parts.push('<span class="diag-badge ok">✓ no warnings</span>');
       badges.innerHTML = parts.join("");
     }
-    var list = $("diag-list");
+    var list = $(cfg.listId);
     if (list) {
       list.innerHTML = items.map(function (item) {
         return '<li class="diag-item ' + esc(item.severity) + '">' +
@@ -53,12 +47,24 @@
           '<p class="detail">' + esc(item.detail) + "</p></div></li>";
       }).join("");
     }
+    return counts;
+  }
+
+  function renderDiagnostics(data) {
+    var items = (data.payload && data.payload.items) || [];
+    var counts = fillDiagnostics(items, { badgesId: "diag-badges", listId: "diag-list" });
+    state.diagnostics = counts;
+    window.XDNA_VIZ_DIAGNOSTICS = counts;
+
+    var box = $("diagnostics");
+    if (box) box.hidden = items.length === 0;
 
     var chip = counts.error ? counts.error + " error" + (counts.error === 1 ? "" : "s")
       : counts.warn ? counts.warn + " warning" + (counts.warn === 1 ? "" : "s")
         : "clean";
     setText("chip-diagnostics", "diagnostics: " + chip);
 
+    var list = $("diag-list");
     var toggle = $("diag-toggle");
     if (toggle && list) {
       list.hidden = false;
@@ -73,8 +79,20 @@
     }
   }
 
+  function renderModelDiagnostics(data) {
+    var items = (data.payload && data.payload.items) || [];
+    var counts = fillDiagnostics(items, {
+      badgesId: "model-trace-diag-badges",
+      listId: "model-trace-diag-list"
+    });
+    window.XDNA_VIZ_MODEL_DIAGNOSTICS = { counts: counts, items: items.length };
+    setText("model-trace-diag-summary", items.length + " item(s) · " + counts.warn + " warning · " + counts.info + " info");
+    noteBlock("model-trace-diag-notes", data, []);
+  }
+
   /* --------------------------------------------------------------- hierarchy */
 
   X.registerDataset("trace_1core_diagnostics", renderDiagnostics);
+  X.registerDataset("model_trace_diagnostics", renderModelDiagnostics);
 
 })(window.XDNA_APP);

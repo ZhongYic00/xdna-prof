@@ -106,7 +106,7 @@
       var tax = hs && isNum(hs.tax_us) ? hs.tax_us : (isNum(wall) && isNum(busy) ? wall - busy : NaN);
       var warmup = !!(hs && hs.warmup);
       var devWindow = devIv ? devIv.value : NaN;
-      var stats = $("host-stats");
+      var stats = $(cfg.statsId || "host-stats");
       if (stats) {
         stats.innerHTML =
           statCard(num(wall, 3) + " µs", "Host wall", warmup ? "warmup · includes context/PDI setup" : "submit→dispatch return (includes sync)") +
@@ -114,12 +114,12 @@
           statCard(num(tax, 3) + " µs", "Host tax", "wall − fdinfo device busy") +
           statCard(num(devWindow, 3) + " µs", "Device window", "first→last kernel window");
       }
-      var badge = $("host-warmup");
+      var badge = $(cfg.warmupId || "host-warmup");
       if (badge) {
         badge.hidden = !warmup;
         badge.textContent = "warmup";
       }
-      var callout = $("host-callout");
+      var callout = $(cfg.calloutId || "host-callout");
       if (callout) {
         callout.className = "callout " + (warmup ? "bound" : "info");
         callout.innerHTML = "<h4>Host tax = wall − fdinfo device busy / 主机税 = wall − fdinfo 设备忙</h4><p>" +
@@ -437,10 +437,30 @@
       resetId: "host-reset",
       stateId: "host-state",
       notesId: "host-notes",
+      statsId: "host-stats",
+      warmupId: "host-warmup",
+      calloutId: "host-callout",
       seriesName: "host vs device"
+    });
+  }
+
+  function renderModelHost(data) {
+    drawTimeline(data, {
+      stateBase: "modelHost",
+      prefix: "model-host",
+      chartId: "chart-model-host",
+      stats: "host",
+      resetId: "model-host-reset",
+      stateId: "model-host-state",
+      notesId: "model-host-notes",
+      statsId: "model-host-stats",
+      warmupId: "model-host-warmup",
+      calloutId: "model-host-callout",
+      seriesName: "model host vs device"
     });
   }
 
   X.register("timeline", renderTimeline);
   X.registerDataset("trace_1core_host", renderHost);
+  X.registerDataset("model_trace_host", renderModelHost);
 })(window.XDNA_APP);

@@ -291,6 +291,7 @@ table.data-table.launch-table th{white-space:nowrap;text-transform:none}
 .model-status{margin-bottom:18px;padding-bottom:4px}
 .model-status .card-head h3{margin:0;font-size:16px}
 .model-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 20px 6px}
+#model-trace-status .model-status-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .model-status-item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#f8fafc}
 .model-status-item .mark{font-size:15px;line-height:1.2}
 .model-status-item b{display:block;font-size:12.5px;color:var(--ink)}
@@ -320,6 +321,9 @@ table.data-table.launch-table th{white-space:nowrap;text-transform:none}
 .stream-empty{padding:10px 20px;color:var(--muted);font-size:12px}
 .stream-detail{margin-top:18px;padding-bottom:6px}
 .stream-detail[hidden]{display:none}
+#model-trace-diag-badges{margin:0 20px}
+#model-trace-diag-list{margin:9px 20px 6px}
+.trace-tiles-table{min-width:640px}
 .bundle-table-wrap{overflow-x:auto;padding:4px 20px 10px}
 .bundle-table{width:100%;border-collapse:collapse;font-size:12px}
 .bundle-table th, .bundle-table td{padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -377,6 +381,8 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
   .stream-cfg-toolbar{padding-left:12px;padding-right:12px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:1000px){#model-trace-status .model-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){#model-trace-status .model-status-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -404,7 +410,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <div class="hero-meta">
       <span class="chip"><span class="mini-dot"></span>Offline · 离线可用</span>
       <span class="chip">schema <code>xdna.viz/v1</code></span>
-      <span class="chip" id="chip-datasets">22 datasets</span>
+      <span class="chip" id="chip-datasets">25 datasets</span>
       <span class="chip" id="chip-diagnostics">diagnostics …</span>
       <span class="chip" id="chip-fingerprint">data …</span>
       <span class="chip" id="chip-libs">ECharts · d3 · flame graph</span>
@@ -415,9 +421,10 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       nanosecond axis, with hover, zoom and explicit dispatch/cycle metadata.
       <span class="zh">时间线为主视图：每行一条 track，x 轴由 ns 转换为 µs/ms；悬停查看 cycles 与 dispatch。</span>
       <br>
-      Nsight-style views: <b>host vs device</b> correlation, <b>hierarchy</b>, <b>VLIW bundles</b>,
-      <b>bundle stream</b>, <b>launch table</b>, <b>sampled metric lanes</b>, <b>estimated bandwidth</b>,
-      <b>diagnostics</b>, <b>speed of light</b>, <b>roofline</b> and <b>latency hiding</b> follow the primary trace.
+      Nsight-style views: <b>host vs device</b> correlation, <b>model trace</b>, <b>hierarchy</b>,
+      <b>VLIW bundles</b>, <b>bundle stream</b>, <b>launch table</b>, <b>sampled metric lanes</b>,
+      <b>estimated bandwidth</b>, <b>diagnostics</b>, <b>speed of light</b>, <b>roofline</b> and
+      <b>latency hiding</b> follow the primary trace.
       <span class="zh">后续章节给出主机/设备对照、层级树、VLIW 指令束、启动表、采样指标、估算带宽、诊断、光速上限、屋顶线与延迟隐藏。</span>
     </p>
   </header>
@@ -437,20 +444,21 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <a class="nav-link is-active" href="#timeline"><span class="num">01</span>Timeline <span class="zh">时间线</span></a>
     <a class="nav-link" href="#hierarchy"><span class="num">02</span>Hierarchy <span class="zh">层级树</span></a>
     <a class="nav-link" href="#host"><span class="num">03</span>Host vs device <span class="zh">主机/设备</span></a>
-    <a class="nav-link" href="#flame"><span class="num">04</span>Flame <span class="zh">火焰图</span></a>
-    <a class="nav-link" href="#bundles"><span class="num">05</span>Bundles <span class="zh">指令束</span></a>
-    <a class="nav-link" href="#model-bundles"><span class="num">06</span>Model bundles <span class="zh">模型指令</span></a>
-    <a class="nav-link" href="#stream"><span class="num">07</span>Bundle stream <span class="zh">指令流</span></a>
-    <a class="nav-link" href="#launches"><span class="num">08</span>Launches <span class="zh">启动表</span></a>
-    <a class="nav-link" href="#speed-of-light"><span class="num">09</span>SOL <span class="zh">光速</span></a>
-    <a class="nav-link" href="#roofline"><span class="num">10</span>Roofline <span class="zh">屋顶线</span></a>
-    <a class="nav-link" href="#bandwidth"><span class="num">11</span>Bandwidth <span class="zh">估算带宽</span></a>
-    <a class="nav-link" href="#latency"><span class="num">12</span>Latency <span class="zh">延迟隐藏</span></a>
-    <a class="nav-link" href="#bubble"><span class="num">13</span>Bubble <span class="zh">气泡预算</span></a>
-    <a class="nav-link" href="#bars"><span class="num">14</span>Bars <span class="zh">柱状图</span></a>
-    <a class="nav-link" href="#line"><span class="num">15</span>Line <span class="zh">折线图</span></a>
-    <a class="nav-link" href="#histogram"><span class="num">16</span>Histogram <span class="zh">直方图</span></a>
-    <a class="nav-link" href="#data"><span class="num">17</span>Data <span class="zh">数据</span></a>
+    <a class="nav-link" href="#model-trace"><span class="num">04</span>Model trace <span class="zh">模型 trace</span></a>
+    <a class="nav-link" href="#flame"><span class="num">05</span>Flame <span class="zh">火焰图</span></a>
+    <a class="nav-link" href="#bundles"><span class="num">06</span>Bundles <span class="zh">指令束</span></a>
+    <a class="nav-link" href="#model-bundles"><span class="num">07</span>Model bundles <span class="zh">模型指令</span></a>
+    <a class="nav-link" href="#stream"><span class="num">08</span>Bundle stream <span class="zh">指令流</span></a>
+    <a class="nav-link" href="#launches"><span class="num">09</span>Launches <span class="zh">启动表</span></a>
+    <a class="nav-link" href="#speed-of-light"><span class="num">10</span>SOL <span class="zh">光速</span></a>
+    <a class="nav-link" href="#roofline"><span class="num">11</span>Roofline <span class="zh">屋顶线</span></a>
+    <a class="nav-link" href="#bandwidth"><span class="num">12</span>Bandwidth <span class="zh">估算带宽</span></a>
+    <a class="nav-link" href="#latency"><span class="num">13</span>Latency <span class="zh">延迟隐藏</span></a>
+    <a class="nav-link" href="#bubble"><span class="num">14</span>Bubble <span class="zh">气泡预算</span></a>
+    <a class="nav-link" href="#bars"><span class="num">15</span>Bars <span class="zh">柱状图</span></a>
+    <a class="nav-link" href="#line"><span class="num">16</span>Line <span class="zh">折线图</span></a>
+    <a class="nav-link" href="#histogram"><span class="num">17</span>Histogram <span class="zh">直方图</span></a>
+    <a class="nav-link" href="#data"><span class="num">18</span>Data <span class="zh">数据</span></a>
   </div>
 </nav>
 
@@ -601,11 +609,113 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 04 FLAME ================= -->
+    <!-- ================= 04 MODEL TRACE ================= -->
+    <section class="section" id="model-trace" aria-labelledby="model-trace-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 · Model trace</p>
+          <h2 id="model-trace-h">Model trace (Qwen3-0.6B decode) <span class="zh">模型 trace</span></h2>
+          <p class="section-desc">
+            Real Qwen3-0.6B decode trace. <strong>10 dispatches</strong> of host submit→return vs device
+            windows, plus this trace’s own diagnostics and tile event-window table. d0 is
+            <strong>2353.3 µs</strong> wall (2120.4 busy + 232.8 tax, warmup); d1 is
+            <strong>208.0 µs</strong> wall (90.9 busy + 117.1 tax) — the strongest model-level evidence
+            so far: <strong>host tax ≈ 117 µs on a 208 µs dispatch</strong>.
+            <br><span class="zh">真实 Qwen3-0.6B decode trace。d0 warmup 2353.3 µs；d1 208.0 µs，其中 host tax 117.1 µs。10 次 dispatch。</span>
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill" id="model-host-state">Active dispatch —</span>
+          <span class="warmup-badge" id="model-host-warmup" hidden>warmup</span>
+          <button class="btn" type="button" id="model-host-reset">↺ Fit all <span>全部显示</span></button>
+        </div>
+      </div>
+      <div class="stats" id="model-host-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="model-host-title">Host vs device</h3>
+            <p id="model-host-subtitle">host submit→return vs device windows (µs)</p>
+          </div>
+          <span class="tag">model trace · ECharts custom · x in µs</span>
+        </div>
+        <div id="chart-model-host" class="chart chart-host" role="img" aria-label="Qwen3-0.6B decode host dispatch and device window timeline"></div>
+        <div class="legend">
+          <span><i class="swatch dispatch"></i><b>host dispatch</b>&nbsp;submit→return (d0 includes setup)</span>
+          <span><i class="swatch window"></i><b>device windows</b>&nbsp;first→last kernel</span>
+          <span><i class="swatch suspect"></i><b>host gap</b>&nbsp;between dispatches</span>
+          <span class="legend-hint">x = µs · tooltip shows µs/ms · cards follow active dispatch</span>
+        </div>
+        <div class="callout bound" id="model-host-callout">
+          <h4>Host tax = wall − fdinfo device busy / 主机税 = wall − fdinfo 设备忙</h4>
+          <p>Waiting for host_stats. <span class="zh">等待 host_stats。</span></p>
+        </div>
+        <div class="notes" id="model-host-notes"></div>
+      </div>
+
+      <article class="card model-status" id="model-trace-status">
+        <div class="card-head">
+          <div>
+            <p class="section-kicker">Measured status</p>
+            <h3>Qwen3-0.6B decode trace · measured</h3>
+          </div>
+          <span class="tag">2 tiles · 57,156 windows</span>
+        </div>
+        <div class="model-status-grid">
+          <div class="model-status-item ok"><span class="mark">✅</span><div><b>trace</b><span>2 tiles · 57,156 windows · confidence high</span></div></div>
+          <div class="model-status-item ok"><span class="mark">✅</span><div><b>counters (decode)</b><span>128/480 nonzero values after the fix</span></div></div>
+          <div class="model-status-item bad"><span class="mark">❌</span><div><b>fused prefill counters</b><span>still all zero</span></div></div>
+        </div>
+        <p class="model-status-note">Trace collection is real for the decode path. Decode counters have 128/480 nonzero values after the fix; fused-prefill counters remain all zero and are not claimed as measured.</p>
+      </article>
+
+      <div class="callout bound" id="model-trace-window">
+        <h4>Window ≠ kernel duration / 窗口 ≠ 内核调用时长</h4>
+        <p>
+          Every row here is a <strong>1000-cycle event-window slice</strong> set by
+          <code>ARTLITE_PROFILE_WIN=tile</code>, <strong>not a kernel call duration</strong>. That is
+          why the median is exactly 1000 cycles for every window, and why we deliberately do not show
+          a 57k-interval timeline here.
+          <span class="zh">每行是 1000-cycle event-window 切片（ARTLITE_PROFILE_WIN=tile），不是内核调用时长；因此中位数恒为 1000 cycles，也不画 57k 区间时间线。</span>
+        </p>
+      </div>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3>Trace diagnostics <span class="zh">trace 诊断</span></h3>
+            <p id="model-trace-diag-summary">3 items · 2 warning · 1 info</p>
+          </div>
+          <span class="tag">model_trace_diagnostics</span>
+        </div>
+        <div class="diag-badges" id="model-trace-diag-badges"></div>
+        <ul class="diag-list" id="model-trace-diag-list"></ul>
+        <div class="notes" id="model-trace-diag-notes"></div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="model-trace-tiles-title">Model trace tiles</h3>
+            <p id="model-trace-tiles-subtitle">2 tiles · 1000-cycle event windows</p>
+          </div>
+          <span class="tag">table · 2 rows</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table trace-tiles-table">
+            <thead id="model-trace-table-head"></thead>
+            <tbody id="model-trace-table-body"></tbody>
+          </table>
+        </div>
+        <div class="notes" id="model-trace-tiles-notes"></div>
+      </article>
+    </section>
+
+    <!-- ================= 05 FLAME ================= -->
     <section class="section" id="flame" aria-labelledby="flame-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">04 · Flame</p>
+          <p class="section-kicker">05 · Flame</p>
           <h2 id="flame-h">Flame graph <span class="zh">火焰图</span></h2>
           <p class="section-desc">
             Width = <strong>ns</strong>; depth = dispatch → tile → call. Click a frame to zoom,
@@ -639,11 +749,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 05 VLIW BUNDLES ================= -->
+    <!-- ================= 06 VLIW BUNDLES ================= -->
     <section class="section" id="bundles" aria-labelledby="bundles-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">05 · Static VLIW asm</p>
+          <p class="section-kicker">06 · Static VLIW asm</p>
           <h2 id="bundles-h">VLIW bundles <span class="zh">指令束</span></h2>
           <p class="section-desc">
             One row per scheduled bundle; columns are the VLIW slots. Cell intensity is the number of
@@ -686,11 +796,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 06 MODEL BUNDLES ================= -->
+    <!-- ================= 07 MODEL BUNDLES ================= -->
     <section class="section" id="model-bundles" aria-labelledby="model-bundles-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">06 · Model static bundles</p>
+          <p class="section-kicker">07 · Model static bundles</p>
           <h2 id="model-bundles-h">Model bundles <span class="zh">模型指令束</span></h2>
           <p class="section-desc">
             Static <strong>post-RA asm</strong> of the Qwen3-0.6B Q4_1 fused GEMV kernel — <strong>not a
@@ -751,11 +861,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 07 BUNDLE STREAM ================= -->
+    <!-- ================= 08 BUNDLE STREAM ================= -->
     <section class="section" id="stream" aria-labelledby="stream-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">07 · Program order + CFG</p>
+          <p class="section-kicker">08 · Program order + CFG</p>
           <h2 id="stream-h">Bundle stream <span class="zh">指令流 / CFG</span></h2>
           <p class="section-desc">
             The built object’s <strong>CFG</strong> (nodes = loop blocks or whole functions; <code>next</code>
@@ -842,12 +952,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </article>
     </section>
 
-    <!-- ================= 08 LAUNCHES & LANES ================= -->
-    <!-- ================= 08 LAUNCHES & LANES ================= -->
+    <!-- ================= 09 LAUNCHES & LANES ================= -->
     <section class="section" id="launches" aria-labelledby="launches-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">08 · Launches &amp; sampled metrics</p>
+          <p class="section-kicker">09 · Launches &amp; sampled metrics</p>
           <h2 id="launches-h">Launches &amp; metric lanes <span class="zh">启动表与采样指标</span></h2>
           <p class="section-desc">
             The launch table is the cross-chart selector: click a dispatch row and the timeline above
@@ -895,11 +1004,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 09 SPEED OF LIGHT ================= -->
+    <!-- ================= 10 SPEED OF LIGHT ================= -->
     <section class="section" id="speed-of-light" aria-labelledby="sol-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">09 · Hardware ceilings</p>
+          <p class="section-kicker">10 · Hardware ceilings</p>
           <h2 id="sol-h">Speed of light <span class="zh">光速上限</span></h2>
           <p class="section-desc">
             How close is this kernel to the machine’s ceilings? <strong>100% = the hardware ceiling</strong>
@@ -926,11 +1035,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 10 ROOFLINE ================= -->
+    <!-- ================= 11 ROOFLINE ================= -->
     <section class="section" id="roofline" aria-labelledby="roofline-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">10 · Roofline</p>
+          <p class="section-kicker">11 · Roofline</p>
           <h2 id="roofline-h">Roofline <span class="zh">屋顶线</span></h2>
           <p class="section-desc">
             Arithmetic intensity vs achieved throughput. The flat line is the <strong>issue-width</strong>
@@ -958,11 +1067,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 11 ESTIMATED BANDWIDTH ================= -->
+    <!-- ================= 12 ESTIMATED BANDWIDTH ================= -->
     <section class="section" id="bandwidth" aria-labelledby="bandwidth-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">11 · Estimated bandwidth</p>
+          <p class="section-kicker">12 · Estimated bandwidth</p>
           <h2 id="bandwidth-h">Estimated bandwidth <span class="zh">估算带宽</span></h2>
           <p class="section-desc">
             <strong>Estimated</strong> bandwidth derived from <strong>2048 B/call</strong> and window
@@ -998,11 +1107,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 12 LATENCY HIDING ================= -->
+    <!-- ================= 13 LATENCY HIDING ================= -->
     <section class="section" id="latency" aria-labelledby="latency-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">12 · Latency hiding</p>
+          <p class="section-kicker">13 · Latency hiding</p>
           <h2 id="latency-h">Latency hiding <span class="zh">延迟隐藏</span></h2>
           <p class="section-desc">
             Five merged busy timelines — <strong>windows, DMA, vector, memory stall, lock stall</strong> —
@@ -1056,11 +1165,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 13 BUBBLE BUDGET ================= -->
+    <!-- ================= 14 BUBBLE BUDGET ================= -->
     <section class="section" id="bubble" aria-labelledby="bubble-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">13 · Static schedule</p>
+          <p class="section-kicker">14 · Static schedule</p>
           <h2 id="bubble-h">Bubble budget <span class="zh">气泡预算</span></h2>
           <p class="section-desc">
             Static per-call cycle budget split into <strong>steady, scheduler gap and ramp</strong>.
@@ -1082,11 +1191,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 14 BARS ================= -->
+    <!-- ================= 15 BARS ================= -->
     <section class="section" id="bars" aria-labelledby="bars-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">14 · Aggregates</p>
+          <p class="section-kicker">15 · Aggregates</p>
           <h2 id="bars-h">Bars <span class="zh">柱状图</span></h2>
           <p class="section-desc">
             Grouped by default; <strong>stacked</strong> when the payload says so. Legends and y-axis
@@ -1135,11 +1244,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 15 LINE ================= -->
+    <!-- ================= 16 LINE ================= -->
     <section class="section" id="line" aria-labelledby="line-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">15 · Scaling</p>
+          <p class="section-kicker">16 · Scaling</p>
           <h2 id="line-h">Line <span class="zh">折线图</span></h2>
           <p class="section-desc">
             Points plus a horizontal <code>markLine</code> for each payload annotation; x/y labels are
@@ -1162,11 +1271,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 16 HISTOGRAM ================= -->
+    <!-- ================= 17 HISTOGRAM ================= -->
     <section class="section" id="histogram" aria-labelledby="hist-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">16 · Distribution</p>
+          <p class="section-kicker">17 · Distribution</p>
           <h2 id="hist-h">Histogram <span class="zh">直方图</span></h2>
           <p class="section-desc">
             Every bin is a bar; x labels are cycle ranges, y is the window count.
@@ -1187,11 +1296,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 17 DATA ================= -->
+    <!-- ================= 18 DATA ================= -->
     <section class="section" id="data" aria-labelledby="data-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">17 · Provenance</p>
+          <p class="section-kicker">18 · Provenance</p>
           <h2 id="data-h">Data &amp; build <span class="zh">数据与构建</span></h2>
           <p class="section-desc">
             Generated from <code>docs/viz/data/*.viz.json</code> by <code>docs/viz/web/build.py</code>.

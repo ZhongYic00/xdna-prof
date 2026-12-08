@@ -95,6 +95,32 @@
     { key: "lock_stall", name: "lock stall", color: COLORS.purple, fill: "rgba(130,90,180,.10)" }
   ];
 
+  function renderModelTiles(data) {
+    var p = data.payload;
+    var columns = p.columns || [];
+    var rows = p.rows || [];
+    applyHead("model-trace-tiles", data);
+    var head = $("model-trace-table-head");
+    var body = $("model-trace-table-body");
+    if (!head || !body) throw new Error("model trace table containers missing");
+    head.innerHTML = "<tr>" + columns.map(function (col) {
+      var unit = col.unit === "us" ? "µs" : col.unit;
+      return "<th>" + esc(String(col.label).toUpperCase()) +
+        (unit ? ' <span style="font-weight:400;color:#94a3b8">(' + esc(unit) + ")</span>" : "") + "</th>";
+    }).join("") + "</tr>";
+    body.innerHTML = rows.map(function (row) {
+      return '<tr class="model-tile-row">' + columns.map(function (col) {
+        var numeric = col.type === "int" || col.type === "float";
+        return "<td" + (numeric ? ' class="num"' : "") + ">" + formatTableCell(row[col.key], col) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    setText("model-trace-tiles-subtitle", (data.subtitle || "trace tiles") + " · event-window slice");
+    noteBlock("model-trace-tiles-notes", data, [
+      "2 tiles × 28,578 windows = 57,156 windows; clean 28,577 per tile after suspect-pair exclusion. · 2 tile 共 57,156 窗口。"
+    ]);
+  }
+
   X.registerDataset("trace_1core_launches", renderLaunches);
+  X.registerDataset("model_trace_tiles", renderModelTiles);
 
 })(window.XDNA_APP);

@@ -6,7 +6,7 @@
 
   var VIZ = window.XDNA_VIZ || {};
   var BUILD = window.XDNA_VIZ_BUILD || {};
-  var EXPECTED_DATASETS = 22;
+  var EXPECTED_DATASETS = 25;
 
   var COLORS = {
     blue: "#3470c8",
@@ -55,6 +55,7 @@
     hostFactor: 1,
     bandwidthChart: null,
     streamChart: null,
+    modelHostChart: null,
     cfgChart: null,
     bandwidthData: null,
     bandwidthPanels: [],
