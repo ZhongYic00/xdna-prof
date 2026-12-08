@@ -138,6 +138,15 @@ fused/overlay 不经过它，所以 Profiler/trace 都不会挂上。这不是�
 那条路的完整版）：写 core trace 寄存器、写 shim BD15 + `shim_push`、start 广播在最前、stop 在 sync 之后；
 每 dispatch 回收 trace task（shim 队列只有 4 槽）。
 
+### 合并通道稳定性矩阵（2026-12-08，已跑）
+
+| prompt | n | baseline 文本 | merged 文本 | dispatch | tok/s |
+|---|---|---|---|---|---|
+| `Hi` | 8 | `Hello! How can I assist you today` | 同 | 6.7 vs 6.7 ms | 164–166 vs 163–165 |
+| `Explain the history of computing in detail.` | 24 | `Computing has evolved from a niche field …` | 同 | 7.1 vs 7.0–7.1 ms | 142 vs 141–143 |
+
+各 2 次重复，文本逐字一致，计时在噪声内。合并开关本身不改默认行为（unset = 关闭）。
+
 ## 观测税实测（GELU 1 列，20 次 median，per dispatch call）
 
 | 配置 | median µs | 相对 baseline |
@@ -175,6 +184,15 @@ host 对齐用 per-dispatch 的 `t0_ns/t1_ns`（µs 级，几乎免费）。所�
 
 ⚠️ 因此 **fused 注入的两处修改（`_write_design` + core 计数）对 0.6B 不生效**——那是给 `gemm_qd` 那类
 fused GEMM 用的（`gqd_*` 内核），本轮只做了静态分析验证。
+
+### 合并通道稳定性矩阵（2026-12-08，已跑）
+
+| prompt | n | baseline 文本 | merged 文本 | dispatch | tok/s |
+|---|---|---|---|---|---|
+| `Hi` | 8 | `Hello! How can I assist you today` | 同 | 6.7 vs 6.7 ms | 164–166 vs 163–165 |
+| `Explain the history of computing in detail.` | 24 | `Computing has evolved from a niche field …` | 同 | 7.1 vs 7.0–7.1 ms | 142 vs 141–143 |
+
+各 2 次重复，文本逐字一致，计时在噪声内。合并开关本身不改默认行为（unset = 关闭）。
 
 ## 观测税（同 shell 交错 A/B，64 token，3 次）
 
