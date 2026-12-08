@@ -432,6 +432,55 @@ def bundle_table(sched: dict) -> dict:
                             "nopx/nopv/nopa/nopb are no-op slot fillers"])
 
 
+def bundle_stream(stream: dict, sched: dict | None = None) -> dict:
+    """Program-ordered VLIW bundle stream from the built ``.s`` (one continuous axis).
+
+    Unlike ``bundle_table`` (one loop at a time), this keeps the compiler's order:
+    function by function, bundle by bundle, with loop ranges marked.  ``sched``
+    (the ``xdna.sched/v1`` report of the same source) supplies II / iterations so a
+    loop can be labelled with how many times it runs.
+    """
+    loops_meta: dict[str, dict] = {}
+    for l in (sched or {}).get("loops", []):
+        full = (l.get("function") or "").split("(")[0]
+        loops_meta[full] = {"ii": l.get("ii"), "iters": l.get("effective_iters")}
+
+    def meta_for(name: str) -> dict:
+        if name in loops_meta:
+            return loops_meta[name]
+        for k, v in loops_meta.items():
+            if k.startswith(name) or name.startswith(k):
+                return v
+        return {}
+    rows = []
+    offset = 0
+    for f in stream.get("functions", []):
+        name = f["name"]
+        meta = meta_for(name)
+        loops = [{"label": l["label"], "start": offset + l["start"],
+                  "end": offset + l["end"], "bundles": l["bundles"]}
+                 for l in stream.get("loops", []) if l["function"] == name]
+        rows.append({"name": name, "start": offset, "count": len(f["bundles"]),
+                     "ii": meta.get("ii"), "iters": meta.get("iters"),
+                     "loops": loops,
+                     "bundles": [{"index": offset + b["index"],
+                                  "slots": b["slots"],
+                                  "nops": sum(1 for i in b["instructions"]
+                                              if i.split()[0].lower().startswith("nop")),
+                                  "instructions": [i for i in b["instructions"]
+                                                   if not i.split()[0].lower().startswith("nop")]}
+                                 for b in f["bundles"]]})
+        offset += len(f["bundles"])
+    return _envelope("bundle_stream", "VLIW bundle stream",
+                     f"{len(rows)} function(s), {offset} bundles in program order",
+                     {"functions": rows, "total_bundles": offset,
+                      "slot_order": ["lda", "ldb", "st", "vec", "mv", "alu", "lng"],
+                      "x_label": "bundle index (program order)"},
+                     notes=["x is the compiler's own order: functions in .s order, bundles in emission order",
+                            "loops are marked as ranges; II/iterations come from the schedule report",
+                            "static post-RA asm of the built object, not a runtime PC trace"])
+
+
 def diagnostics(trace_report: dict) -> dict:
     items = []
     for w in trace_report.get("warnings", []):

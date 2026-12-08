@@ -100,6 +100,31 @@ host 对齐用 per-dispatch 的 `t0_ns/t1_ns`（µs 级，几乎免费）。所�
 - host tracks 只提供更密的 host 采样，代价是 3.7 ms/sample，性价比极低。
 - 结论：**host 侧开销大且可完全替代**，不是“无法优化”，而是“有更便宜的等价物”。
 
+## 观测口径（0.6B 具体走了哪条路）
+
+`artlite-cli` 跑 Qwen3-0.6B Q4_1 时，算子不是 fused，而是 **ArtcOperator/Program** 路径：
+
+| 算子 | 类 | core tiles | counters |
+|---|---|---|---|
+| decode | `LlamaDecodeOperator`（`decode/attn_operator.py`） | 24 | 每 tile 4 个指标 |
+| prefill | `llama_prefill`（`models/llama/prefill.py`） | 32 | 每 tile 4 个指标 |
+
+之前 0 采样的真因：模型经 overlay 的 `Sequence.dispatch` → `kern.dispatch_async`/`dispatch_wait`，
+**绕过了 `Program.dispatch`**，而采样点原来只在 `Program.dispatch`。修法 = 采样点下移到 Kernel 包装器。
+
+⚠️ 因此 **fused 注入的两处修改（`_write_design` + core 计数）对 0.6B 不生效**——那是给 `gemm_qd` 那类
+fused GEMM 用的（`gqd_*` 内核），本轮只做了静态分析验证。
+
+## 观测税（同 shell 交错 A/B，64 token，3 次）
+
+| 臂 | tok/s |
+|---|---:|
+| baseline | 144.32 / 146.16 / 143.26（median **144.32**） |
+| counters（SAMPLE_EVERY=2, host tracks off） | 144.10 / 144.78 / 140.31（median **144.10**） |
+
+**<1%，在噪声内**。此前说的「142→129 tok/s（+12%）」是错的：那是 `-n 16` 与 `-n 8` 两次不同
+配置且含重建的对比，不是同轮 A/B。
+
 ## Host 分解实测（0.6B，phases，9 dispatch，排除 1 个 warmup）
 
 | 阶段 | 总量 | 每个 dispatch | 说明 |

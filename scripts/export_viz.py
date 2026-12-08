@@ -11,7 +11,7 @@ import json
 import statistics
 from pathlib import Path
 
-from xdna_prof import analysis
+from xdna_prof import analysis, asm
 from xdna_pti import trace, viz
 
 VIZ = Path("/tmp/viz")
@@ -98,6 +98,17 @@ def main() -> int:
         rows.append({"label": label, "expected": expected, "captured": got})
     (OUT / "data" / "coverage.viz.json").write_text(
         json.dumps(viz.coverage_bars(rows), indent=2, sort_keys=True))
+
+    for asm_name, sched_name, out_name in (("gelu.s", "gelu_sched.json", "gelu_stream"),
+                                           ("model_gemm.s", "model_gemm_sched.json", "model_stream")):
+        asm_path = OUT / "data" / asm_name
+        sched_path = OUT / "data" / sched_name
+        if not asm_path.exists():
+            continue
+        stream = asm.bundle_stream(asm_path.read_text())
+        sch = json.loads(sched_path.read_text()) if sched_path.exists() else None
+        (OUT / "data" / f"{out_name}.viz.json").write_text(
+            json.dumps(viz.bundle_stream(stream, sch), indent=2, sort_keys=True))
 
     (OUT / "schema.v1.json").write_text(
         (Path("src/xdna_prof/schemas/xdna.viz.v1.json")).read_text())
