@@ -61,6 +61,11 @@ def main() -> int:
     sched = json.loads(Path("/tmp/m1_gelu_sched.json").read_text())
     (OUT / "data" / "vliw.viz.json").write_text(json.dumps(viz.vliw_bars(sched), indent=2, sort_keys=True))
     an = analysis.analyze(sched, bytes_moved=2048, measured_cycles=334)
+    model_sched = OUT / "data" / "model_gemm_sched.json"
+    if model_sched.exists():
+        mb = json.loads(model_sched.read_text())
+        (OUT / "data" / "model_bundles.viz.json").write_text(
+            json.dumps(viz.bundle_table(mb), indent=2, sort_keys=True))
     bundles_path = OUT / "data" / "gelu_bundles_sched.json"
     if bundles_path.exists():
         b = json.loads(bundles_path.read_text())

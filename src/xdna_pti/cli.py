@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema
-from xdna_pti import __version__, metrics, pmode, trace, viz
+from xdna_pti import __version__, metrics, phases, pmode, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -182,6 +182,27 @@ def _cmd_viz(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_phases(args: argparse.Namespace) -> int:
+    command = [a for a in args.command if a != "--"]
+    if not command:
+        print("xdna-prof phases: give a command after --", file=sys.stderr)
+        return 2
+    raw, rc = phases.run(command, timeout_s=args.timeout)
+    rep = phases.report(raw, command=command, returncode=rc,
+                        warmup_dispatches=args.warmup)
+    with (_SCHEMAS / "xdna.phases.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof phases: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out:
+        Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    if not args.no_print:
+        phases.print_report(rep)
+    return rc
+
+
 def _cmd_sections(args: argparse.Namespace) -> int:
     for p in sorted(metrics._SECTION_DIR.glob("*.json")):
         sec = metrics.load_section(p.stem)
@@ -271,6 +292,14 @@ def main(argv: list[str] | None = None) -> int:
     vz.add_argument("--out", default="-")
     vz.add_argument("--no-print", action="store_true")
     vz.set_defaults(func=_cmd_viz)
+
+    ph = sub.add_parser("phases", help="host phase accounting -> xdna.phases/v1")
+    ph.add_argument("--warmup", type=int, default=1, help="dispatches to exclude as warmup")
+    ph.add_argument("--timeout", type=float, default=None)
+    ph.add_argument("--out")
+    ph.add_argument("--no-print", action="store_true")
+    ph.add_argument("command", nargs=argparse.REMAINDER)
+    ph.set_defaults(func=_cmd_phases)
 
     tr = sub.add_parser("trace", help="trace mode -> xdna.trace/v1 (M2)")
     tr.add_argument("--size", type=int, default=262144)

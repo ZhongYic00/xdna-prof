@@ -1,5 +1,32 @@
 # 模型推理能否直接用 xdna-prof？（2026-12-05）
 
+## 2026-12-08 更新：counters 与 phases 已支持模型，trace 仍不支持
+
+| 能力 | 模型推理 | 命令 |
+|---|---|---|
+| **counters** | ✅ 可用（`samples=4 metrics=192 files=2`） | `xdna-prof counters --section window --tiles 24 --sample-every 2 -- <model cmd>` |
+| **phases**（host 分解） | ✅ 可用 | `xdna-prof phases -- <model cmd>` |
+| **静态 VLIW bundles** | ✅ 可用（对 fused kernel.cc） | `xdna-sched schedule <fused>/kernel.cc --bundles` |
+| **trace** | ❌ 不可用 | 见下 |
+
+### 为什么 counters 之前是 0，现在可以
+
+两处真问题，都已修：
+
+1. `_write_design()` 对 `BuildKind.FUSED` **直接跳过** counter 注入（只写 spec.mlir）。现在 fused 也走
+   `inject_perf_counters()`。
+2. `inject_perf_counters()` 用「`aie.core` op 数 == tile 数」做校验；fused design 每个 tile 上每个 operator
+   都有一个 `aie.core`（实测 **1016 个 op / 32 个 tile**），于是直接 raise。改成按 **unique (col,row)** 计数。
+3. 采样点原本只在 `Program.dispatch` 里；模型走 overlay 的 `dispatch_async`+`dispatch_wait`，绕过了它。
+   现在采样点放在 **Kernel 包装器**（`profiled_kernel` / `_ProfiledKernel`），fused 与 overlay 都覆盖。
+
+### trace 为什么还是不行
+
+trace 要靠 `aie-trace-to-config` 等 pass 在 **lowering 前**改写设计 MLIR（`enable_trace` / `pre_lower_trace`）。
+fused 产物是已经 lower 完的 full ELF（`--get-full-elf`），设计里没有可改的 trace 占位；
+`_write_design` 的 FUSED 分支因此不跑 trace 预处理。要做需要改成「设计期注入 trace + 重新 lower」，
+成本高，这一轮没做。
+
 ## 实测
 
 用本机已有 GGUF（不下载）跑 Qwen3-0.6B Q4_1：
@@ -16,8 +43,8 @@ host inputs 0.0 ms；加载 17.1 s。
 
 | 命令 | 结果 |
 |---|---|
-| `xdna-prof counters --section window --tiles 32 ... -- artlite-cli ...` | **0 samples / 0 files**（`W_NO_FILES`） |
-| `xdna-prof trace --size 4MB ... -- artlite-cli ...` | **0 windows / 0 JSON**（`W_NO_TRACE`） |
+| `xdna-prof counters ... -- artlite-cli ...`（2026-12-08 之前） | **0 samples / 0 files**（`W_NO_FILES`） |
+| `xdna-prof trace --size 4MB ... -- artlite-cli ...` | **0 windows / 0 JSON**（`W_NO_TRACE`），仍未支持 |
 
 原因：artlite 的模型推理走 **fused operator / decode overlay / library** 路径，
 `ARTLITE_PROFILE` 的 hook 只 patch `aie.iron.Program.resolve_program`（编译期算子）；
@@ -72,6 +99,20 @@ host 对齐用 per-dispatch 的 `t0_ns/t1_ns`（µs 级，几乎免费）。所�
 - 要做 **host/device 统一时间线** → 用 trace 的 sidecar/BO header 锚点，**不需要** host tracks；
 - host tracks 只提供更密的 host 采样，代价是 3.7 ms/sample，性价比极低。
 - 结论：**host 侧开销大且可完全替代**，不是“无法优化”，而是“有更便宜的等价物”。
+
+## Host 分解实测（0.6B，phases，9 dispatch，排除 1 个 warmup）
+
+| 阶段 | 总量 | 每个 dispatch | 说明 |
+|---|---:|---:|---|
+| `h2d`（数据同步 H2D） | **3848.7 µs** | — | 543 次调用 / 383 MB，主要是加载期权重上传 |
+| `submit`（控制同步 ioctl） | 140.5 µs | **11.2 µs** | 提交本身极便宜 |
+| `wait`（设备完成等待） | 48641.9 µs | **5281.7 µs** | 主导项，是 device 时间不是 host 税 |
+| `d2h`（数据同步 D2H） | 65.0 µs | — | 21 次 / 4 MB |
+| 合计 accounted | 52702.2 µs | | 剩余 = 分词/采样/编排等 host 其他 |
+
+结论：**host 开销 ≠ 数据同步 ≠ 控制同步**，三者量级差 2–3 个数量级：
+控制同步（submit）11 µs/dispatch 可以忽略；数据同步只在加载期显著；稳态时间几乎全在
+**等设备**（5282 µs/dispatch）。所以「host tax」这个词必须拆开说，否则会把等设备的时间误当成主机税。
 
 ## 结论
 

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.phases/v1",
+  "title": "Host-side phase accounting",
+  "type": "object",
+  "required": ["schema", "phases_us", "counts", "dispatches", "summary"],
+  "properties": {
+    "schema": {"const": "xdna.phases/v1"},
+    "command": {"type": "array", "items": {"type": "string"}},
+    "returncode": {"type": "integer"},
+    "phases_us": {
+      "type": "object",
+      "properties": {
+        "h2d_ns": {"type": "number"},
+        "submit_ns": {"type": "number"},
+        "wait_ns": {"type": "number"},
+        "d2h_ns": {"type": "number"},
+        "sync_lines_ns": {"type": "number"}
+      }
+    },
+    "counts": {"type": "object"},
+    "dispatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index"],
+        "properties": {
+          "index": {"type": "integer"},
+          "submit_us": {"type": ["number", "null"]},
+          "wait_us": {"type": ["number", "null"]},
+          "dispatch_us": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "summary": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "object"}}
+  }
+}

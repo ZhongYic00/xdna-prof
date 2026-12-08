@@ -150514,14 +150514,10446 @@ window.XDNA_VIZ = {
     "subtitle": "expected = workers x 64 calls",
     "title": "Trace completeness",
     "units": {}
+  },
+  "model_bundles": {
+    "kind": "bundle_table",
+    "notes": [
+      "one row per bundle in the scheduled loop body; stage = index % II",
+      "instructions are the compiler's final asm (post-RA), not a runtime PC trace",
+      "nopx/nopv/nopa/nopb are no-op slot fillers"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "lock_stall": "#825ab4",
+      "mem_stall": "#c84646",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "loops": [
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "nopa",
+                "nopb",
+                "vst\t x0, [p0], #64",
+                "nopxm",
+                "nopv"
+              ],
+              "nops": 4,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 0
+            }
+          ],
+          "function": "gqd_zero_05b490f7",
+          "ii": 1,
+          "name": "gqd_zero_05b490f7"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "movs\tm2, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 0
+            },
+            {
+              "index": 1,
+              "instructions": [
+                "movs\tp3, p0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 1
+            },
+            {
+              "index": 2,
+              "instructions": [
+                "padda\t [p3], m2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 2
+            },
+            {
+              "index": 3,
+              "instructions": [
+                "vldb.unpack\t x6, unpacksign0, [p3, #0]"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 3
+            },
+            {
+              "index": 4,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 4
+            },
+            {
+              "index": 5,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 5
+            },
+            {
+              "index": 6,
+              "instructions": [
+                "vunpack\tx9, wl6, unpacksign0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 6
+            },
+            {
+              "index": 7,
+              "instructions": [
+                "vunpack\tx11, wh6, unpacksign0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 7
+            },
+            {
+              "index": 8,
+              "instructions": [
+                "lshl\t r16, r7, r5",
+                "mov\tcrunpacksize, #0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 1,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 8
+            },
+            {
+              "index": 9,
+              "instructions": [
+                "movs\tdj0, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 9
+            },
+            {
+              "index": 10,
+              "instructions": [
+                "vlda\t wl7, [p1, dj0]",
+                "vadd.8\t x6, x6, x6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 10
+            },
+            {
+              "index": 11,
+              "instructions": [
+                "mov\tcrunpacksize, #1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 11
+            },
+            {
+              "index": 12,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 12
+            },
+            {
+              "index": 13,
+              "instructions": [
+                "vadd.16\t x9, x9, x3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 13
+            },
+            {
+              "index": 14,
+              "instructions": [
+                "vldb.unpack\t x10, unpacksign0, [p3, #32]",
+                "vadd.16\t x11, x11, x3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 14
+            },
+            {
+              "index": 15,
+              "instructions": [
+                "vmac.f\tdm2, dm0, x9, x2, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 15
+            },
+            {
+              "index": 16,
+              "instructions": [
+                "vmac.f\tdm3, dm0, x11, x2, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 16
+            },
+            {
+              "index": 17,
+              "instructions": [
+                "vunpack\tx6, wh10, unpacksign0",
+                "vextbcst.128\t x4, x7, #0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 17
+            },
+            {
+              "index": 18,
+              "instructions": [
+                "vunpack\tx9, wl10, unpacksign0",
+                "vshuffle\tx0, x4, x4, r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 18
+            },
+            {
+              "index": 19,
+              "instructions": [
+                "mov\tcrunpacksize, #0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 19
+            },
+            {
+              "index": 20,
+              "instructions": [
+                "vshuffle\tx1, x4, x4, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 20
+            },
+            {
+              "index": 21,
+              "instructions": [
+                "vconv.bf16.fp32\t x8, cml2",
+                "vadd.8\t x10, x10, x10"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 21
+            },
+            {
+              "index": 22,
+              "instructions": [
+                "vconv.bf16.fp32\t x9, cml3",
+                "mov\tcrunpacksize, #1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 22
+            },
+            {
+              "index": 23,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 23
+            },
+            {
+              "index": 24,
+              "instructions": [
+                "vadd.16\t x4, x6, x3",
+                "vmul.f\tdm4, y4, y0, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 24
+            },
+            {
+              "index": 25,
+              "instructions": [
+                "vadd.16\t x5, x9, x3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 25
+            },
+            {
+              "index": 26,
+              "instructions": [
+                "vmac.f\tdm4, dm0, x4, x2, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 26
+            },
+            {
+              "index": 27,
+              "instructions": [
+                "vmac.f\tdm3, dm0, x5, x2, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 27
+            },
+            {
+              "index": 28,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 28
+            },
+            {
+              "index": 29,
+              "instructions": [
+                "movs\tm2, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 29
+            },
+            {
+              "index": 30,
+              "instructions": [
+                "vconv.bf16.fp32\t x11, cmh4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 30
+            },
+            {
+              "index": 31,
+              "instructions": [
+                "vconv.bf16.fp32\t x9, cml4",
+                "vextbcst.128\t x8, x7, #1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 31
+            },
+            {
+              "index": 32,
+              "instructions": [
+                "vconv.bf16.fp32\t x7, cml4",
+                "vshuffle\tx0, x8, x8, r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 32
+            },
+            {
+              "index": 33,
+              "instructions": [
+                "vconv.bf16.fp32\t x6, cml3",
+                "vshuffle\tx1, x8, x8, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 33
+            },
+            {
+              "index": 34,
+              "instructions": [
+                "movs\tp3, p2",
+                "vshuffle\tx4, x9, x11, r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 34
+            },
+            {
+              "index": 35,
+              "instructions": [
+                "padda\t [p3], m2",
+                "vshift\tx1, x4, x0, r6",
+                "vmul.f\tdm1, y3, y0, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 35
+            },
+            {
+              "index": 36,
+              "instructions": [
+                "vst.128\t wl4, [p3], m0",
+                "vmov\twl0, wh4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 36
+            },
+            {
+              "index": 37,
+              "instructions": [
+                "vst.128\t wl1, [p3], m0",
+                "vshift\tx10, x0, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 37
+            },
+            {
+              "index": 38,
+              "instructions": [
+                "vst.128\t wh4, [p3], m0",
+                "vshuffle\tx8, x9, x11, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 38
+            },
+            {
+              "index": 39,
+              "instructions": [
+                "vst.128\t wl10, [p3], m0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 39
+            },
+            {
+              "index": 40,
+              "instructions": [
+                "vst.128\t wl8, [p3], m0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 40
+            },
+            {
+              "index": 41,
+              "instructions": [
+                "vconv.bf16.fp32\t x7, cml1",
+                "vshift\tx0, x8, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 41
+            },
+            {
+              "index": 42,
+              "instructions": [
+                "vconv.bf16.fp32\t x9, cmh1",
+                "vmov\twl6, wh8"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 42
+            },
+            {
+              "index": 43,
+              "instructions": [
+                "vst.128\t wl0, [p3], m0",
+                "vshift\tx5, x6, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 43
+            },
+            {
+              "index": 44,
+              "instructions": [
+                "vst.128\t wh8, [p3], m0",
+                "vshuffle\tx6, x7, x9, r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 44
+            },
+            {
+              "index": 45,
+              "instructions": [
+                "vst.128\t wl5, [p3], m1",
+                "vshift\tx4, x6, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 45
+            },
+            {
+              "index": 46,
+              "instructions": [
+                "vst.128\t wl6, [p3], m0",
+                "vmov\twl6, wh6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 46
+            },
+            {
+              "index": 47,
+              "instructions": [
+                "vst.128\t wl4, [p3], m0",
+                "vshift\tx0, x6, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 47
+            },
+            {
+              "index": 48,
+              "instructions": [
+                "vst.128\t wh6, [p3], m0",
+                "vshuffle\tx5, x7, x9, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 48
+            },
+            {
+              "index": 49,
+              "instructions": [
+                "vst.128\t wl0, [p3], m0",
+                "vshift\tx8, x5, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 49
+            },
+            {
+              "index": 50,
+              "instructions": [
+                "vst.128\t wl5, [p3], m0",
+                "vmov\twl4, wh5"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 50
+            },
+            {
+              "index": 51,
+              "instructions": [
+                "vst.128\t wl8, [p3], m0",
+                "vshift\tx1, x4, x0, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 51
+            },
+            {
+              "index": 52,
+              "instructions": [
+                "vst.128\t wh5, [p3], m0",
+                "add\t r0, r0, r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 1,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 52
+            },
+            {
+              "index": 53,
+              "instructions": [
+                "nopa",
+                "nopb",
+                "vst.128\t wl1, [p3, #0]",
+                "add\tr7, r7, #16",
+                "nopm",
+                "nopv"
+              ],
+              "nops": 4,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 1,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 53
+            }
+          ],
+          "function": "gqd_sbs_79b8abcc",
+          "ii": 54,
+          "name": "gqd_sbs_79b8abcc"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "movxm\tm5, #2048"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 0
+            },
+            {
+              "index": 1,
+              "instructions": [
+                "padda\t [p2], m5"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 1
+            },
+            {
+              "index": 2,
+              "instructions": [
+                "vlda\t x0, [p2], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 2
+            },
+            {
+              "index": 3,
+              "instructions": [
+                "vldb\t x6, [p2], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 3
+            },
+            {
+              "index": 4,
+              "instructions": [
+                "vlda\t x11, [p2], m1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 4
+            },
+            {
+              "index": 5,
+              "instructions": [
+                "vldb\t x7, [p2], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 5
+            },
+            {
+              "index": 6,
+              "instructions": [
+                "vlda\t x3, [p2], m2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 6
+            },
+            {
+              "index": 7,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 7
+            },
+            {
+              "index": 8,
+              "instructions": [
+                "vldb\t x0, [p2], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 8
+            },
+            {
+              "index": 9,
+              "instructions": [
+                "vlda\t x8, [p2], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 9
+            },
+            {
+              "index": 10,
+              "instructions": [
+                "nop"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 10
+            },
+            {
+              "index": 11,
+              "instructions": [
+                "vmov\tbmll0, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 11
+            },
+            {
+              "index": 12,
+              "instructions": [
+                "vshift\tx8, x6, x11, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 12
+            },
+            {
+              "index": 13,
+              "instructions": [
+                "vldb\t x0, [p2], m1",
+                "vshift\tx4, x7, x3, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 13
+            },
+            {
+              "index": 14,
+              "instructions": [
+                "vlda\t x1, [p2], #64",
+                "vsel.8\t x4, x8, x4, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 14
+            },
+            {
+              "index": 15,
+              "instructions": [
+                "vldb\t x7, [p2, #0]",
+                "vmov\tbmll2, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 15
+            },
+            {
+              "index": 16,
+              "instructions": [
+                "vshift\tx1, x0, x8, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 16
+            },
+            {
+              "index": 17,
+              "instructions": [
+                "vlda\t x2, [p2, #64]",
+                "vsel.8\t x0, x4, x1, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 17
+            },
+            {
+              "index": 18,
+              "instructions": [
+                "movxm\tm5, #2368"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 18
+            },
+            {
+              "index": 19,
+              "instructions": [
+                "paddb\t [p2], #64",
+                "vmov\tbmll1, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 19
+            },
+            {
+              "index": 20,
+              "instructions": [
+                "vldb\t x9, [p2], m1",
+                "vmov\tx4, x6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 20
+            },
+            {
+              "index": 21,
+              "instructions": [
+                "vlda\t x5, [p2], #64",
+                "vmov\tbmhl0, x4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 21
+            },
+            {
+              "index": 22,
+              "instructions": [
+                "vldb\t x1, [p2], m3",
+                "vshift\tx9, x1, x7, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 22
+            },
+            {
+              "index": 23,
+              "instructions": [
+                "vshift\tx1, x8, x0, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 23
+            },
+            {
+              "index": 24,
+              "instructions": [
+                "vmov\tbmll3, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 24
+            },
+            {
+              "index": 25,
+              "instructions": [
+                "vmov\tx2, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 25
+            },
+            {
+              "index": 26,
+              "instructions": [
+                "vsel.8\t x0, x1, x9, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 26
+            },
+            {
+              "index": 27,
+              "instructions": [
+                "vmov\tbmll4, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 27
+            },
+            {
+              "index": 28,
+              "instructions": [
+                "vshift\tx0, x7, x9, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 28
+            },
+            {
+              "index": 29,
+              "instructions": [
+                "vshift\tx5, x5, x1, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 29
+            },
+            {
+              "index": 30,
+              "instructions": [
+                "vsel.8\t x0, x0, x5, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 30
+            },
+            {
+              "index": 31,
+              "instructions": [
+                "vldb\t x5, [p2], m5",
+                "movxm\tm5, #4672"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 31
+            },
+            {
+              "index": 32,
+              "instructions": [
+                "vmov\tbmlh0, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 32
+            },
+            {
+              "index": 33,
+              "instructions": [
+                "vmov\tx0, bmll0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 33
+            },
+            {
+              "index": 34,
+              "instructions": [
+                "vmov\tbmll0, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 34
+            },
+            {
+              "index": 35,
+              "instructions": [
+                "vshift\tx0, x0, x6, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 35
+            },
+            {
+              "index": 36,
+              "instructions": [
+                "vmov\tx6, x11"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 36
+            },
+            {
+              "index": 37,
+              "instructions": [
+                "vlda\t x0, [p2], m2",
+                "vshift\tx11, x4, x11, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 37
+            },
+            {
+              "index": 38,
+              "instructions": [
+                "vldb\t x4, [p2], m5",
+                "vsel.8\t x0, x10, x0, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 38
+            },
+            {
+              "index": 39,
+              "instructions": [
+                "vmov\tbmlh4, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 39
+            },
+            {
+              "index": 40,
+              "instructions": [
+                "vshift\tx0, x10, x5, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 40
+            },
+            {
+              "index": 41,
+              "instructions": [
+                "vsel.8\t x0, x0, x11, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 41
+            },
+            {
+              "index": 42,
+              "instructions": [
+                "vmov\tx11, x8"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 42
+            },
+            {
+              "index": 43,
+              "instructions": [
+                "vmov\tbmlh1, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 43
+            },
+            {
+              "index": 44,
+              "instructions": [
+                "vshift\tx10, x6, x0, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 44
+            },
+            {
+              "index": 45,
+              "instructions": [
+                "vshift\tx3, x3, x4, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 45
+            },
+            {
+              "index": 46,
+              "instructions": [
+                "vsel.8\t x10, x10, x3, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 46
+            },
+            {
+              "index": 47,
+              "instructions": [
+                "vmov\tx3, bmll2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 47
+            },
+            {
+              "index": 48,
+              "instructions": [
+                "vshift\tx3, x3, x8, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 48
+            },
+            {
+              "index": 49,
+              "instructions": [
+                "vsel.8\t x8, x10, x3, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 49
+            },
+            {
+              "index": 50,
+              "instructions": [
+                "vlda\t x10, [p2], m2",
+                "vshift\tx10, x7, x9, r19"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 50
+            },
+            {
+              "index": 51,
+              "instructions": [
+                "vldb\t x8, [p2], m3",
+                "vshift\tx3, x11, x2, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 51
+            },
+            {
+              "index": 52,
+              "instructions": [
+                "vmov\tx7, x11"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 52
+            },
+            {
+              "index": 53,
+              "instructions": [
+                "vshift\tx11, x6, x0, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 53
+            },
+            {
+              "index": 54,
+              "instructions": [
+                "vsel.8\t x2, x3, x10, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 54
+            },
+            {
+              "index": 55,
+              "instructions": [
+                "vmov\tbmlh3, x8"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 55
+            },
+            {
+              "index": 56,
+              "instructions": [
+                "vmov\tx3, bmll4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 56
+            },
+            {
+              "index": 57,
+              "instructions": [
+                "vmov\tbmlh2, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 57
+            },
+            {
+              "index": 58,
+              "instructions": [
+                "vshift\tx2, x1, x8, r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 58
+            },
+            {
+              "index": 59,
+              "instructions": [
+                "vmov\tbmll2, x8"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 59
+            },
+            {
+              "index": 60,
+              "instructions": [
+                "vmov\tx8, bmlh4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 60
+            },
+            {
+              "index": 61,
+              "instructions": [
+                "vshift\tx8, x9, x10, r19"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 61
+            },
+            {
+              "index": 62,
+              "instructions": [
+                "vlda\t x8, [p2], m6",
+                "vst\t x8, [p1], #64",
+                "vsel.8\t x2, x8, x2, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 62
+            },
+            {
+              "index": 63,
+              "instructions": [
+                "vmov\tbmlh4, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 63
+            },
+            {
+              "index": 64,
+              "instructions": [
+                "vmov\tx2, bmll1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 64
+            },
+            {
+              "index": 65,
+              "instructions": [
+                "vmov\tx2, bmhl0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 65
+            },
+            {
+              "index": 66,
+              "instructions": [
+                "vst\t x2, [p1], #64",
+                "vshift\tx2, x2, x6, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 66
+            },
+            {
+              "index": 67,
+              "instructions": [
+                "vmov\tx3, bmll0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 67
+            },
+            {
+              "index": 68,
+              "instructions": [
+                "vst\t x3, [p1], #64",
+                "vldb\t x2, [p2], m7",
+                "vshift\tx7, x7, x3, r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 68
+            },
+            {
+              "index": 69,
+              "instructions": [
+                "vshift\tx1, x5, x8, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 69
+            },
+            {
+              "index": 70,
+              "instructions": [
+                "vsel.8\t x2, x1, x2, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 70
+            },
+            {
+              "index": 71,
+              "instructions": [
+                "vlda\t x11, [p2], m6",
+                "vmov\tx1, bmlh0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 2,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 71
+            },
+            {
+              "index": 72,
+              "instructions": [
+                "vmov\tbmll1, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 72
+            },
+            {
+              "index": 73,
+              "instructions": [
+                "vldb\t x7, [p0, #0]",
+                "vmov\tx1, bmlh1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 73
+            },
+            {
+              "index": 74,
+              "instructions": [
+                "vst\t x1, [p1], #64",
+                "vmov\tx1, bmlh3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 74
+            },
+            {
+              "index": 75,
+              "instructions": [
+                "vst\t x1, [p1], #64",
+                "vshift\tx4, x4, x2, r19"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 75
+            },
+            {
+              "index": 76,
+              "instructions": [
+                "vsel.8\t x4, x11, x4, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 76
+            },
+            {
+              "index": 77,
+              "instructions": [
+                "vsel.8\t x1, x4, x7, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 77
+            },
+            {
+              "index": 78,
+              "instructions": [
+                "vst\t x1, [p1], #64",
+                "vshift\tx4, x3, x11, r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 78
+            },
+            {
+              "index": 79,
+              "instructions": [
+                "vsel.8\t x9, x4, x9, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 79
+            },
+            {
+              "index": 80,
+              "instructions": [
+                "vlda\t x8, [p2], m0",
+                "vshift\tx4, x8, x7, r19"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 80
+            },
+            {
+              "index": 81,
+              "instructions": [
+                "vldb\t x5, [p2], m6",
+                "vmov\tx8, bmlh2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 81
+            },
+            {
+              "index": 82,
+              "instructions": [
+                "vshift\tx8, x6, x0, r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 82
+            },
+            {
+              "index": 83,
+              "instructions": [
+                "vst\t x8, [p1], #64",
+                "vmov\tx6, bmlh4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 83
+            },
+            {
+              "index": 84,
+              "instructions": [
+                "vsel.8\t x4, x4, x8, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 84
+            },
+            {
+              "index": 85,
+              "instructions": [
+                "vmov\tx6, bmll1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 85
+            },
+            {
+              "index": 86,
+              "instructions": [
+                "vst\t x6, [p1], #64",
+                "vmov\tx6, bmll2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 86
+            },
+            {
+              "index": 87,
+              "instructions": [
+                "vst\t x6, [p1], #64",
+                "vshift\tx6, x6, x8, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 87
+            },
+            {
+              "index": 88,
+              "instructions": [
+                "vlda\t x2, [p2], m7",
+                "vshift\tx0, x0, x5, r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 88
+            },
+            {
+              "index": 89,
+              "instructions": [
+                "vsel.8\t x6, x10, x6, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 89
+            },
+            {
+              "index": 90,
+              "instructions": [
+                "vldb\t x1, [p2], m7",
+                "vsel.8\t x0, x0, x2, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 90
+            },
+            {
+              "index": 91,
+              "instructions": [
+                "vlda\t x6, [p2], m4",
+                "vshift\tx2, x3, x11, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 91
+            },
+            {
+              "index": 92,
+              "instructions": [
+                "vst\t x1, [p1], #64",
+                "vsel.8\t x0, x0, x2, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 92
+            },
+            {
+              "index": 93,
+              "instructions": [
+                "vst\t x9, [p1], #64",
+                "vmov\tx6, bmll3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 93
+            },
+            {
+              "index": 94,
+              "instructions": [
+                "vst\t x6, [p1], #64",
+                "vshift\tx6, x6, x10, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 94
+            },
+            {
+              "index": 95,
+              "instructions": [
+                "vshift\tx2, x11, x2, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 95
+            },
+            {
+              "index": 96,
+              "instructions": [
+                "vsel.8\t x2, x2, x6, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 96
+            },
+            {
+              "index": 97,
+              "instructions": [
+                "vst\t x4, [p1], #64",
+                "vshift\tx10, x10, x1, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 97
+            },
+            {
+              "index": 98,
+              "instructions": [
+                "vst\t x0, [p1], #64",
+                "vshift\tx4, x8, x6, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 98
+            },
+            {
+              "index": 99,
+              "instructions": [
+                "movs\tp0, p2",
+                "vsel.8\t x0, x10, x4, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 99
+            },
+            {
+              "index": 100,
+              "instructions": [
+                "vst\t x2, [p1], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 100
+            },
+            {
+              "index": 101,
+              "instructions": [
+                "nopa",
+                "nopb",
+                "vst\t x0, [p1], #64",
+                "nopx",
+                "vmov\tx10, x7",
+                "nopv"
+              ],
+              "nops": 4,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 101
+            }
+          ],
+          "function": "gqd_prepl_92a75326",
+          "ii": 102,
+          "name": "gqd_prepl_92a75326"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "mova\tdj6, #-152",
+                "nopb",
+                "nopxm",
+                "nops"
+              ],
+              "nops": 3,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 0
+            },
+            {
+              "index": 1,
+              "instructions": [
+                "lda\t r24, [p0, dj6]"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 1
+            },
+            {
+              "index": 2,
+              "instructions": [
+                "mova\tdj6, #-148"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 2
+            },
+            {
+              "index": 3,
+              "instructions": [
+                "lda\t r25, [p0, dj6]"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 3
+            },
+            {
+              "index": 4,
+              "instructions": [
+                "movxm\tdj6, #2152"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 4
+            },
+            {
+              "index": 5,
+              "instructions": [
+                "lda\t r26, [p0, dj6]",
+                "movxm\tdj6, #2156"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 5
+            },
+            {
+              "index": 6,
+              "instructions": [
+                "lda\t r27, [p0, dj6]"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 6
+            },
+            {
+              "index": 7,
+              "instructions": [
+                "movxm\tdj6, #4456"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 7
+            },
+            {
+              "index": 8,
+              "instructions": [
+                "lda\t r28, [p0, dj6]",
+                "movxm\tdj6, #4460"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 8
+            },
+            {
+              "index": 9,
+              "instructions": [
+                "lda\t r29, [p0, dj6]",
+                "movxm\tdj6, #6760"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 9
+            },
+            {
+              "index": 10,
+              "instructions": [
+                "vsel.8\t x8, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 10
+            },
+            {
+              "index": 11,
+              "instructions": [
+                "lda\t r24, [p0, dj6]",
+                "movxm\tdj6, #6764"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 11
+            },
+            {
+              "index": 12,
+              "instructions": [
+                "lda\t r25, [p0, dj6]",
+                "movxm\tdj6, #9064"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 12
+            },
+            {
+              "index": 13,
+              "instructions": [
+                "vsel.8\t x10, x11, x2, r27:r26"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 13
+            },
+            {
+              "index": 14,
+              "instructions": [
+                "lda\t r26, [p0, dj6]",
+                "movxm\tdj6, #9068"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 14
+            },
+            {
+              "index": 15,
+              "instructions": [
+                "vshift\tx0, x4, x10, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 15
+            },
+            {
+              "index": 16,
+              "instructions": [
+                "vshift\tx1, x10, x4, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 16
+            },
+            {
+              "index": 17,
+              "instructions": [
+                "lda\t r27, [p0, dj6]",
+                "movxm\tdj6, #11368"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 17
+            },
+            {
+              "index": 18,
+              "instructions": [
+                "vsel.8\t x0, x8, x0, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 18
+            },
+            {
+              "index": 19,
+              "instructions": [
+                "vsel.8\t x3, x11, x2, r29:r28"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 19
+            },
+            {
+              "index": 20,
+              "instructions": [
+                "vshift\tx6, x4, x3, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 20
+            },
+            {
+              "index": 21,
+              "instructions": [
+                "vmov\tbmll0, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 21
+            },
+            {
+              "index": 22,
+              "instructions": [
+                "vsel.8\t x5, x1, x6, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 22
+            },
+            {
+              "index": 23,
+              "instructions": [
+                "vsel.8\t x7, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 23
+            },
+            {
+              "index": 24,
+              "instructions": [
+                "lda\t r24, [p0, dj6]",
+                "movxm\tdj6, #11372"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 24
+            },
+            {
+              "index": 25,
+              "instructions": [
+                "lda\t r25, [p0, dj6]",
+                "vshift\tx9, x4, x7, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 25
+            },
+            {
+              "index": 26,
+              "instructions": [
+                "mova\tdj6, #-104",
+                "vshift\tx8, x7, x4, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 26
+            },
+            {
+              "index": 27,
+              "instructions": [
+                "lda\t r28, [p0, dj6]",
+                "vsel.8\t x0, x5, x9, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 27
+            },
+            {
+              "index": 28,
+              "instructions": [
+                "mova\tdj6, #-100",
+                "vsel.8\t x10, x11, x2, r27:r26"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 28
+            },
+            {
+              "index": 29,
+              "instructions": [
+                "lda\t r29, [p0, dj6]",
+                "movxm\tdj6, #2200"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 29
+            },
+            {
+              "index": 30,
+              "instructions": [
+                "vmov\tbmll1, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 30
+            },
+            {
+              "index": 31,
+              "instructions": [
+                "vshift\tx0, x4, x10, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 31
+            },
+            {
+              "index": 32,
+              "instructions": [
+                "vshift\tx1, x10, x4, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 32
+            },
+            {
+              "index": 33,
+              "instructions": [
+                "lda\t r26, [p0, dj6]",
+                "movxm\tdj6, #2204"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 33
+            },
+            {
+              "index": 34,
+              "instructions": [
+                "vsel.8\t x0, x8, x0, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 34
+            },
+            {
+              "index": 35,
+              "instructions": [
+                "lda\t r27, [p0, dj6]",
+                "movxm\tdj6, #4504"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 35
+            },
+            {
+              "index": 36,
+              "instructions": [
+                "vmov\tbmll2, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 36
+            },
+            {
+              "index": 37,
+              "instructions": [
+                "vsel.8\t x3, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 37
+            },
+            {
+              "index": 38,
+              "instructions": [
+                "lda\t r24, [p0, dj6]",
+                "movxm\tdj6, #4508"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 38
+            },
+            {
+              "index": 39,
+              "instructions": [
+                "vshift\tx3, x4, x3, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 39
+            },
+            {
+              "index": 40,
+              "instructions": [
+                "lda\t r25, [p0, dj6]",
+                "movxm\tdj6, #6808"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 40
+            },
+            {
+              "index": 41,
+              "instructions": [
+                "vsel.8\t x6, x11, x2, r29:r28"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 41
+            },
+            {
+              "index": 42,
+              "instructions": [
+                "vsel.8\t x0, x1, x3, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 42
+            },
+            {
+              "index": 43,
+              "instructions": [
+                "lda\t r28, [p0, dj6]",
+                "movxm\tdj6, #6812"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 43
+            },
+            {
+              "index": 44,
+              "instructions": [
+                "lda\t r29, [p0, dj6]",
+                "movxm\tdj6, #9112"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 44
+            },
+            {
+              "index": 45,
+              "instructions": [
+                "vmov\tbmll3, x0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 45
+            },
+            {
+              "index": 46,
+              "instructions": [
+                "vsel.8\t x5, x11, x2, r27:r26"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 46
+            },
+            {
+              "index": 47,
+              "instructions": [
+                "lda\t r26, [p0, dj6]",
+                "movxm\tdj6, #9116"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 47
+            },
+            {
+              "index": 48,
+              "instructions": [
+                "vshift\tx7, x4, x5, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 48
+            },
+            {
+              "index": 49,
+              "instructions": [
+                "vshift\tx8, x5, x4, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 49
+            },
+            {
+              "index": 50,
+              "instructions": [
+                "lda\t r27, [p0, dj6]",
+                "movxm\tdj6, #11416"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 50
+            },
+            {
+              "index": 51,
+              "instructions": [
+                "vsel.8\t x9, x6, x7, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 51
+            },
+            {
+              "index": 52,
+              "instructions": [
+                "vsel.8\t x10, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 52
+            },
+            {
+              "index": 53,
+              "instructions": [
+                "lda\t r24, [p0, dj6]",
+                "movxm\tdj6, #11420"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 53
+            },
+            {
+              "index": 54,
+              "instructions": [
+                "vshift\tx10, x4, x10, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 54
+            },
+            {
+              "index": 55,
+              "instructions": [
+                "lda\t r25, [p0, dj6]",
+                "vsel.8\t x0, x11, x2, r29:r28"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 55
+            },
+            {
+              "index": 56,
+              "instructions": [
+                "mova\tdj6, #-56",
+                "vsel.8\t x8, x8, x10, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 56
+            },
+            {
+              "index": 57,
+              "instructions": [
+                "lda\t r28, [p0, dj6]",
+                "vshift\tx1, x4, x0, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 57
+            },
+            {
+              "index": 58,
+              "instructions": [
+                "mova\tdj6, #-52",
+                "vshift\tx3, x0, x4, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 58
+            },
+            {
+              "index": 59,
+              "instructions": [
+                "lda\t r29, [p0, dj6]",
+                "movxm\tdj6, #2248"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 59
+            },
+            {
+              "index": 60,
+              "instructions": [
+                "vsel.8\t x8, x8, x1, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 60
+            },
+            {
+              "index": 61,
+              "instructions": [
+                "vsel.8\t x6, x11, x2, r27:r26"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 61
+            },
+            {
+              "index": 62,
+              "instructions": [
+                "lda\t r30, [p0, dj6]",
+                "movxm\tdj6, #2252"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 62
+            },
+            {
+              "index": 63,
+              "instructions": [
+                "vshift\tx5, x4, x6, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 63
+            },
+            {
+              "index": 64,
+              "instructions": [
+                "vshift\tx7, x6, x4, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 64
+            },
+            {
+              "index": 65,
+              "instructions": [
+                "lda\t r31, [p0, dj6]",
+                "movxm\tdj6, #4552"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 65
+            },
+            {
+              "index": 66,
+              "instructions": [
+                "vsel.8\t x3, x3, x5, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 66
+            },
+            {
+              "index": 67,
+              "instructions": [
+                "lda\t r26, [p0, dj6]",
+                "movxm\tdj6, #4556"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 67
+            },
+            {
+              "index": 68,
+              "instructions": [
+                "lda\t r27, [p0, dj6]",
+                "movxm\tdj6, #6856"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 68
+            },
+            {
+              "index": 69,
+              "instructions": [
+                "vsel.8\t x10, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 69
+            },
+            {
+              "index": 70,
+              "instructions": [
+                "lda\t r24, [p0, dj6]",
+                "movxm\tdj6, #6860"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 70
+            },
+            {
+              "index": 71,
+              "instructions": [
+                "vshift\tx10, x4, x10, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 71
+            },
+            {
+              "index": 72,
+              "instructions": [
+                "lda\t r25, [p0, dj6]",
+                "movxm\tdj6, #9160"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 72
+            },
+            {
+              "index": 73,
+              "instructions": [
+                "vsel.8\t x7, x7, x10, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 73
+            },
+            {
+              "index": 74,
+              "instructions": [
+                "vsel.8\t x0, x11, x2, r29:r28"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 74
+            },
+            {
+              "index": 75,
+              "instructions": [
+                "vsel.8\t x1, x11, x2, r31:r30"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 75
+            },
+            {
+              "index": 76,
+              "instructions": [
+                "lda\t r30, [p0, dj6]",
+                "movxm\tdj6, #9164"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 76
+            },
+            {
+              "index": 77,
+              "instructions": [
+                "vshift\tx6, x4, x1, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 77
+            },
+            {
+              "index": 78,
+              "instructions": [
+                "vshift\tx10, x1, x4, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 78
+            },
+            {
+              "index": 79,
+              "instructions": [
+                "lda\t r31, [p0, dj6]",
+                "movxm\tdj6, #11464"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 79
+            },
+            {
+              "index": 80,
+              "instructions": [
+                "vsel.8\t x5, x0, x6, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 80
+            },
+            {
+              "index": 81,
+              "instructions": [
+                "vsel.8\t x0, x11, x2, r27:r26"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 81
+            },
+            {
+              "index": 82,
+              "instructions": [
+                "lda\t r28, [p0, dj6]",
+                "movxm\tdj6, #11468"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 82
+            },
+            {
+              "index": 83,
+              "instructions": [
+                "vshift\tx0, x4, x0, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 83
+            },
+            {
+              "index": 84,
+              "instructions": [
+                "lda\t r29, [p0, dj6]",
+                "movxm\tdj6, #2296"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 84
+            },
+            {
+              "index": 85,
+              "instructions": [
+                "vsel.8\t x1, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 85
+            },
+            {
+              "index": 86,
+              "instructions": [
+                "vsel.8\t x10, x10, x0, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 86
+            },
+            {
+              "index": 87,
+              "instructions": [
+                "lda\t r26, [p0, dj6]",
+                "movxm\tdj6, #2300"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 87
+            },
+            {
+              "index": 88,
+              "instructions": [
+                "vmov\tx0, bmll0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 88
+            },
+            {
+              "index": 89,
+              "instructions": [
+                "vshift\tx6, x4, x1, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 89
+            },
+            {
+              "index": 90,
+              "instructions": [
+                "vshift\tx1, x1, x4, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 90
+            },
+            {
+              "index": 91,
+              "instructions": [
+                "lda\t r27, [p0, dj6]",
+                "movxm\tdj6, #4600"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 1,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 91
+            },
+            {
+              "index": 92,
+              "instructions": [
+                "vsel.8\t x10, x10, x6, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 92
+            },
+            {
+              "index": 93,
+              "instructions": [
+                "lda\t r24, [p0, #-8]",
+                "vmov\tx0, bmll1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 2,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 93
+            },
+            {
+              "index": 94,
+              "instructions": [
+                "lda\t r25, [p0, #-4]",
+                "vst\t x0, [p1], #64",
+                "vsel.8\t x0, x11, x2, r31:r30"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 94
+            },
+            {
+              "index": 95,
+              "instructions": [
+                "vst\t x0, [p1], #64",
+                "vshift\tx6, x4, x0, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 95
+            },
+            {
+              "index": 96,
+              "instructions": [
+                "vshift\tx0, x0, x4, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 96
+            },
+            {
+              "index": 97,
+              "instructions": [
+                "vsel.8\t x1, x1, x6, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 97
+            },
+            {
+              "index": 98,
+              "instructions": [
+                "vmov\tx6, bmll2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 98
+            },
+            {
+              "index": 99,
+              "instructions": [
+                "lda\t r8, [p0, dj2]",
+                "vmov\tx6, bmll3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 2,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 99
+            },
+            {
+              "index": 100,
+              "instructions": [
+                "lda\t r9, [p0, dj3]",
+                "vst\t x6, [p1], #64",
+                "vsel.8\t x6, x11, x2, r29:r28"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 100
+            },
+            {
+              "index": 101,
+              "instructions": [
+                "lda\t r30, [p0, dj6]",
+                "vst\t x6, [p1], #64",
+                "vsel.8\t x9, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 101
+            },
+            {
+              "index": 102,
+              "instructions": [
+                "lda\t r31, [p0, dj7]",
+                "vst\t x9, [p1], #64",
+                "vshift\tx6, x4, x6, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 102
+            },
+            {
+              "index": 103,
+              "instructions": [
+                "vsel.8\t x0, x0, x6, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 103
+            },
+            {
+              "index": 104,
+              "instructions": [
+                "vsel.8\t x8, x11, x2, r27:r26"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 104
+            },
+            {
+              "index": 105,
+              "instructions": [
+                "lda\t r28, [p0, dj0]",
+                "vst\t x8, [p1], #64",
+                "vshift\tx6, x4, x8, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 105
+            },
+            {
+              "index": 106,
+              "instructions": [
+                "lda\t r29, [p0, dj1]",
+                "vshift\tx3, x8, x4, r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 106
+            },
+            {
+              "index": 107,
+              "instructions": [
+                "vst\t x3, [p1], #64",
+                "vsel.8\t x8, x11, x2, r9:r8"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 107
+            },
+            {
+              "index": 108,
+              "instructions": [
+                "vsel.8\t x9, x9, x6, r1:r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 108
+            },
+            {
+              "index": 109,
+              "instructions": [
+                "lda\t r24, [p0, dj4]",
+                "vsel.8\t x7, x11, x2, r31:r30"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 109
+            },
+            {
+              "index": 110,
+              "instructions": [
+                "lda\t r25, [p0, dj5]",
+                "vst\t x7, [p1], #64",
+                "vshift\tx7, x4, x7, r7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 110
+            },
+            {
+              "index": 111,
+              "instructions": [
+                "vsel.8\t x3, x3, x7, r3:r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 111
+            },
+            {
+              "index": 112,
+              "instructions": [
+                "vshift\tx7, x4, x8, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 112
+            },
+            {
+              "index": 113,
+              "instructions": [
+                "vst\t x5, [p1], #64",
+                "vsel.8\t x5, x11, x2, r29:r28"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 113
+            },
+            {
+              "index": 114,
+              "instructions": [
+                "vst\t x10, [p1], #64",
+                "vshift\tx1, x8, x4, r17"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 114
+            },
+            {
+              "index": 115,
+              "instructions": [
+                "vst\t x1, [p1], #64",
+                "vshift\tx10, x4, x5, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 115
+            },
+            {
+              "index": 116,
+              "instructions": [
+                "vshift\tx6, x5, x4, r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 116
+            },
+            {
+              "index": 117,
+              "instructions": [
+                "vsel.8\t x0, x11, x2, r25:r24"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 117
+            },
+            {
+              "index": 118,
+              "instructions": [
+                "vst\t x0, [p1], #64",
+                "vsel.8\t x6, x6, x7, r21:r20"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 118
+            },
+            {
+              "index": 119,
+              "instructions": [
+                "vsel.8\t x3, x3, x10, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 119
+            },
+            {
+              "index": 120,
+              "instructions": [
+                "vst\t x9, [p1], #64",
+                "vshift\tx0, x4, x0, r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 120
+            },
+            {
+              "index": 121,
+              "instructions": [
+                "vst\t x3, [p1], #64",
+                "vsel.8\t x1, x1, x0, r23:r22"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 121
+            },
+            {
+              "index": 122,
+              "instructions": [
+                "vst\t x6, [p1], #64"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 122
+            },
+            {
+              "index": 123,
+              "instructions": [
+                "nopa",
+                "paddb\t [p0], #192",
+                "vst\t x1, [p1], #64",
+                "nopxm",
+                "nopv"
+              ],
+              "nops": 3,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 123
+            }
+          ],
+          "function": "gqd_preph_9ee3fdbc",
+          "ii": 124,
+          "name": "gqd_preph_9ee3fdbc"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "vldb.4x16.hi\t wh9, wl5"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 0
+            },
+            {
+              "index": 1,
+              "instructions": [
+                "vldb.4x16.lo\t wl9, wl5"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 1
+            },
+            {
+              "index": 2,
+              "instructions": [
+                "vldb.4x16.lo\t wl3, wh5"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 2
+            },
+            {
+              "index": 3,
+              "instructions": [
+                "vldb.2d\t x11, [p0], d1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 3
+            },
+            {
+              "index": 4,
+              "instructions": [
+                "vldb.4x16.hi\t wh5, wh1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 4
+            },
+            {
+              "index": 5,
+              "instructions": [
+                "vldb.2d\t x8, [p1], d3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 5
+            },
+            {
+              "index": 6,
+              "instructions": [
+                "vldb.4x16.lo\t wl5, wh1",
+                "vshuffle\tx7, x7, x9, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 6
+            },
+            {
+              "index": 7,
+              "instructions": [
+                "vunpack\tx10, wl10, unpacksign0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 7
+            },
+            {
+              "index": 8,
+              "instructions": [
+                "vldb.4x16.hi\t wh9, wl1",
+                "vmov\tx4, bmll1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 8
+            },
+            {
+              "index": 9,
+              "instructions": [
+                "vldb.4x16.lo\t wl9, wl1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 9
+            },
+            {
+              "index": 10,
+              "instructions": [
+                "vunpack\tx3, wl3, unpacksign0",
+                "vmov\tx4, bmll2",
+                "vmul\tdm4, x11, x4,r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 10
+            },
+            {
+              "index": 11,
+              "instructions": [
+                "vunpack\tx1, wl7, unpacksign0",
+                "vshuffle\tx10, x8, x10, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 11
+            },
+            {
+              "index": 12,
+              "instructions": [
+                "mov\tr18, r2",
+                "vmac\tdm0, dm4, x8, x4,r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 12
+            },
+            {
+              "index": 13,
+              "instructions": [
+                "vunpack\tx8, wl8, unpacksign0",
+                "mov\tr19, r3"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 13
+            },
+            {
+              "index": 14,
+              "instructions": [
+                "vshuffle\tx3, x9, x3, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 14
+            },
+            {
+              "index": 15,
+              "instructions": [
+                "vaddsub.8\t x10, x0, x10, r7:r6"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 15
+            },
+            {
+              "index": 16,
+              "instructions": [
+                "vshuffle\tx8, x9, x5, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 16
+            },
+            {
+              "index": 17,
+              "instructions": [
+                "vaddsub.8\t x3, x0, x3, r17:r16"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 17
+            },
+            {
+              "index": 18,
+              "instructions": [
+                "vst\t x10, [p5, dj6]",
+                "vmov\tx7, bmll0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 18
+            },
+            {
+              "index": 19,
+              "instructions": [
+                "vadd.32\t x7, x2, x7"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 19
+            },
+            {
+              "index": 20,
+              "instructions": [
+                "vst\t x3, [p5, dj5]",
+                "vldb.2d\t wl3, [p2], d2",
+                "vmov\tx5, bmhl0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 20
+            },
+            {
+              "index": 21,
+              "instructions": [
+                "vldb.4x16.hi\t wh9, wh7",
+                "vmov\tx10, bmhh0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 21
+            },
+            {
+              "index": 22,
+              "instructions": [
+                "vldb.4x16.lo\t wl9, wh7",
+                "vadd.32\t x4, x2, x10"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 22
+            },
+            {
+              "index": 23,
+              "instructions": [
+                "vldb.4x16.hi\t wh7, wl7",
+                "vmov\tx11, bmlh0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 23
+            },
+            {
+              "index": 24,
+              "instructions": [
+                "vldb.4x16.hi\t wh10, wh4",
+                "vadd.32\t x5, x2, x5"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 24
+            },
+            {
+              "index": 25,
+              "instructions": [
+                "vldb.4x16.lo\t wl10, wh4",
+                "vaddsub.8\t x6, x0, x8, r5:r4"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 25
+            },
+            {
+              "index": 26,
+              "instructions": [
+                "vldb.4x16.hi\t wh8, wl4",
+                "vaddsub.8\t x4, x0, x1, r19:r18"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 26
+            },
+            {
+              "index": 27,
+              "instructions": [
+                "vldb.4x16.lo\t wl8, wl4",
+                "vadd.32\t x1, x2, x11"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 27
+            },
+            {
+              "index": 28,
+              "instructions": [
+                "vldb.4x16.lo\t wl7, wl7",
+                "vextract.64\t r3:r2, x3, #0, vaddsign1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 28
+            },
+            {
+              "index": 29,
+              "instructions": [
+                "vst\t x6, [p5, #64]",
+                "vextract.64\t r7:r6, x3, #3, vaddsign1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 29
+            },
+            {
+              "index": 30,
+              "instructions": [
+                "vst.2d\t x4, [p5], d0",
+                "vextract.64\t r17:r16, x3, #2, vaddsign1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 30
+            },
+            {
+              "index": 31,
+              "instructions": [
+                "nopa",
+                "vldb.4x16.hi\t wh3, wh5",
+                "nops",
+                "nopx",
+                "vextract.64\t r5:r4, x3, #1, vaddsign1",
+                "nopv"
+              ],
+              "nops": 4,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 31
+            }
+          ],
+          "function": "gqd_iq3sg_41a5616f",
+          "ii": 32,
+          "name": "gqd_iq3sg_41a5616f"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "vlda.2d\t wl11, [p1], d0",
+                "vldb.unpack\t x10, unpacksign0, [p0], #32",
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm4, [p2, sf, r26]",
+                "nopx",
+                "vadd.16\t x9, x3, x2",
+                "vmac.f\tdm4, dm1, y4, y2, r2"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 0
+            },
+            {
+              "index": 1,
+              "instructions": [
+                "nopa",
+                "vldb.unpack\t x3, unpacksign0, [p0], #32",
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "nopxm",
+                "nopv"
+              ],
+              "nops": 3,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 1
+            },
+            {
+              "index": 2,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm2, [p2, sf, r26]",
+                "nopx",
+                "vmac.f\tdm0, dm0, y4, y3, r2"
+              ],
+              "nops": 1,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 2
+            },
+            {
+              "index": 3,
+              "instructions": [
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "vadd.16\t x10, x6, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 3
+            },
+            {
+              "index": 4,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm3, [p2, sf, r26]",
+                "vldb.unpack\t x11, unpacksign0, [p0], #32",
+                "vadd.16\t x11, x7, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 4
+            },
+            {
+              "index": 5,
+              "instructions": [
+                "vst.flush.512.conv\t [p2, sf, r26]"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 5
+            },
+            {
+              "index": 6,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm4, [p2, sf, r26]",
+                "vmac.f\tdm1, dm1, y5, y2, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 6
+            },
+            {
+              "index": 7,
+              "instructions": [
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "vldb.unpack\t x10, unpacksign0, [p0], #32",
+                "vextbcst.128\t x8, x11, #0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 7
+            },
+            {
+              "index": 8,
+              "instructions": [
+                "vldb.unpack\t x3, unpacksign0, [p0], #32",
+                "vshuffle\tx6, x8, x8, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 8
+            },
+            {
+              "index": 9,
+              "instructions": [
+                "vldb.unpack\t x11, unpacksign0, [p0], #32",
+                "vshuffle\tx7, x8, x8, r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 9
+            },
+            {
+              "index": 10,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm0, [p2, sf, r26]",
+                "vldb.unpack\t x10, unpacksign0, [p0], #32",
+                "vextbcst.128\t x9, x11, #1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 10
+            },
+            {
+              "index": 11,
+              "instructions": [
+                "vldb.unpack\t x3, unpacksign0, [p0], #32",
+                "vshuffle\tx4, x9, x9, r0",
+                "vmul.f\tdm0, y3, y0, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 11
+            },
+            {
+              "index": 12,
+              "instructions": [
+                "vldb.unpack\t x11, unpacksign0, [p0], #32",
+                "vshuffle\tx5, x9, x9, r1"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 12
+            },
+            {
+              "index": 13,
+              "instructions": [
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "vldb.unpack\t x10, unpacksign0, [p0], #32",
+                "vadd.16\t x8, x10, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 13
+            },
+            {
+              "index": 14,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm1, [p2, sf, r26]",
+                "vldb.unpack\t x3, unpacksign0, [p0], #32",
+                "vadd.16\t x9, x3, x2",
+                "vmul.f\tdm1, y2, y0, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 14
+            },
+            {
+              "index": 15,
+              "instructions": [
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "vldb.unpack\t x11, unpacksign0, [p0], #32",
+                "vadd.16\t x8, x11, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 15
+            },
+            {
+              "index": 16,
+              "instructions": [
+                "vldb.unpack\t x10, unpacksign0, [p0], #32",
+                "vadd.16\t x9, x10, x2",
+                "vmac.f\tdm2, dm0, y4, y3, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 16
+            },
+            {
+              "index": 17,
+              "instructions": [
+                "vldb.unpack\t x3, unpacksign0, [p0], #32",
+                "vadd.16\t x8, x3, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 17
+            },
+            {
+              "index": 18,
+              "instructions": [
+                "vadd.16\t x9, x11, x2",
+                "vmac.f\tdm3, dm1, y4, y2, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 18
+            },
+            {
+              "index": 19,
+              "instructions": [
+                "vadd.16\t x8, x10, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 19
+            },
+            {
+              "index": 20,
+              "instructions": [
+                "vadd.16\t x9, x3, x2",
+                "vmac.f\tdm4, dm0, y4, y3, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 20
+            },
+            {
+              "index": 21,
+              "instructions": [
+                "vadd.16\t x8, x11, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 0
+              },
+              "stage": 21
+            },
+            {
+              "index": 22,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm2, [p2, sf, r26]",
+                "vldb.unpack\t x6, unpacksign0, [p0], #32",
+                "vadd.16\t x9, x10, x2",
+                "vmac.f\tdm2, dm1, y4, y2, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 22
+            },
+            {
+              "index": 23,
+              "instructions": [
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "vldb.unpack\t x7, unpacksign0, [p0], #32",
+                "vadd.16\t x8, x3, x2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 23
+            },
+            {
+              "index": 24,
+              "instructions": [
+                "vst.push.576.conv.bfp16ebs8.fp32\t dm3, [p2, sf, r26]",
+                "vadd.16\t x9, x11, x2",
+                "vmac.f\tdm3, dm0, y4, y3, r2"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 24
+            },
+            {
+              "index": 25,
+              "instructions": [
+                "nopa",
+                "nopb",
+                "vst.flush.512.conv\t [p2, sf, r26]",
+                "nopx",
+                "vadd.16\t x8, x10, x2",
+                "nopv"
+              ],
+              "nops": 4,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 1,
+                "wm": 1
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 25
+            }
+          ],
+          "function": "gqd_iq3s_e7549aaf",
+          "ii": 26,
+          "name": "gqd_iq3s_e7549aaf"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "nopa",
+                "vldb.3d.128\t wh2, [p0], d0",
+                "vst.128\t wh2, [p1], #16",
+                "nopxm",
+                "nopv"
+              ],
+              "nops": 3,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 1,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 0
+              },
+              "stage": 0
+            }
+          ],
+          "function": "gqd_pack_63529334",
+          "ii": 1,
+          "name": "gqd_pack_63529334"
+        },
+        {
+          "bundles": [
+            {
+              "index": 0,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cmh1, [p5, #64]",
+                "nopb",
+                "nops",
+                "or\t r25, r1, r1",
+                "mov\tr24, r1",
+                "vmac.f\tdm0, dm1, ex9, ex11, r0"
+              ],
+              "nops": 2,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 1,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 0
+            },
+            {
+              "index": 1,
+              "instructions": [
+                "vlda.fill.512\t [p0, lf0, r24]",
+                "vldb.fill.512\t [p1, lf1, r25]",
+                "vmac.f\tdm3, dm3, ex8, ex11, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 1
+            },
+            {
+              "index": 2,
+              "instructions": [
+                "vlda.pop.576\t ex1, [p0, lf0, r24]",
+                "vldb.pop.576\t ex8, [p1, lf1, r25]",
+                "vmac.f\tdm0, dm3, ex9, ex1, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 2
+            },
+            {
+              "index": 3,
+              "instructions": [
+                "vlda.pop.576\t ex11, [p0, lf0, r24]",
+                "vldb.pop.576\t ex10, [p1, lf1, r25]",
+                "vmac.f\tdm3, dm1, ex8, ex1, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 3
+            },
+            {
+              "index": 4,
+              "instructions": [
+                "vlda.pop.576\t ex9, [p0, lf0, r24]",
+                "vldb.pop.576\t ex2, [p1, lf1, r25]",
+                "vmac.f\tdm3, dm0, ex2, ex3, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 4
+            },
+            {
+              "index": 5,
+              "instructions": [
+                "vlda.pop.576\t ex0, [p0, lf0, r24]",
+                "vldb.pop.576\t ex7, [p1, lf1, r25]",
+                "vmac.f\tdm0, dm3, ex10, ex3, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 5
+            },
+            {
+              "index": 6,
+              "instructions": [
+                "vlda.2d.conv.fp32.bf16\t cml1, [p3], d2",
+                "vldb.pop.576\t ex3, [p1, lf1, r25]",
+                "vmac.f\tdm3, dm3, ex10, ex0, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 6
+            },
+            {
+              "index": 7,
+              "instructions": [
+                "vlda.pop.576\t ex1, [p0, lf0, r24]",
+                "vldb.pop.576\t ex5, [p1, lf1, r25]",
+                "vmac.f\tdm0, dm0, ex2, ex0, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 7
+            },
+            {
+              "index": 8,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cml2, [p5, #128]",
+                "vldb.pop.576\t ex4, [p1, lf1, r25]",
+                "vmac.f\tdm1, dm3, ex6, ex5, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 8
+            },
+            {
+              "index": 9,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cmh2, [p5, #192]",
+                "vldb.pop.576\t ex8, [p1, lf1, r25]",
+                "padds\t [p5], m4",
+                "vmac.f\tdm3, dm0, ex7, ex5, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 9
+            },
+            {
+              "index": 10,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cml2, [p5], #64",
+                "vldb.fill.512\t [p1, lf1, r25]",
+                "vmac.f\tdm0, dm1, ex1, ex8, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 10
+            },
+            {
+              "index": 11,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cmh2, [p5], #64",
+                "vldb.pop.576\t ex10, [p1, lf1, r25]",
+                "vmac.f\tdm3, dm3, ex7, ex4, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 11
+            },
+            {
+              "index": 12,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cml2, [p5, #0]",
+                "vldb.pop.576\t ex6, [p1, lf1, r25]",
+                "vmac.f\tdm0, dm0, ex6, ex4, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 12
+            },
+            {
+              "index": 13,
+              "instructions": [
+                "vlda.conv.fp32.bf16\t cmh2, [p5, #64]",
+                "vldb.pop.576\t ex11, [p1, lf1, r25]",
+                "mov\tp5, p3",
+                "vmac.f\tdm3, dm2, ex1, ex10, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 1,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 1,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 13
+            },
+            {
+              "index": 14,
+              "instructions": [
+                "vlda.pop.576\t ex0, [p0, lf0, r24]",
+                "vldb.pop.576\t ex1, [p1, lf1, r25]",
+                "vmac.f\tdm3, dm0, ex9, ex2, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 14
+            },
+            {
+              "index": 15,
+              "instructions": [
+                "vlda.pop.576\t ex7, [p0, lf0, r24]",
+                "vldb.pop.576\t ex3, [p1, lf1, r25]",
+                "vst.2d.conv.bf16.fp32\t cml3, [p4], d1",
+                "vmac.f\tdm2, dm2, ex11, ex8, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 15
+            },
+            {
+              "index": 16,
+              "instructions": [
+                "vlda.pop.576\t ex9, [p0, lf0, r24]",
+                "vldb.pop.576\t ex0, [p1, lf1, r25]",
+                "vst.conv.bf16.fp32\t cmh3, [p2, #64]",
+                "vmac.f\tdm1, dm3, ex9, ex7, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 16
+            },
+            {
+              "index": 17,
+              "instructions": [
+                "vlda.fill.512\t [p0, lf0, r24]",
+                "vldb.pop.576\t ex5, [p1, lf1, r25]",
+                "vst.conv.bf16.fp32\t cml3, [p2, #128]",
+                "vmac.f\tdm3, dm2, ex11, ex10, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 17
+            },
+            {
+              "index": 18,
+              "instructions": [
+                "vlda.pop.576\t ex2, [p0, lf0, r24]",
+                "vldb.pop.576\t ex4, [p1, lf1, r25]",
+                "vst.conv.bf16.fp32\t cmh3, [p2, #192]",
+                "vmac.f\tdm3, dm2, ex0, ex2, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 1,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 1,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 18
+            },
+            {
+              "index": 19,
+              "instructions": [
+                "vlda.pop.576\t ex7, [p0, lf0, r24]",
+                "padds\t [p2], m4",
+                "vmac.f\tdm1, dm3, ex1, ex3, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 19
+            },
+            {
+              "index": 20,
+              "instructions": [
+                "vlda.pop.576\t ex8, [p0, lf0, r24]",
+                "vst.conv.bf16.fp32\t cml1, [p2], #64",
+                "vmac.f\tdm3, dm3, ex0, ex7, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 20
+            },
+            {
+              "index": 21,
+              "instructions": [
+                "vlda.pop.576\t ex9, [p0, lf0, r24]",
+                "vst.conv.bf16.fp32\t cmh1, [p2], #64",
+                "vmac.f\tdm3, dm1, ex1, ex5, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 21
+            },
+            {
+              "index": 22,
+              "instructions": [
+                "vlda.pop.576\t ex10, [p0, lf0, r24]",
+                "vst.conv.bf16.fp32\t cml0, [p2, #0]",
+                "vmac.f\tdm1, dm3, ex0, ex3, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 22
+            },
+            {
+              "index": 23,
+              "instructions": [
+                "vlda.pop.576\t ex2, [p0, lf0, r24]",
+                "padds.2d\t [p1], d3",
+                "vmac.f\tdm1, dm3, ex0, ex5, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 23
+            },
+            {
+              "index": 24,
+              "instructions": [
+                "vlda.pop.576\t ex7, [p0, lf0, r24]",
+                "vst.conv.bf16.fp32\t cmh0, [p2, #64]",
+                "mov\tp2, p4",
+                "vmac.f\tdm3, dm1, ex7, ex4, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 1,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 24
+            },
+            {
+              "index": 25,
+              "instructions": [
+                "vlda.pop.576\t ex6, [p0, lf0, r24]",
+                "vmac.f\tdm1, dm1, ex9, ex4, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 1,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 1,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 1,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 25
+            },
+            {
+              "index": 26,
+              "instructions": [
+                "padds.2d\t [p0], d0",
+                "vmac.f\tdm1, dm3, ex7, ex8, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 1,
+                "vec": 1
+              },
+              "stage": 26
+            },
+            {
+              "index": 27,
+              "instructions": [
+                "vmac.f\tdm3, dm1, ex9, ex8, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 27
+            },
+            {
+              "index": 28,
+              "instructions": [
+                "vmac.f\tdm1, dm1, ex7, ex10, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 28
+            },
+            {
+              "index": 29,
+              "instructions": [
+                "vmac.f\tdm3, dm3, ex2, ex10, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 29
+            },
+            {
+              "index": 30,
+              "instructions": [
+                "vmac.f\tdm1, dm1, ex2, ex6, r0"
+              ],
+              "nops": 0,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 30
+            },
+            {
+              "index": 31,
+              "instructions": [
+                "nopa",
+                "nopb",
+                "nops",
+                "nopxm",
+                "vmac.f\tdm3, dm3, ex7, ex6, r0"
+              ],
+              "nops": 4,
+              "ports": {
+                "ada": 0,
+                "dwm": 0,
+                "lck": 0,
+                "qrs": 0,
+                "qwa": 0,
+                "qwb": 0,
+                "rm": 0,
+                "wm": 0
+              },
+              "slots": {
+                "alu": 0,
+                "lda": 0,
+                "ldb": 0,
+                "lng": 0,
+                "mv": 0,
+                "st": 0,
+                "vec": 1
+              },
+              "stage": 31
+            }
+          ],
+          "function": "gqd_mm_f97b9f1a",
+          "ii": 32,
+          "name": "gqd_mm_f97b9f1a"
+        }
+      ],
+      "slot_order": [
+        "lda",
+        "ldb",
+        "st",
+        "vec",
+        "mv",
+        "alu",
+        "lng"
+      ]
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "8 loop(s)",
+    "title": "VLIW bundle sequence",
+    "units": {}
   }
 };
 
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "b980ebe6ba1858f6255198da1f3acfd0c7b8b7dddd254ed0ecef7cbec2775c6a",
-  "datasets": 19,
+  "digest": "0f9ca441e2cc6826b19bbbf7b14e769175b59c76d10340029b7ef12a483ebc4d",
+  "datasets": 20,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -150537,6 +160969,11 @@ window.XDNA_VIZ_BUILD = {
       "name": "gelu_bundles.viz.json",
       "bytes": 12186,
       "sha256": "cc0f23f6e82f2573b26fe35af86b3a272d7c1810a41ddf1d0e9d29a4515c9cde"
+    },
+    {
+      "name": "model_bundles.viz.json",
+      "bytes": 241372,
+      "sha256": "0bd08b2bdd4d6cbe6d945d63387631366ae6adfdd034fb81cdbff89bbdd38a5c"
     },
     {
       "name": "pmode.viz.json",
