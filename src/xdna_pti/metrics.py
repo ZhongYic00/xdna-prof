@@ -205,9 +205,14 @@ def parse_chrome(path: str | Path) -> dict:
             name = tile_names.get(pid, f"pid{pid}")
             m = _TILE_RE.search(name)
             tile = [int(m.group(1)), int(m.group(2))] if m else None
+            module = _module_of(p)
+            for prefix in ("core", "mem", "mt", "sh"):
+                if label.startswith(prefix + ":"):
+                    module, label = prefix, label[len(prefix) + 1:]
+                    break
             counters.append({
                 "tile": tile,
-                "module": _module_of(p),
+                "module": module,
                 "counter": label,
                 "ts_us": float(e["ts"]),
                 "value": int(e["args"]["value"]),

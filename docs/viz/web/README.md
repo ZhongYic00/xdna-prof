@@ -204,7 +204,7 @@ hashes). Rebuilding from unchanged JSON is byte-identical.
 ## Verify
 
 ```bash
-cd /home/zyc/Github/xdna-prof
+cd /path/to/xdna-prof
 python3 docs/viz/web/build.py
 node --check docs/viz/web/core.js
 for f in docs/viz/web/renderers/*.js docs/viz/web/app.js; do node --check "$f"; done
@@ -215,7 +215,7 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web15-overview.png
+  "file://$PWD/docs/viz/web/index.html" /tmp/viz/web15-overview.png
 # per-tab screenshots: /tmp/viz/web15-{overview,trace,model-trace,vliw,host-power,data}.png
 ```
 

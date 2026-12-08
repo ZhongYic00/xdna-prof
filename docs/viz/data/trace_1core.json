@@ -96072,6 +96072,7 @@
       "windows": 0.8992
     }
   ],
+  "dispatch_source": "cycle_gap",
   "env": {
     "config": {
       "tiles": "all"
@@ -96108,6 +96109,32 @@
       "submit_ns": 294283959856250,
       "wall_ns": 194374,
       "warmup": false,
+      "windows": 64
+    }
+  ],
+  "kernels": [
+    {
+      "dispatch": 0,
+      "max_cycles": 336.0,
+      "mean_cycles": 333.8,
+      "median_cycles": 333.5,
+      "min_cycles": 329.0,
+      "tiles": [
+        "2,0"
+      ],
+      "total_cycles": 21366.0,
+      "windows": 64
+    },
+    {
+      "dispatch": 1,
+      "max_cycles": 336.0,
+      "mean_cycles": 333.8,
+      "median_cycles": 333.5,
+      "min_cycles": 329.0,
+      "tiles": [
+        "2,0"
+      ],
+      "total_cycles": 21366.0,
       "windows": 64
     }
   ],
@@ -96720,8 +96747,7 @@
   "mode": "trace",
   "run": {
     "command": [
-      "gelu",
-      "1-core"
+      "gelu-fixture"
     ],
     "out_dir": "/tmp/viz/trace_meta2",
     "returncode": 0,
@@ -98290,6 +98316,10 @@
     }
   ],
   "warnings": [
+    {
+      "code": "W_DISPATCH_GUESS",
+      "detail": "dispatches were split by cycle gaps: the trace buffer filled up or the run header has no per-dispatch byte counts, so per-dispatch rows are approximate"
+    },
     {
       "code": "I_CLOCK_ANCHOR",
       "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 647.7 us (sync), not clock error"

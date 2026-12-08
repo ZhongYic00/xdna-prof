@@ -7,7 +7,7 @@
       "sha256": "a90ac74ca85a05492b4a24708c2832a4d8534ede7486a14f371055874744e920"
     },
     "source": {
-      "path": "/home/zyc/.cache/artlite/tc-12b389d65ff5/fused_88bf3ccd3f81ed86/kernel.cc",
+      "path": "kernel.cc",
       "sha256": "b9dcf2dfc2ace73886e91878bc8abf1eebd9f8ba5b4fc3478cc4d02f5ea54286"
     },
     "tool": "xdna-sched/0.1.0",

@@ -2,7 +2,7 @@
 
 Compares two build/RTC directories by **content hash** over text artifacts.
 ELF files are excluded by default: aiecc embeds a random XRT UUID, so
-byte-identical ELF comparison is not a valid criterion (see AGENTS.md).
+byte-identical ELF comparison is not a valid criterion (see the project documentation).
 """
 
 from __future__ import annotations

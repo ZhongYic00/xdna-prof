@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the measured artifacts as ``xdna.viz/v1`` JSON for a JS teammate.
+"""Export the measured artifacts as ``xdna.viz/v1`` JSON for the web dashboard.
 
 Reads the raw reports/TSV produced by the verification runs, writes one file per
 chart under docs/viz/data/ (plus a copy of the schema).  No renderer here.

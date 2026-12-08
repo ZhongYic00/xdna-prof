@@ -3,11 +3,15 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONT = "/home/zyc/.local/share/fonts/MiSans/MiSans-Regular.ttf"
+_FONTS = [os.environ.get("XDNA_DASHBOARD_FONT", ""),
+          "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+          "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"]
+FONT = next((f for f in _FONTS if f and os.path.exists(f)), None)
 BG = (248, 248, 248)
 FG = (28, 28, 28)
 MUT = (110, 110, 110)
@@ -27,6 +31,8 @@ PANELS = [
 
 
 def font(size: int) -> ImageFont.FreeTypeFont:
+    if FONT is None:
+        return ImageFont.load_default()
     return ImageFont.truetype(FONT, size)
 
 
