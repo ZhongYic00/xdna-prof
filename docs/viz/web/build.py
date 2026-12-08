@@ -39,6 +39,7 @@ ORDER = (
     "trace_1core_host",
     "trace_1core_flame",
     "gelu_bundles",
+    "model_bundles",
     "trace_1core_diagnostics",
     "trace_1core_launches",
     "trace_1core_lanes",

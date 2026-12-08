@@ -267,6 +267,18 @@
             (rawUnit === "us" ? row("span", formatTime(iv.value, rawUnit)) : row("cycles", cycles(iv.value))) +
             row("dispatch", dispatchText) +
             "</table>";
+          if (rawUnit === "us") {
+            var hs = null;
+            for (var hi = 0; hi < hostStats.length; hi += 1) {
+              var hd = labelDispatch ? Number(labelDispatch[1]) : null;
+              if (hd != null && Number(hostStats[hi].dispatch) === hd) { hs = hostStats[hi]; break; }
+            }
+            out += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #e2e8f0;color:#475569;font-size:11px;max-width:315px">' +
+              "host tax = wall − fdinfo device busy" +
+              (hs ? " · " + num(hs.wall_us, 3) + " = " + num(hs.busy_us, 3) + " + " + num(hs.tax_us, 3) + " µs" : "") +
+              (hs && hs.warmup ? " · warmup includes context/PDI setup" : "") +
+              "</div>";
+          }
           if (suspect) {
             out += '<div style="margin-top:7px;padding-top:7px;border-top:1px solid #f0d2d2;color:#c84646;font-size:11.5px;max-width:300px">' +
               (iv.id && iv.id.indexOf("g") === 0 ? "Host gap — host work between dispatches, not device time." : "Dropped marker — width is not kernel time.") +

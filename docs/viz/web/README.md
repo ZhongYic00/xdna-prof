@@ -7,14 +7,15 @@ Double-click `index.html` (a `file://` URL) and the page works.
 
 ```
 docs/viz/web/
-├── index.html                  # header, diagnostics, 14-section nav, chart cards
-├── data.js                     # GENERATED: window.XDNA_VIZ = <18 datasets> (~4.3 MB)
+├── index.html                  # header, diagnostics, 16-section nav, chart cards
+├── data.js                     # GENERATED: window.XDNA_VIZ = <20 datasets> (~4.3 MB)
 ├── core.js                     # shared state/utilities/registry/dispatch bus
 ├── app.js                      # bootstrap: render loop, data table, chrome/status
 ├── renderers/                  # one module per kind / specialized view
 │   ├── timeline.js             # flat trace + host-vs-device
 │   ├── hierarchy.js            # collapsible dispatch → tile → class tree
 │   ├── flame.js                # d3-flame-graph
+│   ├── bundles.js              # GELU + Qwen3-0.6B model bundle tables
 │   ├── bars.js                 # generic bars + vliw/coverage/pmode/bubble
 │   ├── sol.js                  # speed of light
 │   ├── roofline.js             # roofline point + ceilings
@@ -31,9 +32,10 @@ docs/viz/web/
 └── vendor/                     # local ECharts/d3/d3-flame-graph + licenses
 ```
 
-`docs/viz/data/` currently has **18 `*.viz.json`** exports; `build.py`
-embeds those 18 as `window.XDNA_VIZ`. The raw `trace_1core.json` and
-`gelu_sched.json` are inputs/artifacts, not `xdna.viz` datasets.
+`docs/viz/data/` currently has **20 `*.viz.json`** exports; `build.py`
+embeds those 20 as `window.XDNA_VIZ`. The raw `trace_1core.json`,
+`gelu_sched.json` and `gelu_bundles_sched.json` are inputs/artifacts, not
+`xdna.viz` datasets.
 
 ## Open the page
 
@@ -49,25 +51,33 @@ No server. A browser with `file://` + classic `<script>` support is enough
 |---|---|---|
 | 01 Timeline | `trace_1core_timeline.viz.json` | ECharts `custom` floating bars, one row per track |
 | 02 Hierarchy | `trace_1core_hierarchy.viz.json` | indented collapsible tree rows, dispatch → tile → windows/DMA/vector/stalls |
-| 03 Host vs device | `trace_1core_host.viz.json` (kind `timeline`, x in **µs**) | host submit→return vs device windows; stat cards show wall / fdinfo busy / host tax / device window, and follow the active dispatch (d0 660.8 µs wall, tax 473.8, warmup; d1 194.4 / 126.0) |
+| 03 Host vs device | `trace_1core_host.viz.json` (kind `timeline`, x in **µs**) | wall / fdinfo device busy / host tax / device window cards per active dispatch; d0 warmup |
 | 04 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
-| 04b VLIW bundles | `gelu_bundles.viz.json` (kind `bundle_table`) | per-loop bundle table: `stage = index % II`, slot columns (`lda ldb st vec mv alu lng`), nops, post-RA instruction text |
-| 05 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + 512-cycle sampled lanes; row click syncs dispatch |
-| 06 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
-| 07 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
-| 08 Estimated bandwidth | `trace_1core_bandwidth.viz.json` (kind `lanes`) | estimated GB/s line/area; dashed 14.48 GB/s reference peak |
-| 09 Latency hiding | `trace_1core_activity_timeline.viz.json` + `trace_1core_overlap.viz.json` | custom multi-row timeline + overlap bars |
-| 10 Bubble budget | `bubble.viz.json` | stacked bars, static cycle budget |
-| 11 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
-| 12 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
-| 13 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
-| 14 Data | build manifest | dataset table (19 datasets), source SHA-256, versions |
+| 05 VLIW bundles | `gelu_bundles.viz.json` (kind `bundle_table`) | per-loop GELU bundle table: stage, slot columns, NOPs, post-RA asm |
+| 06 Model bundles | `model_bundles.viz.json` (kind `bundle_table`) | 8-loop Qwen3-0.6B Q4_1 fused-kernel TOC + bundle/instruction table; model profiling status card |
+| 07 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + 512-cycle sampled lanes; row click syncs dispatch |
+| 08 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
+| 09 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
+| 10 Estimated bandwidth | `trace_1core_bandwidth.viz.json` (kind `lanes`) | estimated GB/s line/area; dashed 14.48 GB/s reference peak |
+| 11 Latency hiding | `trace_1core_activity_timeline.viz.json` + `trace_1core_overlap.viz.json` | custom multi-row timeline + overlap bars |
+| 12 Bubble budget | `bubble.viz.json` | stacked bars, static cycle budget |
+| 13 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
+| 14 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
+| 15 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
+| 16 Data | build manifest | dataset table (20 datasets), source SHA-256, versions |
 
-`gelu_bundles.viz.json` comes from `xdna-sched schedule --bundles`: the VLIW
-bundle sequence is **static post-RA assembly**, not a runtime PC trace, and the
-nop variants are slot fillers. It is the "see the instruction sequence and
-annotate it" view; dynamic per-instruction annotation needs PC sampling
-(`TraceMode.EventPC`) and a PC→bundle map, which is not implemented.
+**Bundle tables** (`gelu_bundles`, `model_bundles`) are **static post-RA
+assembly**, not runtime PC traces. Loop names are shown as exported; model
+names are mangled `gqd_*` dequant/GEMV stages. The renderer draws rows =
+bundles, columns = slots (`lda ldb st vec mv alu lng`), cell intensity = ops,
+and the per-bundle instruction list with `nopa/nopb/nops/nopx/nopv…` muted.
+Only the selected loop is rendered; the model section has an 8-loop
+table-of-contents with II and bundle count, so the 124-bundle loop is never
+rendered together with the other seven.
+
+**Model profiling status** (hardcoded measured note in the model bundles
+section, Qwen3-0.6B Q4_1): counters ✅ `samples=4 metrics=192`, phases ✅,
+static bundles ✅, trace ❌ (`full-ELF can’t take trace lowering`).
 
 A **diagnostics panel** sits under the header:
 `trace_1core_diagnostics.viz.json` (kind `diagnostics`) renders warn/info badges
@@ -77,33 +87,28 @@ header chip.
 ### Units / conventions
 
 - Timeline, hierarchy, flame and activity timelines are **ns**; the host/device
-  timeline is **µs** (the payload says `units.x = "us"`). Axes convert ns to
-  µs/ms at render time; host tooltips show µs and ms. Histogram x is cycles;
-  readback y is µs.
+  timeline is **µs** (`units.x = "us"`). Axes convert ns to µs/ms at render time;
+  host tooltips show µs and ms. Histogram x is cycles; readback y is µs.
 - `category: "suspect"` intervals are red/hatched; their width is not kernel
-  time. In the host view, the suspect row is specifically **host gap** between
-  dispatches.
-- **Host vs device:** host dispatch is `perf_counter` submit→return (the first
-  call includes context/PDI setup, and the span includes device wait, not only
-  host tax; output sync is outside it). Device windows is first→last kernel
-  window. Dispatch 0 is
-  **1,115.9 µs host vs 13.1 µs device** (~85×), dispatch 1 is 121.5 µs host
-  and the gap is 348.9 µs. Host is the bottleneck, not the NPU.
-- **Estimated bandwidth:** derived as `2048 B/call × windows / time`; it is
-  **logical traffic, NOT measured DRAM bandwidth**. The dashed line is the
-  14.48 GB/s reference peak (8 B/cyc × 1 channel at 1.81 GHz). Estimated max
-  is ~11.10 GB/s for dispatch 0.
-- **Hierarchy** labels are mlir-aie **trace packet ids**, not physical tile
-  coordinates. Group rows have no bars. The tree coalesces sub-pixel gaps
-  (≤4 ns) for ECharts performance (12,120 intervals → 2,732 drawn);
-  exact intervals remain in the latency/activity view.
-- **Launches:** clicking a row selects the active dispatch and synchronizes
-  the timeline zoom, host timeline, metric lanes and estimated-bandwidth panel.
-  `window.XDNA_VIZ_ACTIVE_DISPATCH` exposes the selection.
+  time. In the host view the suspect row is **host gap** between dispatches.
+- **Host vs device:** host wall is `perf_counter` submit→dispatch return;
+  **host tax = wall − fdinfo device busy**. Dispatch 0 is warmup and includes
+  context/PDI setup: wall 660.840 µs = busy 187.045 + tax 473.795; dispatch 1:
+  wall 194.374 = busy 68.408 + tax 125.966. Stat cards and callout follow the
+  active dispatch; the warmup badge appears only for d0.
+- **Estimated bandwidth:** derived from `2048 B/call × windows / time`; it is
+  **logical traffic, NOT measured DRAM bandwidth**. Dashed reference is
+  14.48 GB/s; estimated max ~11.10 GB/s for dispatch 0.
+- **Hierarchy:** labels are mlir-aie trace packet ids, not physical tiles. Group
+  rows have no bars; the tree coalesces ≤4 ns gaps for ECharts performance
+  (12,121 intervals → 2,733 drawn), exact intervals remain in the
+  latency/activity view.
+- **Launches:** row click selects the active dispatch and synchronizes the
+  timeline zoom, host cards/timeline, metric lanes and estimated-bandwidth panel.
+  `window.XDNA_VIZ_ACTIVE_DISPATCH` exposes the selection. Bundle tables are
+  static and unaffected by the dispatch switch.
 - **Metric lanes:** 512-cycle busy fractions, not hardware counters.
-- Flame frames carry `meta.cycles` / `meta.suspect`; suspect frames are red.
-- **Roofline / SOL** use export values; `distance` is `roof / achieved`, not
-  an absolute gap.
+- **Roofline / SOL** use export values; `distance` is `roof / achieved`.
 
 ## Renderer architecture / how to add a renderer
 
@@ -118,11 +123,16 @@ Renderers are classic scripts loaded before `app.js`; no modules, no bundler.
 - Renderers use `XDNA_APP.mountECharts(...)`, `statCard`, `noteBlock`,
   `setText`, etc.; active-dispatch listeners use
   `XDNA_APP.onActiveDispatch(fn)`.
+- `renderers/bundles.js` is intentionally shared: it registers kind
+  `bundle_table` for `gelu_bundles`, then registers `model_bundles` via
+  `registerDataset` with different DOM ids. No second file is needed when the
+  data shape is the same.
 
 To add one:
 
 1. Put `docs/viz/data/<stem>.viz.json` in place and run `build.py`.
-2. Create `renderers/<name>.js` and register it:
+2. Create `renderers/<name>.js` (or register the new stem in an existing
+   same-shape renderer) and register it:
    ```js
    (function (X) {
      "use strict";
@@ -145,12 +155,12 @@ python3 docs/viz/web/build.py            # writes docs/viz/web/data.js
 python3 docs/viz/web/build.py --check    # validate inputs only, write nothing
 ```
 
-The script globs `docs/viz/data/*.viz.json` (currently **18**), validates the
+The script globs `docs/viz/data/*.viz.json` (currently **20**), validates the
 `xdna.viz/v1` envelope and per-kind payloads (`timeline`, `flame`, `bars`,
-`line`, `histogram`, `roofline`, `diagnostics`, `table`, `lanes`), assigns
-`window.XDNA_VIZ` keyed by file stem and adds a deterministic
-`window.XDNA_VIZ_BUILD` manifest (SHA-256 digest + per-file hashes). Rebuilding
-from unchanged JSON is byte-identical.
+`line`, `histogram`, `roofline`, `diagnostics`, `table`, `lanes`,
+`bundle_table`), assigns `window.XDNA_VIZ` keyed by file stem and adds a
+deterministic `window.XDNA_VIZ_BUILD` manifest (SHA-256 digest + per-file
+hashes). Rebuilding from unchanged JSON is byte-identical.
 
 ## Verify
 
@@ -166,13 +176,13 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web8.png
+  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web11.png
 ```
 
 Expected `window.XDNA_VIZ_STATUS`:
 
 ```json
-{"ok": true, "datasets": 18, "expectedDatasets": 18, "charts": 17,
+{"ok": true, "datasets": 20, "expectedDatasets": 20, "charts": 17,
  "canvases": 18, "flameSvgs": 1, "errors": [],
  "activeDispatch": 0, "lanesSeries": 5, "bandwidthSeries": 1,
  "diagnostics": {"info": 1, "warn": 1, "error": 0}}
@@ -180,7 +190,8 @@ Expected `window.XDNA_VIZ_STATUS`:
 
 **17 charts:** timeline, hierarchy, host/device, flame, metric lanes, estimated
 bandwidth, SOL, roofline, activity, overlap, bubble, 2 `pmode` panels, vliw,
-coverage, readback, histogram. Launch table + diagnostics are HTML.
+coverage, readback, histogram. Both bundle tables + launch table + diagnostics
+are HTML, so the chart count is unchanged by the model bundle addition.
 **18 canvases** because the dense activity custom series uses three canvas
 layers. Request log has **zero** non-`file:` URLs.
 
