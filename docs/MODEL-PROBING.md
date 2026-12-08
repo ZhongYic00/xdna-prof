@@ -42,9 +42,23 @@ error: no S2MM channels available on shim tile at column 0
 原因不是代码：**0.6B decode 的设计把 shim S2MM 通道用满了**，trace 需要独占一条 egress 通道，
 和之前发现的「≤4 南下流」是同一类硬件资源墙。
 
-可行路径（都需要改设计侧资源账，不是改入口）：
-1. 在设计里预留一条 shim S2MM 给 trace（代价：少一条数据流）；
-2. 减少列数/流数跑一版「可观测配置」（代价：性能数字不是生产配置）；
+**trace 到底要预留多少通道？**（实测，2026-12-08）
+
+物理资源是 **shim tile 的 S2MM 通道**，按**被 trace 的列**计：
+
+| 场景 | 需要 | 实测 |
+|---|---|---|
+| 同列多个 core 被 trace | **该列 1 条 S2MM**（packet ID 区分 tile） | GELU 1-core：trace 占 `shim(0,0) S2MM ch1`，数据流用 ch0 / MM2S → 成功 |
+| 不同列被 trace | **每列各 1 条** | 2 worker（2 列）必须 `--lateral` 才能过 |
+| 0.6B 设计现状 | — | 每列 **4 个 shim endpoint = 2 S2MM + 2 MM2S 全被数据流占用**；8 列 × 2 = 16 条 S2MM 全满 |
+
+所以：**不是每 core 一条，也不是全芯片加起来一条，而是「每个被 trace 的列一条」**。
+0.6B 连一条都腾不出：`lateral-target-col=0..7` 全部报同一错误（实测 8 个列都试过），
+因为每列的两条 S2MM 都给了 in 流。
+
+可行路径（都要改设计侧资源账，不是改入口）：
+1. **只 trace 一列**，并在该列腾出 1 条 S2MM（合并该列两路输入到一条通道）；
+2. 减少列数/流数跑一版「可观测配置」（性能数字不是生产配置）；
 3. 用 core 本地 counters（已可用）替代流式 trace。
 
 fused/full-ELF 路径仍然不支持 trace（ELF 已 lower 完，没有可改的 trace 占位）。
