@@ -110875,7 +110875,8 @@ window.XDNA_VIZ = {
     "kind": "bundle_stream",
     "notes": [
       "x is the compiler's own order: functions in .s order, bundles in emission order",
-      "loops are marked as ranges; II/iterations come from the schedule report",
+      "slot_lanes[s] lists the bundle indexes where slot s issues, so slots can be rows",
+      "CFG nodes are loops (or whole functions without one); 'next' edges are program order, 'loop' edges carry the iteration count",
       "static post-RA asm of the built object, not a runtime PC trace"
     ],
     "palette": {
@@ -110893,8 +110894,114 @@ window.XDNA_VIZ = {
       "window": "#3470c8"
     },
     "payload": {
+      "cfg": {
+        "edges": [
+          {
+            "from": "gelu_lut_bf16_512",
+            "kind": "next",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1",
+            "kind": "next",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1",
+            "iters": 11,
+            "kind": "loop",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2",
+            "kind": "next",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2",
+            "iters": 11,
+            "kind": "loop",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1",
+            "kind": "next",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1",
+            "iters": 13,
+            "kind": "loop",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1"
+          },
+          {
+            "from": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2",
+            "iters": 13,
+            "kind": "loop",
+            "to": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2"
+          }
+        ],
+        "nodes": [
+          {
+            "block": null,
+            "bundles": 19,
+            "end": 19,
+            "function": "gelu_lut_bf16_512",
+            "id": "gelu_lut_bf16_512",
+            "ii": null,
+            "iters": null,
+            "label": "gelu_lut_bf16_512",
+            "start": 0
+          },
+          {
+            "block": ".LBB1_1",
+            "bundles": 2,
+            "end": 33,
+            "function": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+            "id": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:.LBB1_1",
+            "ii": 2,
+            "iters": 11,
+            "label": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+            "start": 31
+          },
+          {
+            "block": "bb2",
+            "bundles": 13,
+            "end": 46,
+            "function": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+            "id": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_:bb2",
+            "ii": 2,
+            "iters": 11,
+            "label": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+            "start": 33
+          },
+          {
+            "block": ".LBB2_1",
+            "bundles": 14,
+            "end": 107,
+            "function": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+            "id": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:.LBB2_1",
+            "ii": 14,
+            "iters": 13,
+            "label": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+            "start": 93
+          },
+          {
+            "block": "bb2",
+            "bundles": 38,
+            "end": 145,
+            "function": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+            "id": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_:bb2",
+            "ii": 14,
+            "iters": 13,
+            "label": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+            "start": 107
+          }
+        ]
+      },
       "functions": [
         {
+          "bound": null,
           "bundles": [
             {
               "index": 0,
@@ -110902,29 +111009,29 @@ window.XDNA_VIZ = {
                 "jl\t#_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 1,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 2,
@@ -110932,15 +111039,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 3,
@@ -110948,29 +111055,29 @@ window.XDNA_VIZ = {
                 "st\t lr, [sp, #-64]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 4,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 5,
@@ -110978,15 +111085,15 @@ window.XDNA_VIZ = {
                 "event\t#0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 6,
@@ -110995,99 +111102,99 @@ window.XDNA_VIZ = {
                 "event\t#1"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 7,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 8,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 9,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 10,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 11,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 12,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 13,
@@ -111095,57 +111202,57 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 14,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 15,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 16,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 17,
@@ -111153,39 +111260,62 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #-64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 18,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 19,
+          "cycles": null,
           "ii": null,
           "iters": null,
           "loops": [],
           "name": "gelu_lut_bf16_512",
+          "slot_lanes": {
+            "alu": [
+              5,
+              6,
+              13
+            ],
+            "lda": [
+              6
+            ],
+            "ldb": [],
+            "lng": [
+              0,
+              2,
+              17
+            ],
+            "mv": [],
+            "st": [
+              3
+            ],
+            "vec": []
+          },
           "start": 0
         },
         {
+          "bound": 2,
           "bundles": [
             {
               "index": 19,
@@ -111193,15 +111323,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #2147450879"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 20,
@@ -111210,15 +111340,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB1_1"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 21,
@@ -111227,15 +111357,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 22,
@@ -111243,15 +111373,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 23,
@@ -111260,15 +111390,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #16640"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 24,
@@ -111277,15 +111407,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 25,
@@ -111294,29 +111424,29 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r0, #-5"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 26,
               "instructions": [],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 27,
@@ -111325,15 +111455,15 @@ window.XDNA_VIZ = {
                 "mov\tcrrnd, #12"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 28,
@@ -111341,15 +111471,15 @@ window.XDNA_VIZ = {
                 "vband\t x1, x10, x0"
               ],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 29,
@@ -111358,15 +111488,15 @@ window.XDNA_VIZ = {
                 "vmin_ge.bf16\t x3, r16, x1, x2"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 30,
@@ -111375,15 +111505,15 @@ window.XDNA_VIZ = {
                 "vband\t x1, x10, x0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 31,
@@ -111393,15 +111523,15 @@ window.XDNA_VIZ = {
                 "vmin_ge.bf16\t x3, r16, x1, x2"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 32,
@@ -111409,15 +111539,15 @@ window.XDNA_VIZ = {
                 "vband\t x1, x10, x0"
               ],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 33,
@@ -111426,15 +111556,15 @@ window.XDNA_VIZ = {
                 "vmin_ge.bf16\t x3, r16, x1, x2"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 34,
@@ -111443,15 +111573,15 @@ window.XDNA_VIZ = {
                 "vband\t x1, x10, x0"
               ],
               "nops": 2,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 35,
@@ -111460,15 +111590,15 @@ window.XDNA_VIZ = {
                 "vmin_ge.bf16\t x3, r16, x1, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 36,
@@ -111476,15 +111606,15 @@ window.XDNA_VIZ = {
                 "vband\t x1, x10, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 37,
@@ -111493,15 +111623,15 @@ window.XDNA_VIZ = {
                 "vmin_ge.bf16\t x3, r16, x1, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 38,
@@ -111509,15 +111639,15 @@ window.XDNA_VIZ = {
                 "vband\t x1, x10, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 39,
@@ -111526,15 +111656,15 @@ window.XDNA_VIZ = {
                 "vmin_ge.bf16\t x3, r16, x1, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 40,
@@ -111542,15 +111672,15 @@ window.XDNA_VIZ = {
                 "j\t#_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 41,
@@ -111558,15 +111688,15 @@ window.XDNA_VIZ = {
                 "vst\t x3, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 42,
@@ -111574,74 +111704,134 @@ window.XDNA_VIZ = {
                 "mov\tp2, p1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 43,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 44,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 45,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 27,
+          "cycles": 47,
           "ii": 2,
           "iters": 11,
           "loops": [
             {
-              "bundles": 15,
-              "end": 46,
+              "bundles": 2,
+              "end": 33,
               "label": ".LBB1_1",
               "start": 31
+            },
+            {
+              "bundles": 13,
+              "end": 46,
+              "label": "bb2",
+              "start": 33
             }
           ],
           "name": "_ZN12_GLOBAL__N_120km_gelu_lut_4e2d40c0ILi512EEEvPK8bfloat16PS1_",
+          "slot_lanes": {
+            "alu": [],
+            "lda": [
+              24
+            ],
+            "ldb": [
+              21,
+              23,
+              25,
+              27,
+              29,
+              31
+            ],
+            "lng": [
+              19,
+              20,
+              21,
+              23,
+              40
+            ],
+            "mv": [
+              22,
+              24,
+              25,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              42
+            ],
+            "st": [
+              20,
+              30,
+              31,
+              33,
+              34,
+              35,
+              37,
+              39,
+              41
+            ],
+            "vec": []
+          },
           "start": 19
         },
         {
+          "bound": 10,
           "bundles": [
             {
               "index": 46,
@@ -111649,15 +111839,15 @@ window.XDNA_VIZ = {
                 "movxm\tr1, ##_ZN12_GLOBAL__N_123km_gelu_tab_ab_b8cb1724E"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 47,
@@ -111665,15 +111855,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #-2048"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 48,
@@ -111681,15 +111871,15 @@ window.XDNA_VIZ = {
                 "movxm\tp4, ##_ZN12_GLOBAL__N_123km_gelu_tab_cd_b8cb1724E"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 49,
@@ -111697,15 +111887,15 @@ window.XDNA_VIZ = {
                 "add\t r1, r1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 50,
@@ -111713,15 +111903,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x2, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 51,
@@ -111730,15 +111920,15 @@ window.XDNA_VIZ = {
                 "mov\tr1, p4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 52,
@@ -111747,15 +111937,15 @@ window.XDNA_VIZ = {
                 "add\t r0, r1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 53,
@@ -111763,15 +111953,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 54,
@@ -111779,15 +111969,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #16256"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 55,
@@ -111795,15 +111985,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 56,
@@ -111811,15 +112001,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #1098907648"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 57,
@@ -111828,15 +112018,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x6, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 58,
@@ -111845,15 +112035,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 59,
@@ -111861,71 +112051,71 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh0, x6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 60,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 61,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 62,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 63,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 64,
@@ -111933,15 +112123,15 @@ window.XDNA_VIZ = {
                 "vconv.bf16.fp32\t x10, cml3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 65,
@@ -111950,15 +112140,15 @@ window.XDNA_VIZ = {
                 "mov\ts0, #7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 66,
@@ -111969,15 +112159,15 @@ window.XDNA_VIZ = {
                 "vmsc.f\tdm2, dm0, x10, x0, r0"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 67,
@@ -111986,15 +112176,15 @@ window.XDNA_VIZ = {
                 "vsel.32\t x2, x2, x4, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 68,
@@ -112003,15 +112193,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x9, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 69,
@@ -112019,15 +112209,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x7, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 70,
@@ -112036,15 +112226,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 71,
@@ -112052,15 +112242,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh7, wl9"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 72,
@@ -112069,15 +112259,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 73,
@@ -112085,15 +112275,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh5, wh9"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 74,
@@ -112101,15 +112291,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.lo\t wl10, wl7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 75,
@@ -112117,15 +112307,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh10, wl7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 76,
@@ -112134,15 +112324,15 @@ window.XDNA_VIZ = {
                 "vconv.bf16.fp32\t x1, cml3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 77,
@@ -112150,15 +112340,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh5, wh7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 78,
@@ -112168,15 +112358,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm3, x1, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 79,
@@ -112186,15 +112376,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x4, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 80,
@@ -112206,15 +112396,15 @@ window.XDNA_VIZ = {
                 "vmsc.f\tdm2, dm0, x10, x0, r0"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 81,
@@ -112223,15 +112413,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tbmll1, x7, x5, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 82,
@@ -112240,15 +112430,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x9, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 83,
@@ -112256,15 +112446,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x7, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 84,
@@ -112274,15 +112464,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 85,
@@ -112292,15 +112482,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x10, x5, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 86,
@@ -112312,15 +112502,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, x3, x0, r0"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 87,
@@ -112329,15 +112519,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x8, x6, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 88,
@@ -112347,15 +112537,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, x10, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 89,
@@ -112363,15 +112553,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh10, wl7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 90,
@@ -112381,15 +112571,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB2_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 91,
@@ -112400,15 +112590,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm3, x8, x5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 92,
@@ -112418,15 +112608,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm3, x1, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 93,
@@ -112434,15 +112624,15 @@ window.XDNA_VIZ = {
                 "vlda\t x3, [p1], #64"
               ],
               "nops": 2,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 94,
@@ -112453,15 +112643,15 @@ window.XDNA_VIZ = {
                 "vmsc.f\tdm2, dm0, x10, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 95,
@@ -112471,15 +112661,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x9, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 96,
@@ -112488,15 +112678,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x9, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 97,
@@ -112504,15 +112694,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x7, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 98,
@@ -112522,15 +112712,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 99,
@@ -112539,15 +112729,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x10, x5, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 100,
@@ -112558,15 +112748,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 101,
@@ -112576,15 +112766,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x8, x6, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 102,
@@ -112594,15 +112784,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, x10, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 103,
@@ -112610,15 +112800,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh10, wl7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 104,
@@ -112627,15 +112817,15 @@ window.XDNA_VIZ = {
                 "vconv.bf16.fp32\t x1, cml3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 105,
@@ -112644,15 +112834,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm3, x8, x5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 106,
@@ -112661,29 +112851,29 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm3, x1, x1, r0"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 107,
               "instructions": [],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 108,
@@ -112693,15 +112883,15 @@ window.XDNA_VIZ = {
                 "vmsc.f\tdm2, dm0, x10, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 109,
@@ -112711,15 +112901,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x9, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 110,
@@ -112728,15 +112918,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x9, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 111,
@@ -112744,15 +112934,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x7, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 112,
@@ -112762,15 +112952,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x3, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 113,
@@ -112779,15 +112969,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x10, x5, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 114,
@@ -112797,15 +112987,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx10, x8, x6, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 115,
@@ -112815,15 +113005,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x8, x6, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 116,
@@ -112833,15 +113023,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, x10, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 117,
@@ -112849,15 +113039,15 @@ window.XDNA_VIZ = {
                 "vldb.4x64.hi\t wh10, wl7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 118,
@@ -112866,15 +113056,15 @@ window.XDNA_VIZ = {
                 "vconv.bf16.fp32\t x1, cml3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 119,
@@ -112883,15 +113073,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm3, x8, x5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 120,
@@ -112899,29 +113089,29 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm3, x1, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 121,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 122,
@@ -112929,15 +113119,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x7, x5, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 123,
@@ -112946,43 +113136,43 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x9, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 124,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 125,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 126,
@@ -112990,15 +113180,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tbmlh1, x10, x5, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 127,
@@ -113006,15 +113196,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x10, x5, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 128,
@@ -113023,15 +113213,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx10, x8, x6, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 129,
@@ -113040,15 +113230,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x8, x6, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 130,
@@ -113057,43 +113247,43 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, x10, x1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 131,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 132,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 133,
@@ -113101,57 +113291,57 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm3, x8, x5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 134,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 135,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 136,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 137,
@@ -113159,29 +113349,29 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, x9, x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 138,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 139,
@@ -113189,57 +113379,57 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 140,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 141,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 142,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 143,
@@ -113247,43 +113437,227 @@ window.XDNA_VIZ = {
                 "vst.conv.bf16.fp32\t cml3, [p3], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 144,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 99,
+          "cycles": 267,
           "ii": 14,
           "iters": 13,
           "loops": [
             {
-              "bundles": 52,
-              "end": 145,
+              "bundles": 14,
+              "end": 107,
               "label": ".LBB2_1",
               "start": 93
+            },
+            {
+              "bundles": 38,
+              "end": 145,
+              "label": "bb2",
+              "start": 107
             }
           ],
           "name": "_ZN12_GLOBAL__N_120km_gelu_tab_b8cb1724ILi512EEEvPK8bfloat16S3_S3_PS1_",
+          "slot_lanes": {
+            "alu": [
+              49,
+              52,
+              79,
+              80,
+              139
+            ],
+            "lda": [
+              51,
+              52,
+              57,
+              65,
+              66,
+              78,
+              79,
+              80,
+              85,
+              86,
+              91,
+              93,
+              94
+            ],
+            "ldb": [
+              68,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              82,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              96,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              110,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119
+            ],
+            "lng": [
+              46,
+              47,
+              48,
+              54,
+              56,
+              66,
+              90,
+              91
+            ],
+            "mv": [
+              50,
+              51,
+              53,
+              55,
+              57,
+              58,
+              59,
+              65,
+              67,
+              68,
+              69,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              92,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              122,
+              123,
+              126,
+              127,
+              128,
+              129,
+              130
+            ],
+            "st": [
+              64,
+              66,
+              67,
+              76,
+              78,
+              80,
+              81,
+              86,
+              90,
+              92,
+              94,
+              95,
+              100,
+              101,
+              104,
+              106,
+              108,
+              109,
+              114,
+              115,
+              118,
+              128,
+              129,
+              143
+            ],
+            "vec": [
+              58,
+              66,
+              70,
+              72,
+              78,
+              80,
+              84,
+              86,
+              88,
+              91,
+              92,
+              94,
+              95,
+              98,
+              100,
+              102,
+              105,
+              106,
+              108,
+              109,
+              112,
+              116,
+              119,
+              120,
+              123,
+              130,
+              133,
+              137
+            ]
+          },
           "start": 46
         }
       ],
@@ -113300,7 +113674,7 @@ window.XDNA_VIZ = {
       "x_label": "bundle index (program order)"
     },
     "schema": "xdna.viz/v1",
-    "subtitle": "3 function(s), 145 bundles in program order",
+    "subtitle": "3 function(s), 145 bundles, 5 CFG node(s)",
     "title": "VLIW bundle stream",
     "units": {}
   },
@@ -113308,7 +113682,8 @@ window.XDNA_VIZ = {
     "kind": "bundle_stream",
     "notes": [
       "x is the compiler's own order: functions in .s order, bundles in emission order",
-      "loops are marked as ranges; II/iterations come from the schedule report",
+      "slot_lanes[s] lists the bundle indexes where slot s issues, so slots can be rows",
+      "CFG nodes are loops (or whole functions without one); 'next' edges are program order, 'loop' edges carry the iteration count",
       "static post-RA asm of the built object, not a runtime PC trace"
     ],
     "palette": {
@@ -113326,8 +113701,376 @@ window.XDNA_VIZ = {
       "window": "#3470c8"
     },
     "payload": {
+      "cfg": {
+        "edges": [
+          {
+            "from": "gqd_zero_05b490f7:.LBB0_1",
+            "kind": "next",
+            "to": "gqd_sbs_79b8abcc:.LBB1_1"
+          },
+          {
+            "from": "gqd_zero_05b490f7:.LBB0_1",
+            "iters": 256,
+            "kind": "loop",
+            "to": "gqd_zero_05b490f7:.LBB0_1"
+          },
+          {
+            "from": "gqd_sbs_79b8abcc:.LBB1_1",
+            "kind": "next",
+            "to": "gqd_sbs_79b8abcc:bb2"
+          },
+          {
+            "from": "gqd_sbs_79b8abcc:.LBB1_1",
+            "iters": 8,
+            "kind": "loop",
+            "to": "gqd_sbs_79b8abcc:.LBB1_1"
+          },
+          {
+            "from": "gqd_sbs_79b8abcc:bb2",
+            "kind": "next",
+            "to": "gqd_sbg_4de0f01f"
+          },
+          {
+            "from": "gqd_sbs_79b8abcc:bb2",
+            "iters": 8,
+            "kind": "loop",
+            "to": "gqd_sbs_79b8abcc:bb2"
+          },
+          {
+            "from": "gqd_sbg_4de0f01f",
+            "kind": "next",
+            "to": "gqd_sbp_98fe3f67"
+          },
+          {
+            "from": "gqd_sbp_98fe3f67",
+            "kind": "next",
+            "to": "gqd_sb_fae53f03"
+          },
+          {
+            "from": "gqd_sb_fae53f03",
+            "kind": "next",
+            "to": "gqd_prepl_92a75326:.LBB5_1"
+          },
+          {
+            "from": "gqd_prepl_92a75326:.LBB5_1",
+            "kind": "next",
+            "to": "gqd_prepl_92a75326:bb2"
+          },
+          {
+            "from": "gqd_prepl_92a75326:.LBB5_1",
+            "iters": 2,
+            "kind": "loop",
+            "to": "gqd_prepl_92a75326:.LBB5_1"
+          },
+          {
+            "from": "gqd_prepl_92a75326:bb2",
+            "kind": "next",
+            "to": "gqd_preph_9ee3fdbc:.LBB6_1"
+          },
+          {
+            "from": "gqd_prepl_92a75326:bb2",
+            "iters": 2,
+            "kind": "loop",
+            "to": "gqd_prepl_92a75326:bb2"
+          },
+          {
+            "from": "gqd_preph_9ee3fdbc:.LBB6_1",
+            "kind": "next",
+            "to": "gqd_preph_9ee3fdbc:bb2"
+          },
+          {
+            "from": "gqd_preph_9ee3fdbc:.LBB6_1",
+            "iters": 2,
+            "kind": "loop",
+            "to": "gqd_preph_9ee3fdbc:.LBB6_1"
+          },
+          {
+            "from": "gqd_preph_9ee3fdbc:bb2",
+            "kind": "next",
+            "to": "gqd_prep_000d0068"
+          },
+          {
+            "from": "gqd_preph_9ee3fdbc:bb2",
+            "iters": 2,
+            "kind": "loop",
+            "to": "gqd_preph_9ee3fdbc:bb2"
+          },
+          {
+            "from": "gqd_prep_000d0068",
+            "kind": "next",
+            "to": "gqd_iq3sg_41a5616f:.LBB8_1"
+          },
+          {
+            "from": "gqd_iq3sg_41a5616f:.LBB8_1",
+            "kind": "next",
+            "to": "gqd_iq3s_e7549aaf:.LBB9_1"
+          },
+          {
+            "from": "gqd_iq3sg_41a5616f:.LBB8_1",
+            "iters": 31,
+            "kind": "loop",
+            "to": "gqd_iq3sg_41a5616f:.LBB8_1"
+          },
+          {
+            "from": "gqd_iq3s_e7549aaf:.LBB9_1",
+            "kind": "next",
+            "to": "gqd_iq3s_e7549aaf:bb2"
+          },
+          {
+            "from": "gqd_iq3s_e7549aaf:.LBB9_1",
+            "iters": 15,
+            "kind": "loop",
+            "to": "gqd_iq3s_e7549aaf:.LBB9_1"
+          },
+          {
+            "from": "gqd_iq3s_e7549aaf:bb2",
+            "kind": "next",
+            "to": "gqd_dq_83f98891"
+          },
+          {
+            "from": "gqd_iq3s_e7549aaf:bb2",
+            "iters": 15,
+            "kind": "loop",
+            "to": "gqd_iq3s_e7549aaf:bb2"
+          },
+          {
+            "from": "gqd_dq_83f98891",
+            "kind": "next",
+            "to": "gqd_pack_63529334:.LBB11_1"
+          },
+          {
+            "from": "gqd_pack_63529334:.LBB11_1",
+            "kind": "next",
+            "to": "gqd_pack_63529334:bb2"
+          },
+          {
+            "from": "gqd_pack_63529334:.LBB11_1",
+            "iters": 953,
+            "kind": "loop",
+            "to": "gqd_pack_63529334:.LBB11_1"
+          },
+          {
+            "from": "gqd_pack_63529334:bb2",
+            "kind": "next",
+            "to": "gqd_mm_f97b9f1a:.LBB12_1"
+          },
+          {
+            "from": "gqd_pack_63529334:bb2",
+            "iters": 953,
+            "kind": "loop",
+            "to": "gqd_pack_63529334:bb2"
+          },
+          {
+            "from": "gqd_mm_f97b9f1a:.LBB12_1",
+            "iters": 31,
+            "kind": "loop",
+            "to": "gqd_mm_f97b9f1a:.LBB12_1"
+          }
+        ],
+        "nodes": [
+          {
+            "block": ".LBB0_1",
+            "bundles": 1,
+            "end": 10,
+            "function": "gqd_zero_05b490f7",
+            "id": "gqd_zero_05b490f7:.LBB0_1",
+            "ii": 1,
+            "iters": 256,
+            "label": "gqd_zero_05b490f7",
+            "start": 9
+          },
+          {
+            "block": ".LBB1_1",
+            "bundles": 54,
+            "end": 83,
+            "function": "gqd_sbs_79b8abcc",
+            "id": "gqd_sbs_79b8abcc:.LBB1_1",
+            "ii": 54,
+            "iters": 8,
+            "label": "gqd_sbs_79b8abcc",
+            "start": 29
+          },
+          {
+            "block": "bb2",
+            "bundles": 6,
+            "end": 89,
+            "function": "gqd_sbs_79b8abcc",
+            "id": "gqd_sbs_79b8abcc:bb2",
+            "ii": 54,
+            "iters": 8,
+            "label": "gqd_sbs_79b8abcc",
+            "start": 83
+          },
+          {
+            "block": null,
+            "bundles": 149,
+            "end": 238,
+            "function": "gqd_sbg_4de0f01f",
+            "id": "gqd_sbg_4de0f01f",
+            "ii": null,
+            "iters": null,
+            "label": "gqd_sbg_4de0f01f",
+            "start": 89
+          },
+          {
+            "block": null,
+            "bundles": 190,
+            "end": 428,
+            "function": "gqd_sbp_98fe3f67",
+            "id": "gqd_sbp_98fe3f67",
+            "ii": null,
+            "iters": null,
+            "label": "gqd_sbp_98fe3f67",
+            "start": 238
+          },
+          {
+            "block": null,
+            "bundles": 6,
+            "end": 434,
+            "function": "gqd_sb_fae53f03",
+            "id": "gqd_sb_fae53f03",
+            "ii": null,
+            "iters": null,
+            "label": "gqd_sb_fae53f03",
+            "start": 428
+          },
+          {
+            "block": ".LBB5_1",
+            "bundles": 102,
+            "end": 550,
+            "function": "gqd_prepl_92a75326",
+            "id": "gqd_prepl_92a75326:.LBB5_1",
+            "ii": 102,
+            "iters": 2,
+            "label": "gqd_prepl_92a75326",
+            "start": 448
+          },
+          {
+            "block": "bb2",
+            "bundles": 6,
+            "end": 556,
+            "function": "gqd_prepl_92a75326",
+            "id": "gqd_prepl_92a75326:bb2",
+            "ii": 102,
+            "iters": 2,
+            "label": "gqd_prepl_92a75326",
+            "start": 550
+          },
+          {
+            "block": ".LBB6_1",
+            "bundles": 124,
+            "end": 697,
+            "function": "gqd_preph_9ee3fdbc",
+            "id": "gqd_preph_9ee3fdbc:.LBB6_1",
+            "ii": 124,
+            "iters": 2,
+            "label": "gqd_preph_9ee3fdbc",
+            "start": 573
+          },
+          {
+            "block": "bb2",
+            "bundles": 7,
+            "end": 704,
+            "function": "gqd_preph_9ee3fdbc",
+            "id": "gqd_preph_9ee3fdbc:bb2",
+            "ii": 124,
+            "iters": 2,
+            "label": "gqd_preph_9ee3fdbc",
+            "start": 697
+          },
+          {
+            "block": null,
+            "bundles": 16,
+            "end": 720,
+            "function": "gqd_prep_000d0068",
+            "id": "gqd_prep_000d0068",
+            "ii": null,
+            "iters": null,
+            "label": "gqd_prep_000d0068",
+            "start": 704
+          },
+          {
+            "block": ".LBB8_1",
+            "bundles": 32,
+            "end": 788,
+            "function": "gqd_iq3sg_41a5616f",
+            "id": "gqd_iq3sg_41a5616f:.LBB8_1",
+            "ii": 32,
+            "iters": 31,
+            "label": "gqd_iq3sg_41a5616f",
+            "start": 756
+          },
+          {
+            "block": ".LBB9_1",
+            "bundles": 26,
+            "end": 867,
+            "function": "gqd_iq3s_e7549aaf",
+            "id": "gqd_iq3s_e7549aaf:.LBB9_1",
+            "ii": 26,
+            "iters": 15,
+            "label": "gqd_iq3s_e7549aaf",
+            "start": 841
+          },
+          {
+            "block": "bb2",
+            "bundles": 20,
+            "end": 887,
+            "function": "gqd_iq3s_e7549aaf",
+            "id": "gqd_iq3s_e7549aaf:bb2",
+            "ii": 26,
+            "iters": 15,
+            "label": "gqd_iq3s_e7549aaf",
+            "start": 867
+          },
+          {
+            "block": null,
+            "bundles": 38,
+            "end": 925,
+            "function": "gqd_dq_83f98891",
+            "id": "gqd_dq_83f98891",
+            "ii": null,
+            "iters": null,
+            "label": "gqd_dq_83f98891",
+            "start": 887
+          },
+          {
+            "block": ".LBB11_1",
+            "bundles": 1,
+            "end": 938,
+            "function": "gqd_pack_63529334",
+            "id": "gqd_pack_63529334:.LBB11_1",
+            "ii": 1,
+            "iters": 953,
+            "label": "gqd_pack_63529334",
+            "start": 937
+          },
+          {
+            "block": "bb2",
+            "bundles": 8,
+            "end": 946,
+            "function": "gqd_pack_63529334",
+            "id": "gqd_pack_63529334:bb2",
+            "ii": 1,
+            "iters": 953,
+            "label": "gqd_pack_63529334",
+            "start": 938
+          },
+          {
+            "block": ".LBB12_1",
+            "bundles": 32,
+            "end": 1012,
+            "function": "gqd_mm_f97b9f1a",
+            "id": "gqd_mm_f97b9f1a:.LBB12_1",
+            "ii": 32,
+            "iters": 31,
+            "label": "gqd_mm_f97b9f1a",
+            "start": 980
+          }
+        ]
+      },
       "functions": [
         {
+          "bound": 1,
           "bundles": [
             {
               "index": 0,
@@ -113335,15 +114078,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB0_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 1,
@@ -113352,15 +114095,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 2,
@@ -113368,57 +114111,57 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r0, #0"
               ],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 3,
               "instructions": [],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 4,
               "instructions": [],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 5,
               "instructions": [],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 6,
@@ -113426,15 +114169,15 @@ window.XDNA_VIZ = {
                 "mova\tr1, #0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 7,
@@ -113442,29 +114185,29 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x0, r1"
               ],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 8,
               "instructions": [],
               "nops": 5,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 9,
@@ -113472,15 +114215,15 @@ window.XDNA_VIZ = {
                 "vst\t x0, [p0], #64"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 10,
@@ -113488,102 +114231,126 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 11,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 12,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 13,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 14,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 15,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 16,
+          "cycles": 271,
           "ii": 1,
           "iters": 256,
           "loops": [
             {
-              "bundles": 7,
-              "end": 16,
+              "bundles": 1,
+              "end": 10,
               "label": ".LBB0_1",
               "start": 9
             }
           ],
           "name": "gqd_zero_05b490f7",
+          "slot_lanes": {
+            "alu": [
+              10
+            ],
+            "lda": [
+              1,
+              6
+            ],
+            "ldb": [],
+            "lng": [
+              0,
+              1
+            ],
+            "mv": [
+              2,
+              7
+            ],
+            "st": [
+              9
+            ],
+            "vec": []
+          },
           "start": 0
         },
         {
+          "bound": 32,
           "bundles": [
             {
               "index": 16,
@@ -113591,15 +114358,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #17153"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 17,
@@ -113607,15 +114374,15 @@ window.XDNA_VIZ = {
                 "movxm\tr3, #-1023410176"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 18,
@@ -113623,15 +114390,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #-1776"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 19,
@@ -113639,15 +114406,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB1_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 20,
@@ -113655,15 +114422,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 21,
@@ -113671,15 +114438,15 @@ window.XDNA_VIZ = {
                 "mov\tcrrnd, #12"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 22,
@@ -113688,15 +114455,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x4, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 23,
@@ -113704,15 +114471,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r6, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 24,
@@ -113722,15 +114489,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 25,
@@ -113739,15 +114506,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #16256"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 26,
@@ -113757,15 +114524,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 27,
@@ -113775,15 +114542,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll0, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 28,
@@ -113793,15 +114560,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh0, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 29,
@@ -113809,15 +114576,15 @@ window.XDNA_VIZ = {
                 "movs\tm2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 30,
@@ -113825,15 +114592,15 @@ window.XDNA_VIZ = {
                 "movs\tp3, p0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 31,
@@ -113841,15 +114608,15 @@ window.XDNA_VIZ = {
                 "padda\t [p3], m2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 32,
@@ -113857,43 +114624,43 @@ window.XDNA_VIZ = {
                 "vldb.unpack\t x6, unpacksign0, [p3, #0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 33,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 34,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 35,
@@ -113901,15 +114668,15 @@ window.XDNA_VIZ = {
                 "vunpack\tx9, wl6, unpacksign0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 36,
@@ -113917,15 +114684,15 @@ window.XDNA_VIZ = {
                 "vunpack\tx11, wh6, unpacksign0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 37,
@@ -113934,15 +114701,15 @@ window.XDNA_VIZ = {
                 "mov\tcrunpacksize, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 38,
@@ -113950,15 +114717,15 @@ window.XDNA_VIZ = {
                 "movs\tdj0, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 39,
@@ -113967,15 +114734,15 @@ window.XDNA_VIZ = {
                 "vadd.8\t x6, x6, x6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 40,
@@ -113983,29 +114750,29 @@ window.XDNA_VIZ = {
                 "mov\tcrunpacksize, #1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 41,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 42,
@@ -114013,15 +114780,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x9, x9, x3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 43,
@@ -114030,15 +114797,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x11, x11, x3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 44,
@@ -114046,15 +114813,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm0, x9, x2, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 45,
@@ -114062,15 +114829,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, x11, x2, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 46,
@@ -114079,15 +114846,15 @@ window.XDNA_VIZ = {
                 "vextbcst.128\t x4, x7, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 47,
@@ -114096,15 +114863,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx0, x4, x4, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 48,
@@ -114112,15 +114879,15 @@ window.XDNA_VIZ = {
                 "mov\tcrunpacksize, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 49,
@@ -114128,15 +114895,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx1, x4, x4, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 50,
@@ -114145,15 +114912,15 @@ window.XDNA_VIZ = {
                 "vadd.8\t x10, x10, x10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 51,
@@ -114162,29 +114929,29 @@ window.XDNA_VIZ = {
                 "mov\tcrunpacksize, #1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 52,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 53,
@@ -114193,15 +114960,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm4, y4, y0, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 54,
@@ -114209,15 +114976,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x5, x9, x3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 55,
@@ -114225,15 +114992,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm4, dm0, x4, x2, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 56,
@@ -114241,29 +115008,29 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, x5, x2, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 57,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 58,
@@ -114271,15 +115038,15 @@ window.XDNA_VIZ = {
                 "movs\tm2, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 59,
@@ -114287,15 +115054,15 @@ window.XDNA_VIZ = {
                 "vconv.bf16.fp32\t x11, cmh4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 60,
@@ -114304,15 +115071,15 @@ window.XDNA_VIZ = {
                 "vextbcst.128\t x8, x7, #1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 61,
@@ -114321,15 +115088,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx0, x8, x8, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 62,
@@ -114338,15 +115105,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx1, x8, x8, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 63,
@@ -114355,15 +115122,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx4, x9, x11, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 64,
@@ -114373,15 +115140,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm1, y3, y0, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 65,
@@ -114390,15 +115157,15 @@ window.XDNA_VIZ = {
                 "vmov\twl0, wh4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 66,
@@ -114407,15 +115174,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x0, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 67,
@@ -114424,15 +115191,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x9, x11, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 68,
@@ -114440,15 +115207,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wl10, [p3], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 69,
@@ -114456,15 +115223,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wl8, [p3], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 70,
@@ -114473,15 +115240,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x8, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 71,
@@ -114490,15 +115257,15 @@ window.XDNA_VIZ = {
                 "vmov\twl6, wh8"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 72,
@@ -114507,15 +115274,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x6, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 73,
@@ -114524,15 +115291,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x7, x9, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 74,
@@ -114541,15 +115308,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x6, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 75,
@@ -114558,15 +115325,15 @@ window.XDNA_VIZ = {
                 "vmov\twl6, wh6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 76,
@@ -114575,15 +115342,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x6, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 77,
@@ -114592,15 +115359,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx5, x7, x9, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 78,
@@ -114609,15 +115376,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x5, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 79,
@@ -114626,15 +115393,15 @@ window.XDNA_VIZ = {
                 "vmov\twl4, wh5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 80,
@@ -114643,15 +115410,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x4, x0, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 81,
@@ -114660,15 +115427,15 @@ window.XDNA_VIZ = {
                 "add\t r0, r0, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 82,
@@ -114677,15 +115444,15 @@ window.XDNA_VIZ = {
                 "add\tr7, r7, #16"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 83,
@@ -114693,102 +115460,229 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 84,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 85,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 86,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 87,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 88,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 73,
+          "cycles": 451,
           "ii": 54,
           "iters": 8,
           "loops": [
             {
-              "bundles": 60,
-              "end": 89,
+              "bundles": 54,
+              "end": 83,
               "label": ".LBB1_1",
               "start": 29
+            },
+            {
+              "bundles": 6,
+              "end": 89,
+              "label": "bb2",
+              "start": 83
             }
           ],
           "name": "gqd_sbs_79b8abcc",
+          "slot_lanes": {
+            "alu": [
+              22,
+              24,
+              26,
+              27,
+              28,
+              37,
+              81,
+              82,
+              83
+            ],
+            "lda": [
+              24,
+              25,
+              26,
+              27,
+              28,
+              31,
+              39,
+              64
+            ],
+            "ldb": [
+              32,
+              35,
+              36,
+              43,
+              46,
+              47
+            ],
+            "lng": [
+              16,
+              17,
+              18,
+              19,
+              20,
+              25
+            ],
+            "mv": [
+              21,
+              22,
+              23,
+              24,
+              26,
+              27,
+              28,
+              37,
+              39,
+              40,
+              42,
+              43,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              53,
+              54,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80
+            ],
+            "st": [
+              29,
+              30,
+              38,
+              50,
+              51,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82
+            ],
+            "vec": [
+              44,
+              45,
+              53,
+              55,
+              56,
+              64
+            ]
+          },
           "start": 16
         },
         {
+          "bound": null,
           "bundles": [
             {
               "index": 89,
@@ -114796,15 +115690,15 @@ window.XDNA_VIZ = {
                 "mova\tr1, #192"
               ],
               "nops": 2,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 90,
@@ -114812,29 +115706,29 @@ window.XDNA_VIZ = {
                 "mul\tr0, r0, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 91,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 92,
@@ -114842,15 +115736,15 @@ window.XDNA_VIZ = {
                 "movs\tm1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 93,
@@ -114859,15 +115753,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #1536"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 94,
@@ -114876,15 +115770,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #2240"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 95,
@@ -114892,15 +115786,15 @@ window.XDNA_VIZ = {
                 "vldb\t x8, [p0], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 96,
@@ -114908,15 +115802,15 @@ window.XDNA_VIZ = {
                 "vldb\t x4, [p0], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 97,
@@ -114924,15 +115818,15 @@ window.XDNA_VIZ = {
                 "vldb\t x2, [p0], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 98,
@@ -114941,15 +115835,15 @@ window.XDNA_VIZ = {
                 "movxm\tr17, #-268435456"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 99,
@@ -114958,15 +115852,15 @@ window.XDNA_VIZ = {
                 "movxm\tm3, #-11456"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 100,
@@ -114974,15 +115868,15 @@ window.XDNA_VIZ = {
                 "movxm\tm2, #-4608"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 101,
@@ -114991,15 +115885,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #-1048576"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 102,
@@ -115008,15 +115902,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #2176"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 103,
@@ -115026,15 +115920,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #6912"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 104,
@@ -115043,15 +115937,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x4, x2, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 105,
@@ -115060,15 +115954,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x8, x4, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 106,
@@ -115078,15 +115972,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x6, x0, r5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 107,
@@ -115097,15 +115991,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x6, x0, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 108,
@@ -115114,15 +116008,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x4, x10, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 109,
@@ -115132,15 +116026,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #2304"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 110,
@@ -115150,15 +116044,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x11, x3, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 111,
@@ -115167,15 +116061,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x4, x10, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 112,
@@ -115183,15 +116077,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll0, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 113,
@@ -115199,15 +116093,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll1, x10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 114,
@@ -115215,15 +116109,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll4, x10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 115,
@@ -115231,15 +116125,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll3, x10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 116,
@@ -115247,15 +116141,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh0, x10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 117,
@@ -115263,15 +116157,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x8, x10, r5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 118,
@@ -115279,15 +116173,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x2, x1, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 119,
@@ -115296,15 +116190,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x5, x9, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 120,
@@ -115313,15 +116207,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x5, x6, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 121,
@@ -115330,15 +116224,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x11, x3, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 122,
@@ -115346,15 +116240,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x6, x5, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 123,
@@ -115362,15 +116256,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll2, x6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 124,
@@ -115378,15 +116272,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x8, x10, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 125,
@@ -115394,15 +116288,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x2, x1, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 126,
@@ -115410,15 +116304,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh2, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 127,
@@ -115428,15 +116322,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x6, x8, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 128,
@@ -115445,15 +116339,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x0, x8, r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 129,
@@ -115462,15 +116356,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x6, x5, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 130,
@@ -115478,15 +116372,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x11, x3, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 131,
@@ -115494,29 +116388,29 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x6, x5, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 132,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 133,
@@ -115524,15 +116418,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh1, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 134,
@@ -115540,15 +116434,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x2, x1, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 135,
@@ -115556,15 +116450,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x10, x6, r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 136,
@@ -115574,15 +116468,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x5, x2, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 137,
@@ -115592,15 +116486,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x0, x8, r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 138,
@@ -115608,15 +116502,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x0, x8, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 139,
@@ -115625,15 +116519,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x2, x5, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 140,
@@ -115641,15 +116535,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x3, x7, r21"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 141,
@@ -115657,15 +116551,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x2, x5, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 142,
@@ -115673,15 +116567,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x10, x6, r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 143,
@@ -115689,15 +116583,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh3, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 144,
@@ -115705,15 +116599,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x1, x2, r21"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 145,
@@ -115721,15 +116615,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x5, x9, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 146,
@@ -115738,15 +116632,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x5, x0, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 147,
@@ -115755,15 +116649,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x3, x7, r23"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 148,
@@ -115772,15 +116666,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x5, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 149,
@@ -115788,15 +116682,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhl0, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 150,
@@ -115804,15 +116698,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x10, x6, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 151,
@@ -115820,15 +116714,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x1, x2, r23"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 152,
@@ -115836,15 +116730,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh4, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 153,
@@ -115853,15 +116747,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x0, x10, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 154,
@@ -115871,15 +116765,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x1, x2, r25"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 155,
@@ -115888,15 +116782,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x8, x0, r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 156,
@@ -115904,15 +116798,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x5, x9, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 157,
@@ -115920,15 +116814,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x3, x7, r25"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 158,
@@ -115937,15 +116831,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x5, x9, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 159,
@@ -115953,15 +116847,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x8, x0, r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 160,
@@ -115969,15 +116863,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhl1, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 161,
@@ -115985,15 +116879,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhl3, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 162,
@@ -116001,15 +116895,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x6, x9, r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 163,
@@ -116018,15 +116912,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x5, x1, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 164,
@@ -116035,15 +116929,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x1, x8, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 165,
@@ -116052,15 +116946,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x7, x11, r27"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 166,
@@ -116068,15 +116962,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x8, x1, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 167,
@@ -116084,15 +116978,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x6, x9, r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 168,
@@ -116100,15 +116994,15 @@ window.XDNA_VIZ = {
                 "vmov\tx9, bmlh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 169,
@@ -116116,15 +117010,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhl2, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 170,
@@ -116132,15 +117026,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhh0, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 171,
@@ -116148,15 +117042,15 @@ window.XDNA_VIZ = {
                 "vmov\tx4, bmll4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 172,
@@ -116164,15 +117058,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x2, x5, r27"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 173,
@@ -116180,15 +117074,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x1, x2, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 174,
@@ -116196,15 +117090,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #-65536"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 175,
@@ -116212,15 +117106,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x3, x7, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 176,
@@ -116228,15 +117122,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x2, x0, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 177,
@@ -116244,15 +117138,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x7, x11, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 178,
@@ -116260,15 +117154,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x2, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 179,
@@ -116276,15 +117170,15 @@ window.XDNA_VIZ = {
                 "vmov\tx2, bmll1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 180,
@@ -116292,15 +117186,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x2, x4, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 181,
@@ -116308,15 +117202,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhl4, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 182,
@@ -116324,15 +117218,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmlh2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 183,
@@ -116340,15 +117234,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x1, x2, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 184,
@@ -116356,15 +117250,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x4, x0, r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 185,
@@ -116372,15 +117266,15 @@ window.XDNA_VIZ = {
                 "vmov\tx2, bmll3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 186,
@@ -116389,15 +117283,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x2, x9, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 187,
@@ -116405,15 +117299,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x6, x1, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 188,
@@ -116421,15 +117315,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x3, x7, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 189,
@@ -116437,15 +117331,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x3, x7, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 190,
@@ -116453,15 +117347,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 191,
@@ -116469,15 +117363,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x1, x5, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 192,
@@ -116485,15 +117379,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x2, x9, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 193,
@@ -116501,15 +117395,15 @@ window.XDNA_VIZ = {
                 "vmov\tx2, bmlh4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 194,
@@ -116517,15 +117411,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x1, x5, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 195,
@@ -116533,15 +117427,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x4, x0, r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 196,
@@ -116549,15 +117443,15 @@ window.XDNA_VIZ = {
                 "vmov\tx4, bmlh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 197,
@@ -116565,15 +117459,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x3, x5, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 198,
@@ -116581,15 +117475,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x9, x2, r21"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 199,
@@ -116597,15 +117491,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x7, x11, r21"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 200,
@@ -116613,15 +117507,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x3, x5, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 201,
@@ -116629,15 +117523,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x6, x0, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 202,
@@ -116645,15 +117539,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 203,
@@ -116661,15 +117555,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x9, x5, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 204,
@@ -116677,15 +117571,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x4, x2, r23"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 205,
@@ -116693,15 +117587,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x0, x10, r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 206,
@@ -116709,15 +117603,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x5, x9, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 207,
@@ -116725,15 +117619,15 @@ window.XDNA_VIZ = {
                 "vmov\tx9, bmll0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 208,
@@ -116741,15 +117635,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x7, x11, r23"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 209,
@@ -116758,15 +117652,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x9, x2, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 210,
@@ -116774,15 +117668,15 @@ window.XDNA_VIZ = {
                 "vmov\tx8, bmhl3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 211,
@@ -116791,15 +117685,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmlh4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 212,
@@ -116808,15 +117702,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x4, x6, r25"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 213,
@@ -116824,15 +117718,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x0, x10, r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 214,
@@ -116841,15 +117735,15 @@ window.XDNA_VIZ = {
                 "vmov\tx4, bmlh1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 215,
@@ -116857,15 +117751,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmlh3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 216,
@@ -116873,15 +117767,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x2, x9, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 217,
@@ -116889,15 +117783,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x7, x11, r25"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 218,
@@ -116906,15 +117800,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x4, x1, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 219,
@@ -116922,15 +117816,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x6, x8, r27"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 220,
@@ -116938,15 +117832,15 @@ window.XDNA_VIZ = {
                 "vmov\tx3, bmhh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 221,
@@ -116955,15 +117849,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x4, x1, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 222,
@@ -116971,15 +117865,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x11, x3, r27"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 223,
@@ -116987,15 +117881,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmhl0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 224,
@@ -117005,15 +117899,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x1, x10, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 225,
@@ -117022,15 +117916,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmhl1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 226,
@@ -117040,15 +117934,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x6, x8, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 227,
@@ -117057,15 +117951,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x1, x2, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 228,
@@ -117073,15 +117967,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmhl2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 229,
@@ -117090,15 +117984,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x11, x3, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 230,
@@ -117107,15 +118001,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmhl4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 231,
@@ -117124,15 +118018,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x10, x6, r5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 232,
@@ -117141,15 +118035,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x4, x6, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 233,
@@ -117157,15 +118051,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x8, x10, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 234,
@@ -117174,15 +118068,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x4, x6, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 235,
@@ -117190,15 +118084,15 @@ window.XDNA_VIZ = {
                 "vst\t x0, [p1, #0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 236,
@@ -117206,39 +118100,264 @@ window.XDNA_VIZ = {
                 "vst\t x2, [p1, #64]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 237,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 149,
+          "cycles": null,
           "ii": null,
           "iters": null,
           "loops": [],
           "name": "gqd_sbg_4de0f01f",
+          "slot_lanes": {
+            "alu": [
+              90,
+              107,
+              110,
+              186,
+              232
+            ],
+            "lda": [
+              89,
+              103,
+              104,
+              105,
+              106,
+              107,
+              109,
+              120,
+              127,
+              129,
+              136,
+              137,
+              139,
+              146,
+              153,
+              154,
+              158,
+              164
+            ],
+            "ldb": [
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              101,
+              102,
+              103,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              119,
+              121,
+              127,
+              128,
+              136,
+              137,
+              147,
+              148,
+              154,
+              155,
+              163,
+              165,
+              224,
+              226
+            ],
+            "lng": [
+              93,
+              94,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              109,
+              174
+            ],
+            "mv": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131,
+              133,
+              134,
+              135,
+              136,
+              137,
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145,
+              146,
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              168,
+              169,
+              170,
+              171,
+              172,
+              173,
+              175,
+              176,
+              177,
+              178,
+              179,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187,
+              188,
+              189,
+              190,
+              191,
+              192,
+              193,
+              194,
+              195,
+              196,
+              197,
+              198,
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234
+            ],
+            "st": [
+              92,
+              209,
+              211,
+              212,
+              214,
+              218,
+              221,
+              224,
+              225,
+              226,
+              227,
+              229,
+              230,
+              231,
+              234,
+              235,
+              236
+            ],
+            "vec": []
+          },
           "start": 89
         },
         {
+          "bound": null,
           "bundles": [
             {
               "index": 238,
@@ -117247,15 +118366,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #1556"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 239,
@@ -117263,15 +118382,15 @@ window.XDNA_VIZ = {
                 "padda\t [p3], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 240,
@@ -117279,15 +118398,15 @@ window.XDNA_VIZ = {
                 "lda\t r0, [p3], #24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 241,
@@ -117295,15 +118414,15 @@ window.XDNA_VIZ = {
                 "lda\t r1, [p3], #24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 242,
@@ -117314,15 +118433,15 @@ window.XDNA_VIZ = {
                 "mov\tp1, p2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 243,
@@ -117332,15 +118451,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #3072"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 244,
@@ -117350,15 +118469,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x0, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 245,
@@ -117369,15 +118488,15 @@ window.XDNA_VIZ = {
                 "mov\tm0, #-188"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 246,
@@ -117386,15 +118505,15 @@ window.XDNA_VIZ = {
                 "vst\t x0, [p5], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 247,
@@ -117404,15 +118523,15 @@ window.XDNA_VIZ = {
                 "mov\tp0, p4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 248,
@@ -117421,15 +118540,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 249,
@@ -117438,15 +118557,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 250,
@@ -117455,15 +118574,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 251,
@@ -117472,15 +118591,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 252,
@@ -117489,15 +118608,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 253,
@@ -117506,15 +118625,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 254,
@@ -117523,15 +118642,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 255,
@@ -117540,15 +118659,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 256,
@@ -117557,15 +118676,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 257,
@@ -117574,15 +118693,15 @@ window.XDNA_VIZ = {
                 "st\t r0, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 258,
@@ -117591,15 +118710,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 259,
@@ -117608,15 +118727,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 260,
@@ -117625,15 +118744,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 261,
@@ -117642,15 +118761,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 262,
@@ -117659,15 +118778,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 263,
@@ -117676,15 +118795,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 264,
@@ -117693,15 +118812,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 265,
@@ -117710,15 +118829,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 266,
@@ -117727,15 +118846,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 267,
@@ -117744,15 +118863,15 @@ window.XDNA_VIZ = {
                 "st\t r0, [p1, #0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 268,
@@ -117762,15 +118881,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #1608"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 269,
@@ -117779,15 +118898,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 270,
@@ -117796,15 +118915,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 271,
@@ -117813,15 +118932,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 272,
@@ -117830,15 +118949,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 273,
@@ -117847,15 +118966,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 274,
@@ -117864,15 +118983,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 275,
@@ -117881,15 +119000,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 276,
@@ -117898,15 +119017,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 277,
@@ -117915,15 +119034,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 278,
@@ -117932,15 +119051,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 279,
@@ -117949,15 +119068,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 280,
@@ -117966,15 +119085,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 281,
@@ -117983,15 +119102,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 282,
@@ -118000,15 +119119,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 283,
@@ -118017,15 +119136,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 284,
@@ -118034,15 +119153,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 285,
@@ -118051,15 +119170,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 286,
@@ -118068,15 +119187,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 287,
@@ -118085,15 +119204,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 288,
@@ -118102,15 +119221,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 289,
@@ -118119,15 +119238,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 290,
@@ -118136,15 +119255,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 291,
@@ -118153,15 +119272,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 292,
@@ -118170,15 +119289,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 293,
@@ -118187,15 +119306,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 294,
@@ -118204,15 +119323,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 295,
@@ -118221,15 +119340,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 296,
@@ -118238,15 +119357,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 297,
@@ -118255,15 +119374,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 298,
@@ -118272,15 +119391,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 299,
@@ -118289,15 +119408,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 300,
@@ -118306,15 +119425,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 301,
@@ -118323,15 +119442,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 302,
@@ -118340,15 +119459,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 303,
@@ -118357,15 +119476,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 304,
@@ -118374,15 +119493,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 305,
@@ -118391,15 +119510,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 306,
@@ -118408,15 +119527,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 307,
@@ -118425,15 +119544,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 308,
@@ -118442,15 +119561,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 309,
@@ -118459,15 +119578,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 310,
@@ -118476,15 +119595,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 311,
@@ -118493,15 +119612,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 312,
@@ -118510,15 +119629,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 313,
@@ -118527,15 +119646,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 314,
@@ -118544,15 +119663,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 315,
@@ -118561,15 +119680,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 316,
@@ -118578,15 +119697,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 317,
@@ -118595,15 +119714,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 318,
@@ -118612,15 +119731,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 319,
@@ -118629,15 +119748,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 320,
@@ -118646,15 +119765,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 321,
@@ -118663,15 +119782,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 322,
@@ -118680,15 +119799,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 323,
@@ -118697,15 +119816,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 324,
@@ -118714,15 +119833,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 325,
@@ -118731,15 +119850,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 326,
@@ -118748,15 +119867,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 327,
@@ -118765,15 +119884,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 328,
@@ -118782,15 +119901,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 329,
@@ -118799,15 +119918,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 330,
@@ -118816,15 +119935,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 331,
@@ -118833,15 +119952,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 332,
@@ -118850,15 +119969,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 333,
@@ -118867,15 +119986,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 334,
@@ -118884,15 +120003,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 335,
@@ -118901,15 +120020,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 336,
@@ -118918,15 +120037,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 337,
@@ -118935,15 +120054,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 338,
@@ -118952,15 +120071,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 339,
@@ -118969,15 +120088,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 340,
@@ -118986,15 +120105,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 341,
@@ -119003,15 +120122,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 342,
@@ -119020,15 +120139,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 343,
@@ -119037,15 +120156,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 344,
@@ -119054,15 +120173,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 345,
@@ -119071,15 +120190,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 346,
@@ -119088,15 +120207,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 347,
@@ -119105,15 +120224,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 348,
@@ -119122,15 +120241,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 349,
@@ -119139,15 +120258,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 350,
@@ -119156,15 +120275,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 351,
@@ -119173,15 +120292,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 352,
@@ -119190,15 +120309,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 353,
@@ -119207,15 +120326,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 354,
@@ -119224,15 +120343,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 355,
@@ -119241,15 +120360,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 356,
@@ -119258,15 +120377,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 357,
@@ -119275,15 +120394,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 358,
@@ -119292,15 +120411,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 359,
@@ -119309,15 +120428,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 360,
@@ -119326,15 +120445,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 361,
@@ -119343,15 +120462,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 362,
@@ -119360,15 +120479,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 363,
@@ -119377,15 +120496,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 364,
@@ -119394,15 +120513,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 365,
@@ -119411,15 +120530,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 366,
@@ -119428,15 +120547,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 367,
@@ -119445,15 +120564,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 368,
@@ -119462,15 +120581,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 369,
@@ -119479,15 +120598,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 370,
@@ -119496,15 +120615,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 371,
@@ -119513,15 +120632,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 372,
@@ -119530,15 +120649,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 373,
@@ -119547,15 +120666,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 374,
@@ -119564,15 +120683,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 375,
@@ -119581,15 +120700,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 376,
@@ -119598,15 +120717,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 377,
@@ -119615,15 +120734,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 378,
@@ -119632,15 +120751,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 379,
@@ -119649,15 +120768,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 380,
@@ -119666,15 +120785,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 381,
@@ -119683,15 +120802,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 382,
@@ -119700,15 +120819,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 383,
@@ -119717,15 +120836,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 384,
@@ -119734,15 +120853,15 @@ window.XDNA_VIZ = {
                 "st\t r7, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 385,
@@ -119751,15 +120870,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 386,
@@ -119768,15 +120887,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 387,
@@ -119785,15 +120904,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 388,
@@ -119802,15 +120921,15 @@ window.XDNA_VIZ = {
                 "st\t r19, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 389,
@@ -119819,15 +120938,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 390,
@@ -119836,15 +120955,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 391,
@@ -119853,15 +120972,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 392,
@@ -119870,15 +120989,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 393,
@@ -119887,15 +121006,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 394,
@@ -119905,15 +121024,15 @@ window.XDNA_VIZ = {
                 "mov\tdj0, #192"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 395,
@@ -119922,15 +121041,15 @@ window.XDNA_VIZ = {
                 "st\t r1, [p1, dj0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 396,
@@ -119939,15 +121058,15 @@ window.XDNA_VIZ = {
                 "st\t r16, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 397,
@@ -119956,15 +121075,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 398,
@@ -119973,15 +121092,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 399,
@@ -119990,15 +121109,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 400,
@@ -120007,15 +121126,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 401,
@@ -120024,15 +121143,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 402,
@@ -120041,15 +121160,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 403,
@@ -120058,15 +121177,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 404,
@@ -120075,15 +121194,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 405,
@@ -120092,15 +121211,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 406,
@@ -120109,15 +121228,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 407,
@@ -120126,15 +121245,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 408,
@@ -120143,15 +121262,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 409,
@@ -120160,15 +121279,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 410,
@@ -120177,15 +121296,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 411,
@@ -120194,15 +121313,15 @@ window.XDNA_VIZ = {
                 "st\t r17, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 412,
@@ -120211,15 +121330,15 @@ window.XDNA_VIZ = {
                 "st\t r18, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 413,
@@ -120228,15 +121347,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 414,
@@ -120245,15 +121364,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p4], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 415,
@@ -120262,15 +121381,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p4, #0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 416,
@@ -120279,15 +121398,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p4, #4]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 417,
@@ -120296,15 +121415,15 @@ window.XDNA_VIZ = {
                 "st\t r6, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 418,
@@ -120313,15 +121432,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 419,
@@ -120330,15 +121449,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 420,
@@ -120346,15 +121465,15 @@ window.XDNA_VIZ = {
                 "st\t r4, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 421,
@@ -120362,15 +121481,15 @@ window.XDNA_VIZ = {
                 "st\t r5, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 422,
@@ -120379,15 +121498,15 @@ window.XDNA_VIZ = {
                 "j\t#gqd_sbs_79b8abcc"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 423,
@@ -120395,15 +121514,15 @@ window.XDNA_VIZ = {
                 "st\t r2, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 424,
@@ -120411,15 +121530,15 @@ window.XDNA_VIZ = {
                 "st\t r3, [p5], #4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 425,
@@ -120427,15 +121546,15 @@ window.XDNA_VIZ = {
                 "st\t r0, [p5, #0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 426,
@@ -120443,39 +121562,434 @@ window.XDNA_VIZ = {
                 "st\t r1, [p5, #4]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 427,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 190,
+          "cycles": null,
           "ii": null,
           "iters": null,
           "loops": [],
           "name": "gqd_sbp_98fe3f67",
+          "slot_lanes": {
+            "alu": [
+              242
+            ],
+            "lda": [
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252,
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277,
+              278,
+              279,
+              280,
+              281,
+              282,
+              283,
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291,
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303,
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395,
+              396,
+              397,
+              398,
+              399,
+              400,
+              401,
+              402,
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419
+            ],
+            "ldb": [
+              245
+            ],
+            "lng": [
+              238,
+              243,
+              268,
+              422
+            ],
+            "mv": [
+              242,
+              244,
+              245,
+              247,
+              394
+            ],
+            "st": [
+              238,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252,
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277,
+              278,
+              279,
+              280,
+              281,
+              282,
+              283,
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291,
+              292,
+              293,
+              294,
+              295,
+              296,
+              297,
+              298,
+              299,
+              300,
+              301,
+              302,
+              303,
+              304,
+              305,
+              306,
+              307,
+              308,
+              309,
+              310,
+              311,
+              312,
+              313,
+              314,
+              315,
+              316,
+              317,
+              318,
+              319,
+              320,
+              321,
+              322,
+              323,
+              324,
+              325,
+              326,
+              327,
+              328,
+              329,
+              330,
+              331,
+              332,
+              333,
+              334,
+              335,
+              336,
+              337,
+              338,
+              339,
+              340,
+              341,
+              342,
+              343,
+              344,
+              345,
+              346,
+              347,
+              348,
+              349,
+              350,
+              351,
+              352,
+              353,
+              354,
+              355,
+              356,
+              357,
+              358,
+              359,
+              360,
+              361,
+              362,
+              363,
+              364,
+              365,
+              366,
+              367,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              382,
+              383,
+              384,
+              385,
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395,
+              396,
+              397,
+              398,
+              399,
+              400,
+              401,
+              402,
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              425,
+              426
+            ],
+            "vec": []
+          },
           "start": 238
         },
         {
+          "bound": null,
           "bundles": [
             {
               "index": 428,
@@ -120483,95 +121997,108 @@ window.XDNA_VIZ = {
                 "j\t#gqd_sbp_98fe3f67"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 429,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 430,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 431,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 432,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 433,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 6,
+          "cycles": null,
           "ii": null,
           "iters": null,
           "loops": [],
           "name": "gqd_sb_fae53f03",
+          "slot_lanes": {
+            "alu": [],
+            "lda": [],
+            "ldb": [],
+            "lng": [
+              428
+            ],
+            "mv": [],
+            "st": [],
+            "vec": []
+          },
           "start": 428
         },
         {
+          "bound": 91,
           "bundles": [
             {
               "index": 434,
@@ -120579,15 +122106,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #-65536"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 435,
@@ -120595,15 +122122,15 @@ window.XDNA_VIZ = {
                 "movxm\tr3, #-16777216"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 436,
@@ -120611,15 +122138,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #2176"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 437,
@@ -120628,15 +122155,15 @@ window.XDNA_VIZ = {
                 "movxm\tm2, #2240"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 438,
@@ -120645,15 +122172,15 @@ window.XDNA_VIZ = {
                 "movxm\tm3, #-11456"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 439,
@@ -120662,15 +122189,15 @@ window.XDNA_VIZ = {
                 "movxm\tm6, #4608"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 440,
@@ -120679,15 +122206,15 @@ window.XDNA_VIZ = {
                 "movxm\tm7, #2304"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 441,
@@ -120696,15 +122223,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #-9152"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 442,
@@ -120713,15 +122240,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB5_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 443,
@@ -120730,15 +122257,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 444,
@@ -120747,15 +122274,15 @@ window.XDNA_VIZ = {
                 "movxm\tm4, #-11328"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 445,
@@ -120765,15 +122292,15 @@ window.XDNA_VIZ = {
                 "mov\tr20, r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 446,
@@ -120784,15 +122311,15 @@ window.XDNA_VIZ = {
                 "mov\tr22, r5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 447,
@@ -120803,15 +122330,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r25, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 448,
@@ -120819,15 +122346,15 @@ window.XDNA_VIZ = {
                 "movxm\tm5, #2048"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 449,
@@ -120835,15 +122362,15 @@ window.XDNA_VIZ = {
                 "padda\t [p2], m5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 450,
@@ -120851,15 +122378,15 @@ window.XDNA_VIZ = {
                 "vlda\t x0, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 451,
@@ -120867,15 +122394,15 @@ window.XDNA_VIZ = {
                 "vldb\t x6, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 452,
@@ -120883,15 +122410,15 @@ window.XDNA_VIZ = {
                 "vlda\t x11, [p2], m1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 453,
@@ -120899,15 +122426,15 @@ window.XDNA_VIZ = {
                 "vldb\t x7, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 454,
@@ -120915,29 +122442,29 @@ window.XDNA_VIZ = {
                 "vlda\t x3, [p2], m2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 455,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 456,
@@ -120945,15 +122472,15 @@ window.XDNA_VIZ = {
                 "vldb\t x0, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 457,
@@ -120961,29 +122488,29 @@ window.XDNA_VIZ = {
                 "vlda\t x8, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 458,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 459,
@@ -120991,15 +122518,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll0, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 460,
@@ -121007,15 +122534,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x6, x11, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 461,
@@ -121024,15 +122551,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x7, x3, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 462,
@@ -121041,15 +122568,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x8, x4, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 463,
@@ -121058,15 +122585,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll2, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 464,
@@ -121074,15 +122601,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x0, x8, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 465,
@@ -121091,15 +122618,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x4, x1, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 466,
@@ -121107,15 +122634,15 @@ window.XDNA_VIZ = {
                 "movxm\tm5, #2368"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 467,
@@ -121124,15 +122651,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll1, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 468,
@@ -121141,15 +122668,15 @@ window.XDNA_VIZ = {
                 "vmov\tx4, x6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 469,
@@ -121158,15 +122685,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmhl0, x4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 470,
@@ -121175,15 +122702,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x1, x7, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 471,
@@ -121191,15 +122718,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x8, x0, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 472,
@@ -121207,15 +122734,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll3, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 473,
@@ -121223,15 +122750,15 @@ window.XDNA_VIZ = {
                 "vmov\tx2, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 474,
@@ -121239,15 +122766,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x1, x9, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 475,
@@ -121255,15 +122782,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll4, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 476,
@@ -121271,15 +122798,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x7, x9, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 477,
@@ -121287,15 +122814,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x5, x1, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 478,
@@ -121303,15 +122830,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x5, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 479,
@@ -121320,15 +122847,15 @@ window.XDNA_VIZ = {
                 "movxm\tm5, #4672"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 480,
@@ -121336,15 +122863,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh0, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 481,
@@ -121352,15 +122879,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmll0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 482,
@@ -121368,15 +122895,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll0, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 483,
@@ -121384,15 +122911,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x0, x6, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 484,
@@ -121400,15 +122927,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, x11"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 485,
@@ -121417,15 +122944,15 @@ window.XDNA_VIZ = {
                 "vshift\tx11, x4, x11, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 486,
@@ -121434,15 +122961,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x10, x0, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 487,
@@ -121450,15 +122977,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh4, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 488,
@@ -121466,15 +122993,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x10, x5, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 489,
@@ -121482,15 +123009,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x11, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 490,
@@ -121498,15 +123025,15 @@ window.XDNA_VIZ = {
                 "vmov\tx11, x8"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 491,
@@ -121514,15 +123041,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh1, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 492,
@@ -121530,15 +123057,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x6, x0, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 493,
@@ -121546,15 +123073,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x3, x4, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 494,
@@ -121562,15 +123089,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x10, x3, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 495,
@@ -121578,15 +123105,15 @@ window.XDNA_VIZ = {
                 "vmov\tx3, bmll2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 496,
@@ -121594,15 +123121,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x3, x8, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 497,
@@ -121610,15 +123137,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x10, x3, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 498,
@@ -121627,15 +123154,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x7, x9, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 499,
@@ -121644,15 +123171,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x11, x2, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 500,
@@ -121660,15 +123187,15 @@ window.XDNA_VIZ = {
                 "vmov\tx7, x11"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 501,
@@ -121676,15 +123203,15 @@ window.XDNA_VIZ = {
                 "vshift\tx11, x6, x0, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 502,
@@ -121692,15 +123219,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x3, x10, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 503,
@@ -121708,15 +123235,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh3, x8"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 504,
@@ -121724,15 +123251,15 @@ window.XDNA_VIZ = {
                 "vmov\tx3, bmll4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 505,
@@ -121740,15 +123267,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh2, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 506,
@@ -121756,15 +123283,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x1, x8, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 507,
@@ -121772,15 +123299,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll2, x8"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 508,
@@ -121788,15 +123315,15 @@ window.XDNA_VIZ = {
                 "vmov\tx8, bmlh4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 509,
@@ -121804,15 +123331,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x9, x10, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 510,
@@ -121822,15 +123349,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x8, x2, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 511,
@@ -121838,15 +123365,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmlh4, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 512,
@@ -121854,15 +123381,15 @@ window.XDNA_VIZ = {
                 "vmov\tx2, bmll1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 513,
@@ -121870,15 +123397,15 @@ window.XDNA_VIZ = {
                 "vmov\tx2, bmhl0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 514,
@@ -121887,15 +123414,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x2, x6, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 515,
@@ -121903,15 +123430,15 @@ window.XDNA_VIZ = {
                 "vmov\tx3, bmll0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 516,
@@ -121921,15 +123448,15 @@ window.XDNA_VIZ = {
                 "vshift\tx7, x7, x3, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 517,
@@ -121937,15 +123464,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x5, x8, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 518,
@@ -121953,15 +123480,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x1, x2, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 519,
@@ -121970,15 +123497,15 @@ window.XDNA_VIZ = {
                 "vmov\tx1, bmlh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 520,
@@ -121986,15 +123513,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll1, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 521,
@@ -122003,15 +123530,15 @@ window.XDNA_VIZ = {
                 "vmov\tx1, bmlh1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 522,
@@ -122020,15 +123547,15 @@ window.XDNA_VIZ = {
                 "vmov\tx1, bmlh3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 523,
@@ -122037,15 +123564,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x4, x2, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 524,
@@ -122053,15 +123580,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x11, x4, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 525,
@@ -122069,15 +123596,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x4, x7, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 526,
@@ -122086,15 +123613,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x3, x11, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 527,
@@ -122102,15 +123629,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x9, x4, x9, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 528,
@@ -122119,15 +123646,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x8, x7, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 529,
@@ -122136,15 +123663,15 @@ window.XDNA_VIZ = {
                 "vmov\tx8, bmlh2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 530,
@@ -122152,15 +123679,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x6, x0, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 531,
@@ -122169,15 +123696,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmlh4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 532,
@@ -122185,15 +123712,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x4, x4, x8, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 533,
@@ -122201,15 +123728,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 534,
@@ -122218,15 +123745,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 535,
@@ -122235,15 +123762,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x6, x8, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 536,
@@ -122252,15 +123779,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x0, x5, r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 537,
@@ -122268,15 +123795,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x10, x6, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 538,
@@ -122285,15 +123812,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x2, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 539,
@@ -122302,15 +123829,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x3, x11, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 540,
@@ -122319,15 +123846,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x2, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 541,
@@ -122336,15 +123863,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 542,
@@ -122353,15 +123880,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x6, x10, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 543,
@@ -122369,15 +123896,15 @@ window.XDNA_VIZ = {
                 "vshift\tx2, x11, x2, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 544,
@@ -122385,15 +123912,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x2, x2, x6, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 545,
@@ -122402,15 +123929,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x10, x1, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 546,
@@ -122419,15 +123946,15 @@ window.XDNA_VIZ = {
                 "vshift\tx4, x8, x6, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 547,
@@ -122436,15 +123963,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x10, x4, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 548,
@@ -122452,15 +123979,15 @@ window.XDNA_VIZ = {
                 "vst\t x2, [p1], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 549,
@@ -122469,15 +123996,15 @@ window.XDNA_VIZ = {
                 "vmov\tx10, x7"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 550,
@@ -122485,102 +124012,294 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 551,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 552,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 553,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 554,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 555,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 122,
+          "cycles": 224,
           "ii": 102,
           "iters": 2,
           "loops": [
             {
-              "bundles": 108,
-              "end": 556,
+              "bundles": 102,
+              "end": 550,
               "label": ".LBB5_1",
               "start": 448
+            },
+            {
+              "bundles": 6,
+              "end": 556,
+              "label": "bb2",
+              "start": 550
             }
           ],
           "name": "gqd_prepl_92a75326",
+          "slot_lanes": {
+            "alu": [
+              445,
+              446,
+              447,
+              550
+            ],
+            "lda": [
+              437,
+              438,
+              439,
+              440,
+              441,
+              442,
+              443,
+              444,
+              445,
+              446,
+              447,
+              449,
+              450,
+              452,
+              454,
+              457,
+              462,
+              465,
+              469,
+              485,
+              498,
+              510,
+              519,
+              528,
+              536,
+              539
+            ],
+            "ldb": [
+              446,
+              451,
+              453,
+              456,
+              461,
+              463,
+              467,
+              468,
+              470,
+              479,
+              486,
+              499,
+              516,
+              521,
+              529,
+              538
+            ],
+            "lng": [
+              434,
+              435,
+              436,
+              437,
+              438,
+              439,
+              440,
+              441,
+              442,
+              443,
+              444,
+              448,
+              466,
+              479
+            ],
+            "mv": [
+              445,
+              446,
+              447,
+              459,
+              460,
+              461,
+              462,
+              463,
+              464,
+              465,
+              467,
+              468,
+              469,
+              470,
+              471,
+              472,
+              473,
+              474,
+              475,
+              476,
+              477,
+              478,
+              480,
+              481,
+              482,
+              483,
+              484,
+              485,
+              486,
+              487,
+              488,
+              489,
+              490,
+              491,
+              492,
+              493,
+              494,
+              495,
+              496,
+              497,
+              498,
+              499,
+              500,
+              501,
+              502,
+              503,
+              504,
+              505,
+              506,
+              507,
+              508,
+              509,
+              510,
+              511,
+              512,
+              513,
+              514,
+              515,
+              516,
+              517,
+              518,
+              519,
+              520,
+              521,
+              522,
+              523,
+              524,
+              525,
+              526,
+              527,
+              528,
+              529,
+              530,
+              531,
+              532,
+              533,
+              534,
+              535,
+              536,
+              537,
+              538,
+              539,
+              540,
+              541,
+              542,
+              543,
+              544,
+              545,
+              546,
+              547,
+              549
+            ],
+            "st": [
+              447,
+              510,
+              514,
+              516,
+              522,
+              523,
+              526,
+              531,
+              534,
+              535,
+              540,
+              541,
+              542,
+              545,
+              546,
+              547,
+              548,
+              549
+            ],
+            "vec": []
+          },
           "start": 434
         },
         {
+          "bound": 117,
           "bundles": [
             {
               "index": 556,
@@ -122588,15 +124307,15 @@ window.XDNA_VIZ = {
                 "movxm\tr2, #-65536"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 557,
@@ -122604,15 +124323,15 @@ window.XDNA_VIZ = {
                 "movxm\tr5, #-16777216"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 558,
@@ -122620,15 +124339,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj7, #4604"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 559,
@@ -122636,15 +124355,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj0, #6904"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 560,
@@ -122652,15 +124371,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj1, #6908"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 561,
@@ -122668,15 +124387,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj2, #9208"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 562,
@@ -122684,15 +124403,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj3, #9212"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 563,
@@ -122701,15 +124420,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj4, #11512"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 564,
@@ -122718,15 +124437,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB6_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 565,
@@ -122735,15 +124454,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 566,
@@ -122752,15 +124471,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj5, #11516"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 567,
@@ -122769,15 +124488,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 568,
@@ -122787,15 +124506,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r4, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 569,
@@ -122805,15 +124524,15 @@ window.XDNA_VIZ = {
                 "vbcst.8\t x11, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 570,
@@ -122823,15 +124542,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 571,
@@ -122841,15 +124560,15 @@ window.XDNA_VIZ = {
                 "vbcst.8\t x2, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 572,
@@ -122861,15 +124580,15 @@ window.XDNA_VIZ = {
                 "st\t r9, [sp, #-64]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 573,
@@ -122877,15 +124596,15 @@ window.XDNA_VIZ = {
                 "mova\tdj6, #-152"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 574,
@@ -122893,15 +124612,15 @@ window.XDNA_VIZ = {
                 "lda\t r24, [p0, dj6]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 575,
@@ -122909,15 +124628,15 @@ window.XDNA_VIZ = {
                 "mova\tdj6, #-148"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 576,
@@ -122925,15 +124644,15 @@ window.XDNA_VIZ = {
                 "lda\t r25, [p0, dj6]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 577,
@@ -122941,15 +124660,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2152"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 578,
@@ -122958,15 +124677,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2156"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 579,
@@ -122974,15 +124693,15 @@ window.XDNA_VIZ = {
                 "lda\t r27, [p0, dj6]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 580,
@@ -122990,15 +124709,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4456"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 581,
@@ -123007,15 +124726,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4460"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 582,
@@ -123024,15 +124743,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #6760"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 583,
@@ -123040,15 +124759,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 584,
@@ -123057,15 +124776,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #6764"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 585,
@@ -123074,15 +124793,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #9064"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 586,
@@ -123090,15 +124809,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x11, x2, r27:r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 587,
@@ -123107,15 +124826,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #9068"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 588,
@@ -123123,15 +124842,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x4, x10, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 589,
@@ -123139,15 +124858,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x10, x4, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 590,
@@ -123156,15 +124875,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #11368"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 591,
@@ -123172,15 +124891,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x8, x0, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 592,
@@ -123188,15 +124907,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x11, x2, r29:r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 593,
@@ -123204,15 +124923,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x4, x3, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 594,
@@ -123220,15 +124939,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll0, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 595,
@@ -123236,15 +124955,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x1, x6, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 596,
@@ -123252,15 +124971,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x7, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 597,
@@ -123269,15 +124988,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #11372"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 598,
@@ -123286,15 +125005,15 @@ window.XDNA_VIZ = {
                 "vshift\tx9, x4, x7, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 599,
@@ -123303,15 +125022,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x7, x4, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 600,
@@ -123320,15 +125039,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x5, x9, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 601,
@@ -123337,15 +125056,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x11, x2, r27:r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 602,
@@ -123354,15 +125073,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2200"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 603,
@@ -123370,15 +125089,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll1, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 604,
@@ -123386,15 +125105,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x4, x10, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 605,
@@ -123402,15 +125121,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x10, x4, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 606,
@@ -123419,15 +125138,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2204"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 607,
@@ -123435,15 +125154,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x8, x0, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 608,
@@ -123452,15 +125171,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4504"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 609,
@@ -123468,15 +125187,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll2, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 610,
@@ -123484,15 +125203,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 611,
@@ -123501,15 +125220,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4508"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 612,
@@ -123517,15 +125236,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x4, x3, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 613,
@@ -123534,15 +125253,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #6808"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 614,
@@ -123550,15 +125269,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x11, x2, r29:r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 615,
@@ -123566,15 +125285,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x1, x3, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 616,
@@ -123583,15 +125302,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #6812"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 617,
@@ -123600,15 +125319,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #9112"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 618,
@@ -123616,15 +125335,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll3, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 619,
@@ -123632,15 +125351,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x11, x2, r27:r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 620,
@@ -123649,15 +125368,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #9116"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 621,
@@ -123665,15 +125384,15 @@ window.XDNA_VIZ = {
                 "vshift\tx7, x4, x5, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 622,
@@ -123681,15 +125400,15 @@ window.XDNA_VIZ = {
                 "vshift\tx8, x5, x4, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 623,
@@ -123698,15 +125417,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #11416"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 624,
@@ -123714,15 +125433,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x9, x6, x7, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 625,
@@ -123730,15 +125449,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 626,
@@ -123747,15 +125466,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #11420"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 627,
@@ -123763,15 +125482,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x4, x10, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 628,
@@ -123780,15 +125499,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x11, x2, r29:r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 629,
@@ -123797,15 +125516,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x8, x10, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 630,
@@ -123814,15 +125533,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x4, x0, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 631,
@@ -123831,15 +125550,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x0, x4, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 632,
@@ -123848,15 +125567,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2248"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 633,
@@ -123864,15 +125583,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x8, x1, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 634,
@@ -123880,15 +125599,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x11, x2, r27:r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 635,
@@ -123897,15 +125616,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2252"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 636,
@@ -123913,15 +125632,15 @@ window.XDNA_VIZ = {
                 "vshift\tx5, x4, x6, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 637,
@@ -123929,15 +125648,15 @@ window.XDNA_VIZ = {
                 "vshift\tx7, x6, x4, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 638,
@@ -123946,15 +125665,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4552"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 639,
@@ -123962,15 +125681,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x3, x5, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 640,
@@ -123979,15 +125698,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4556"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 641,
@@ -123996,15 +125715,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #6856"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 642,
@@ -124012,15 +125731,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 643,
@@ -124029,15 +125748,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #6860"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 644,
@@ -124045,15 +125764,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x4, x10, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 645,
@@ -124062,15 +125781,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #9160"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 646,
@@ -124078,15 +125797,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x7, x7, x10, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 647,
@@ -124094,15 +125813,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x11, x2, r29:r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 648,
@@ -124110,15 +125829,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x11, x2, r31:r30"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 649,
@@ -124127,15 +125846,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #9164"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 650,
@@ -124143,15 +125862,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x4, x1, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 651,
@@ -124159,15 +125878,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x1, x4, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 652,
@@ -124176,15 +125895,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #11464"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 653,
@@ -124192,15 +125911,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x0, x6, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 654,
@@ -124208,15 +125927,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x11, x2, r27:r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 655,
@@ -124225,15 +125944,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #11468"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 656,
@@ -124241,15 +125960,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x4, x0, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 657,
@@ -124258,15 +125977,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2296"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 658,
@@ -124274,15 +125993,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 659,
@@ -124290,15 +126009,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x10, x0, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 660,
@@ -124307,15 +126026,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #2300"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 661,
@@ -124323,15 +126042,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmll0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 662,
@@ -124339,15 +126058,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x4, x1, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 663,
@@ -124355,15 +126074,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x1, x4, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 664,
@@ -124372,15 +126091,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #4600"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 665,
@@ -124388,15 +126107,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x10, x10, x6, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 666,
@@ -124405,15 +126124,15 @@ window.XDNA_VIZ = {
                 "vmov\tx0, bmll1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 667,
@@ -124423,15 +126142,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x11, x2, r31:r30"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 668,
@@ -124440,15 +126159,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x4, x0, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 669,
@@ -124456,15 +126175,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x0, x4, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 670,
@@ -124472,15 +126191,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x1, x6, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 671,
@@ -124488,15 +126207,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 672,
@@ -124505,15 +126224,15 @@ window.XDNA_VIZ = {
                 "vmov\tx6, bmll3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 673,
@@ -124523,15 +126242,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x11, x2, r29:r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 674,
@@ -124541,15 +126260,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x9, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 675,
@@ -124559,15 +126278,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x4, x6, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 676,
@@ -124575,15 +126294,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x0, x6, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 677,
@@ -124591,15 +126310,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x11, x2, r27:r26"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 678,
@@ -124609,15 +126328,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x4, x8, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 679,
@@ -124626,15 +126345,15 @@ window.XDNA_VIZ = {
                 "vshift\tx3, x8, x4, r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 680,
@@ -124643,15 +126362,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x8, x11, x2, r9:r8"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 681,
@@ -124659,15 +126378,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x9, x9, x6, r1:r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 682,
@@ -124676,15 +126395,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x7, x11, x2, r31:r30"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 683,
@@ -124694,15 +126413,15 @@ window.XDNA_VIZ = {
                 "vshift\tx7, x4, x7, r7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 684,
@@ -124710,15 +126429,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x3, x7, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 685,
@@ -124726,15 +126445,15 @@ window.XDNA_VIZ = {
                 "vshift\tx7, x4, x8, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 686,
@@ -124743,15 +126462,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x5, x11, x2, r29:r28"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 687,
@@ -124760,15 +126479,15 @@ window.XDNA_VIZ = {
                 "vshift\tx1, x8, x4, r17"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 688,
@@ -124777,15 +126496,15 @@ window.XDNA_VIZ = {
                 "vshift\tx10, x4, x5, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 689,
@@ -124793,15 +126512,15 @@ window.XDNA_VIZ = {
                 "vshift\tx6, x5, x4, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 690,
@@ -124809,15 +126528,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x0, x11, x2, r25:r24"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 691,
@@ -124826,15 +126545,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x6, x6, x7, r21:r20"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 692,
@@ -124842,15 +126561,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x3, x3, x10, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 693,
@@ -124859,15 +126578,15 @@ window.XDNA_VIZ = {
                 "vshift\tx0, x4, x0, r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 694,
@@ -124876,15 +126595,15 @@ window.XDNA_VIZ = {
                 "vsel.8\t x1, x1, x0, r23:r22"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 695,
@@ -124892,15 +126611,15 @@ window.XDNA_VIZ = {
                 "vst\t x6, [p1], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 696,
@@ -124909,15 +126628,15 @@ window.XDNA_VIZ = {
                 "vst\t x1, [p1], #64"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 697,
@@ -124925,15 +126644,15 @@ window.XDNA_VIZ = {
                 "lda\t r9, [sp, #-64]"
               ],
               "nops": 2,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 698,
@@ -124941,57 +126660,57 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 699,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 700,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 701,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 702,
@@ -124999,15 +126718,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #-64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 703,
@@ -125015,32 +126734,281 @@ window.XDNA_VIZ = {
                 "mov\tr8, r19"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             }
           ],
           "count": 148,
+          "cycles": 272,
           "ii": 124,
           "iters": 2,
           "loops": [
             {
-              "bundles": 131,
-              "end": 704,
+              "bundles": 124,
+              "end": 697,
               "label": ".LBB6_1",
               "start": 573
+            },
+            {
+              "bundles": 7,
+              "end": 704,
+              "label": "bb2",
+              "start": 697
             }
           ],
           "name": "gqd_preph_9ee3fdbc",
+          "slot_lanes": {
+            "alu": [
+              568,
+              569,
+              570,
+              571,
+              572,
+              698
+            ],
+            "lda": [
+              563,
+              564,
+              565,
+              566,
+              567,
+              568,
+              569,
+              570,
+              571,
+              572,
+              573,
+              574,
+              575,
+              576,
+              578,
+              579,
+              581,
+              582,
+              584,
+              585,
+              587,
+              590,
+              597,
+              598,
+              599,
+              600,
+              601,
+              602,
+              606,
+              608,
+              611,
+              613,
+              616,
+              617,
+              620,
+              623,
+              626,
+              628,
+              629,
+              630,
+              631,
+              632,
+              635,
+              638,
+              640,
+              641,
+              643,
+              645,
+              649,
+              652,
+              655,
+              657,
+              660,
+              664,
+              666,
+              667,
+              672,
+              673,
+              674,
+              675,
+              678,
+              679,
+              682,
+              683,
+              697
+            ],
+            "ldb": [
+              572,
+              696
+            ],
+            "lng": [
+              556,
+              557,
+              558,
+              559,
+              560,
+              561,
+              562,
+              563,
+              564,
+              565,
+              566,
+              567,
+              577,
+              578,
+              580,
+              581,
+              582,
+              584,
+              585,
+              587,
+              590,
+              597,
+              602,
+              606,
+              608,
+              611,
+              613,
+              616,
+              617,
+              620,
+              623,
+              626,
+              632,
+              635,
+              638,
+              640,
+              641,
+              643,
+              645,
+              649,
+              652,
+              655,
+              657,
+              660,
+              664,
+              702
+            ],
+            "mv": [
+              568,
+              569,
+              570,
+              571,
+              572,
+              583,
+              586,
+              588,
+              589,
+              591,
+              592,
+              593,
+              594,
+              595,
+              596,
+              598,
+              599,
+              600,
+              601,
+              603,
+              604,
+              605,
+              607,
+              609,
+              610,
+              612,
+              614,
+              615,
+              618,
+              619,
+              621,
+              622,
+              624,
+              625,
+              627,
+              628,
+              629,
+              630,
+              631,
+              633,
+              634,
+              636,
+              637,
+              639,
+              642,
+              644,
+              646,
+              647,
+              648,
+              650,
+              651,
+              653,
+              654,
+              656,
+              658,
+              659,
+              661,
+              662,
+              663,
+              665,
+              666,
+              667,
+              668,
+              669,
+              670,
+              671,
+              672,
+              673,
+              674,
+              675,
+              676,
+              677,
+              678,
+              679,
+              680,
+              681,
+              682,
+              683,
+              684,
+              685,
+              686,
+              687,
+              688,
+              689,
+              690,
+              691,
+              692,
+              693,
+              694,
+              703
+            ],
+            "st": [
+              572,
+              667,
+              668,
+              673,
+              674,
+              675,
+              678,
+              680,
+              683,
+              686,
+              687,
+              688,
+              691,
+              693,
+              694,
+              695,
+              696
+            ],
+            "vec": []
+          },
           "start": 556
         },
         {
+          "bound": null,
           "bundles": [
             {
               "index": 704,
@@ -125048,15 +127016,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #64"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 705,
@@ -125065,15 +127033,15 @@ window.XDNA_VIZ = {
                 "jl\t#gqd_prepl_92a75326"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 706,
@@ -125082,15 +127050,15 @@ window.XDNA_VIZ = {
                 "mul\tr0, r0, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 707,
@@ -125098,15 +127066,15 @@ window.XDNA_VIZ = {
                 "mov\tp6, p0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 708,
@@ -125115,15 +127083,15 @@ window.XDNA_VIZ = {
                 "mov\tm1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 709,
@@ -125133,15 +127101,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #3072"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 710,
@@ -125151,15 +127119,15 @@ window.XDNA_VIZ = {
                 "mov\tp0, p6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 711,
@@ -125167,15 +127135,15 @@ window.XDNA_VIZ = {
                 "lda\t p6, [sp, #-60]"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 712,
@@ -125183,15 +127151,15 @@ window.XDNA_VIZ = {
                 "lda\t lr, [sp, #-64]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 713,
@@ -125199,15 +127167,15 @@ window.XDNA_VIZ = {
                 "lda\t p7, [sp, #-56]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 714,
@@ -125215,43 +127183,43 @@ window.XDNA_VIZ = {
                 "j\t#gqd_preph_9ee3fdbc"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 715,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 716,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 717,
@@ -125260,15 +127228,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #5120"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 718,
@@ -125277,15 +127245,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #-64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 719,
@@ -125293,25 +127261,65 @@ window.XDNA_VIZ = {
                 "movs\tp1, p7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 16,
+          "cycles": null,
           "ii": null,
           "iters": null,
           "loops": [],
           "name": "gqd_prep_000d0068",
+          "slot_lanes": {
+            "alu": [
+              706
+            ],
+            "lda": [
+              705,
+              709,
+              711,
+              712,
+              713
+            ],
+            "ldb": [
+              710,
+              718
+            ],
+            "lng": [
+              704,
+              705,
+              709,
+              714,
+              717,
+              718
+            ],
+            "mv": [
+              707,
+              708,
+              710
+            ],
+            "st": [
+              706,
+              708,
+              709,
+              710,
+              717,
+              719
+            ],
+            "vec": []
+          },
           "start": 704
         },
         {
+          "bound": 24,
           "bundles": [
             {
               "index": 720,
@@ -125319,15 +127327,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj5, #1024"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 721,
@@ -125335,15 +127343,15 @@ window.XDNA_VIZ = {
                 "movxm\tr16, #52428"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 722,
@@ -125351,15 +127359,15 @@ window.XDNA_VIZ = {
                 "mov\tr0, p3"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 723,
@@ -125368,15 +127376,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #-1728"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 724,
@@ -125385,15 +127393,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 725,
@@ -125403,15 +127411,15 @@ window.XDNA_VIZ = {
                 "mov\tr0, p4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 726,
@@ -125421,15 +127429,15 @@ window.XDNA_VIZ = {
                 "vbcst.32\t x2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 727,
@@ -125438,15 +127446,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #1028"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 728,
@@ -125455,15 +127463,15 @@ window.XDNA_VIZ = {
                 "vsel.32\t x2, x0, x2, r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 729,
@@ -125472,15 +127480,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 730,
@@ -125489,15 +127497,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #2056"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 731,
@@ -125506,15 +127514,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll1, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 732,
@@ -125522,15 +127530,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 733,
@@ -125538,15 +127546,15 @@ window.XDNA_VIZ = {
                 "vmov\tbmll2, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 734,
@@ -125554,15 +127562,15 @@ window.XDNA_VIZ = {
                 "vmov\tx4, bmll1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 735,
@@ -125571,15 +127579,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj6, #1088"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 736,
@@ -125589,15 +127597,15 @@ window.XDNA_VIZ = {
                 "vmul\tdm0, x10, x4,r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 737,
@@ -125606,15 +127614,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #1152"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 738,
@@ -125625,15 +127633,15 @@ window.XDNA_VIZ = {
                 "vmac\tdm0, dm0, x8, x4,r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 739,
@@ -125642,15 +127650,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB8_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 740,
@@ -125658,15 +127666,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 741,
@@ -125675,15 +127683,15 @@ window.XDNA_VIZ = {
                 "mov\tcrunpacksize, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 742,
@@ -125692,15 +127700,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r2, #-1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 743,
@@ -125708,15 +127716,15 @@ window.XDNA_VIZ = {
                 "vbcst.8\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 744,
@@ -125724,15 +127732,15 @@ window.XDNA_VIZ = {
                 "vmov\tx5, bmll0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 745,
@@ -125740,15 +127748,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x5, x2, x5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 746,
@@ -125756,15 +127764,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r3:r2, x10, #0, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 747,
@@ -125773,15 +127781,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r5:r4, x10, #1, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 748,
@@ -125790,15 +127798,15 @@ window.XDNA_VIZ = {
                 "vmov\tx3, bmhh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 749,
@@ -125807,15 +127815,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x11, x2, x3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 750,
@@ -125824,15 +127832,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r17:r16, x10, #2, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 751,
@@ -125842,15 +127850,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r7:r6, x10, #3, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 752,
@@ -125860,15 +127868,15 @@ window.XDNA_VIZ = {
                 "vmov\tx8, bmhl0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 753,
@@ -125878,15 +127886,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x5, x2, x8"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 754,
@@ -125896,15 +127904,15 @@ window.XDNA_VIZ = {
                 "vmov\tx1, bmlh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 755,
@@ -125915,15 +127923,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x1, x2, x1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 756,
@@ -125931,15 +127939,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.hi\t wh9, wl5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 757,
@@ -125947,15 +127955,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl9, wl5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 758,
@@ -125963,15 +127971,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl3, wh5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 759,
@@ -125979,15 +127987,15 @@ window.XDNA_VIZ = {
                 "vldb.2d\t x11, [p0], d1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 760,
@@ -125995,15 +128003,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.hi\t wh5, wh1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 761,
@@ -126011,15 +128019,15 @@ window.XDNA_VIZ = {
                 "vldb.2d\t x8, [p1], d3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 762,
@@ -126028,15 +128036,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx7, x7, x9, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 763,
@@ -126044,15 +128052,15 @@ window.XDNA_VIZ = {
                 "vunpack\tx10, wl10, unpacksign0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 764,
@@ -126061,15 +128069,15 @@ window.XDNA_VIZ = {
                 "vmov\tx4, bmll1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 765,
@@ -126077,15 +128085,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl9, wl1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 766,
@@ -126095,15 +128103,15 @@ window.XDNA_VIZ = {
                 "vmul\tdm4, x11, x4,r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 767,
@@ -126112,15 +128120,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx10, x8, x10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 768,
@@ -126129,15 +128137,15 @@ window.XDNA_VIZ = {
                 "vmac\tdm0, dm4, x8, x4,r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 769,
@@ -126146,15 +128154,15 @@ window.XDNA_VIZ = {
                 "mov\tr19, r3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 770,
@@ -126162,15 +128170,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx3, x9, x3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 771,
@@ -126178,15 +128186,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x10, x0, x10, r7:r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 772,
@@ -126194,15 +128202,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx8, x9, x5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 773,
@@ -126210,15 +128218,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x3, x0, x3, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 774,
@@ -126227,15 +128235,15 @@ window.XDNA_VIZ = {
                 "vmov\tx7, bmll0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 775,
@@ -126243,15 +128251,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x7, x2, x7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 776,
@@ -126261,15 +128269,15 @@ window.XDNA_VIZ = {
                 "vmov\tx5, bmhl0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 777,
@@ -126278,15 +128286,15 @@ window.XDNA_VIZ = {
                 "vmov\tx10, bmhh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 778,
@@ -126295,15 +128303,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x4, x2, x10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 779,
@@ -126312,15 +128320,15 @@ window.XDNA_VIZ = {
                 "vmov\tx11, bmlh0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 780,
@@ -126329,15 +128337,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x5, x2, x5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 781,
@@ -126346,15 +128354,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x6, x0, x8, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 782,
@@ -126363,15 +128371,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x4, x0, x1, r19:r18"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 783,
@@ -126380,15 +128388,15 @@ window.XDNA_VIZ = {
                 "vadd.32\t x1, x2, x11"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 784,
@@ -126397,15 +128405,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r3:r2, x3, #0, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 785,
@@ -126414,15 +128422,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r7:r6, x3, #3, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 786,
@@ -126431,15 +128439,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r17:r16, x3, #2, vaddsign1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 787,
@@ -126448,15 +128456,15 @@ window.XDNA_VIZ = {
                 "vextract.64\t r5:r4, x3, #1, vaddsign1"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 788,
@@ -126464,15 +128472,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl2, wl1"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 789,
@@ -126480,15 +128488,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.hi\t wh2, wl1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 790,
@@ -126496,15 +128504,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl4, wh1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 791,
@@ -126512,15 +128520,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.hi\t wh4, wh1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 792,
@@ -126528,15 +128536,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl6, wl5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 793,
@@ -126544,15 +128552,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.hi\t wh6, wl5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 794,
@@ -126560,15 +128568,15 @@ window.XDNA_VIZ = {
                 "vldb.4x16.lo\t wl4, wh5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 795,
@@ -126576,15 +128584,15 @@ window.XDNA_VIZ = {
                 "vunpack\tx1, wl1, unpacksign0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 796,
@@ -126592,15 +128600,15 @@ window.XDNA_VIZ = {
                 "vunpack\tx2, wl2, unpacksign0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 797,
@@ -126608,15 +128616,15 @@ window.XDNA_VIZ = {
                 "vunpack\tx4, wl4, unpacksign0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 798,
@@ -126625,15 +128633,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx1, x7, x9, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 799,
@@ -126641,15 +128649,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx2, x2, x4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 800,
@@ -126657,15 +128665,15 @@ window.XDNA_VIZ = {
                 "vmov\twh4, wh3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 801,
@@ -126673,15 +128681,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx4, x6, x4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 802,
@@ -126689,15 +128697,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x8, x10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 803,
@@ -126705,15 +128713,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x8, x0, x1, r3:r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 804,
@@ -126723,15 +128731,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x2, x0, x2, r5:r4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 805,
@@ -126740,15 +128748,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x4, x0, x4, r17:r16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 806,
@@ -126757,15 +128765,15 @@ window.XDNA_VIZ = {
                 "vaddsub.8\t x0, x0, x6, r7:r6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 807,
@@ -126773,15 +128781,15 @@ window.XDNA_VIZ = {
                 "vst\t x4, [p5, dj5]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 808,
@@ -126789,46 +128797,215 @@ window.XDNA_VIZ = {
                 "vst\t x0, [p5, dj6]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 809,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 90,
+          "cycles": 1050,
           "ii": 32,
           "iters": 31,
           "loops": [
             {
-              "bundles": 54,
-              "end": 810,
+              "bundles": 32,
+              "end": 788,
               "label": ".LBB8_1",
               "start": 756
             }
           ],
           "name": "gqd_iq3sg_41a5616f",
+          "slot_lanes": {
+            "alu": [
+              804
+            ],
+            "lda": [
+              723,
+              725,
+              726,
+              735,
+              736,
+              738,
+              741,
+              742,
+              755
+            ],
+            "ldb": [
+              729,
+              731,
+              739,
+              747,
+              748,
+              749,
+              750,
+              751,
+              752,
+              753,
+              754,
+              755,
+              756,
+              757,
+              758,
+              759,
+              760,
+              761,
+              762,
+              763,
+              764,
+              765,
+              766,
+              767,
+              769,
+              776,
+              777,
+              778,
+              779,
+              780,
+              781,
+              782,
+              783,
+              784,
+              787,
+              788,
+              789,
+              790,
+              791,
+              792,
+              793,
+              794,
+              795,
+              796,
+              797,
+              798
+            ],
+            "lng": [
+              720,
+              721,
+              723,
+              727,
+              730,
+              735,
+              737,
+              739,
+              740
+            ],
+            "mv": [
+              722,
+              724,
+              725,
+              726,
+              728,
+              729,
+              731,
+              732,
+              733,
+              734,
+              736,
+              738,
+              741,
+              742,
+              743,
+              744,
+              745,
+              746,
+              747,
+              748,
+              749,
+              750,
+              751,
+              752,
+              753,
+              754,
+              755,
+              762,
+              764,
+              766,
+              767,
+              768,
+              769,
+              770,
+              771,
+              772,
+              773,
+              774,
+              775,
+              776,
+              777,
+              778,
+              779,
+              780,
+              781,
+              782,
+              783,
+              784,
+              785,
+              786,
+              787,
+              798,
+              799,
+              800,
+              801,
+              802,
+              803,
+              804,
+              805,
+              806
+            ],
+            "st": [
+              724,
+              725,
+              726,
+              727,
+              728,
+              730,
+              737,
+              738,
+              751,
+              752,
+              753,
+              754,
+              755,
+              774,
+              776,
+              785,
+              786,
+              804,
+              805,
+              806,
+              807,
+              808
+            ],
+            "vec": [
+              736,
+              738,
+              766,
+              768
+            ]
+          },
           "start": 720
         },
         {
+          "bound": 22,
           "bundles": [
             {
               "index": 810,
@@ -126836,15 +129013,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #-15552"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 811,
@@ -126852,15 +129029,15 @@ window.XDNA_VIZ = {
                 "mov\tcrrnd, #12"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 812,
@@ -126868,15 +129045,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB9_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 813,
@@ -126885,15 +129062,15 @@ window.XDNA_VIZ = {
                 "mov\tdc0, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 814,
@@ -126902,15 +129079,15 @@ window.XDNA_VIZ = {
                 "mov\tdj0, #256"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 815,
@@ -126920,15 +129097,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd5"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 816,
@@ -126937,15 +129114,15 @@ window.XDNA_VIZ = {
                 "mov\tcrunpacksize, #1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 817,
@@ -126953,15 +129130,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 818,
@@ -126970,15 +129147,15 @@ window.XDNA_VIZ = {
                 "movxm\tr0, #17152"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 819,
@@ -126987,15 +129164,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r3, #-1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 820,
@@ -127003,15 +129180,15 @@ window.XDNA_VIZ = {
                 "vbcst.16\t x2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 821,
@@ -127019,15 +129196,15 @@ window.XDNA_VIZ = {
                 "vmov\tx1, x0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 822,
@@ -127037,15 +129214,15 @@ window.XDNA_VIZ = {
                 "vextbcst.128\t x8, x11, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 823,
@@ -127055,15 +129232,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x8, x8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 824,
@@ -127072,15 +129249,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx7, x8, x8, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 825,
@@ -127090,15 +129267,15 @@ window.XDNA_VIZ = {
                 "vextbcst.128\t x9, x11, #1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 826,
@@ -127108,15 +129285,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm0, y3, y0, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 827,
@@ -127125,15 +129302,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx5, x9, x9, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 828,
@@ -127142,15 +129319,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x10, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 829,
@@ -127160,15 +129337,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm1, y2, y0, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 830,
@@ -127177,15 +129354,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x11, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 831,
@@ -127195,15 +129372,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 832,
@@ -127212,15 +129389,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x3, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 833,
@@ -127229,15 +129406,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, y4, y2, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 834,
@@ -127245,15 +129422,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x10, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 835,
@@ -127262,15 +129439,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm4, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 836,
@@ -127279,15 +129456,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x11, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 837,
@@ -127298,15 +129475,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm1, y4, y2, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 838,
@@ -127316,15 +129493,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x3, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 839,
@@ -127334,15 +129511,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 840,
@@ -127351,15 +129528,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x10, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 841,
@@ -127371,15 +129548,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm4, dm1, y4, y2, r2"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 842,
@@ -127388,15 +129565,15 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 843,
@@ -127405,15 +129582,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm0, y4, y3, r2"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 844,
@@ -127422,15 +129599,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x10, x6, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 845,
@@ -127440,15 +129617,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x11, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 846,
@@ -127456,15 +129633,15 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 847,
@@ -127473,15 +129650,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, y5, y2, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 848,
@@ -127491,15 +129668,15 @@ window.XDNA_VIZ = {
                 "vextbcst.128\t x8, x11, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 849,
@@ -127508,15 +129685,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx6, x8, x8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 850,
@@ -127525,15 +129702,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx7, x8, x8, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 851,
@@ -127543,15 +129720,15 @@ window.XDNA_VIZ = {
                 "vextbcst.128\t x9, x11, #1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 852,
@@ -127561,15 +129738,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm0, y3, y0, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 853,
@@ -127578,15 +129755,15 @@ window.XDNA_VIZ = {
                 "vshuffle\tx5, x9, x9, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 854,
@@ -127596,15 +129773,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x10, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 855,
@@ -127615,15 +129792,15 @@ window.XDNA_VIZ = {
                 "vmul.f\tdm1, y2, y0, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 856,
@@ -127633,15 +129810,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x11, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 857,
@@ -127651,15 +129828,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 858,
@@ -127668,15 +129845,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x3, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 859,
@@ -127685,15 +129862,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, y4, y2, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 860,
@@ -127701,15 +129878,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x10, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 861,
@@ -127718,15 +129895,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm4, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 862,
@@ -127734,15 +129911,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x11, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 863,
@@ -127753,15 +129930,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm1, y4, y2, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 864,
@@ -127771,15 +129948,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x3, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 865,
@@ -127789,15 +129966,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 866,
@@ -127806,15 +129983,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x8, x10, x2"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 867,
@@ -127824,15 +130001,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm4, dm1, y4, y2, r2"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 868,
@@ -127840,15 +130017,15 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 869,
@@ -127857,15 +130034,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm0, y4, y3, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 870,
@@ -127874,15 +130051,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x10, x6, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 871,
@@ -127891,15 +130068,15 @@ window.XDNA_VIZ = {
                 "vadd.16\t x11, x7, x2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 872,
@@ -127907,15 +130084,15 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 873,
@@ -127924,15 +130101,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, y5, y2, r2"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 874,
@@ -127940,43 +130117,43 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 875,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 876,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 877,
@@ -127984,43 +130161,43 @@ window.XDNA_VIZ = {
                 "vst.push.576.conv.bfp16ebs8.fp32\t dm0, [p2, sf, r26]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 878,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 879,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 880,
@@ -128028,15 +130205,15 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 881,
@@ -128045,15 +130222,15 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 882,
@@ -128061,88 +130238,262 @@ window.XDNA_VIZ = {
                 "vst.flush.512.conv\t [p2, sf, r26]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 883,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 884,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 885,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 886,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 77,
+          "cycles": 441,
           "ii": 26,
           "iters": 15,
           "loops": [
             {
-              "bundles": 46,
-              "end": 887,
+              "bundles": 26,
+              "end": 867,
               "label": ".LBB9_1",
               "start": 841
+            },
+            {
+              "bundles": 20,
+              "end": 887,
+              "label": "bb2",
+              "start": 867
             }
           ],
           "name": "gqd_iq3s_e7549aaf",
+          "slot_lanes": {
+            "alu": [
+              881
+            ],
+            "lda": [
+              813,
+              814,
+              815,
+              818,
+              822,
+              823,
+              825,
+              836,
+              841
+            ],
+            "ldb": [
+              815,
+              816,
+              819,
+              822,
+              823,
+              824,
+              825,
+              826,
+              827,
+              828,
+              829,
+              830,
+              831,
+              832,
+              837,
+              838,
+              841,
+              842,
+              845,
+              848,
+              849,
+              850,
+              851,
+              852,
+              853,
+              854,
+              855,
+              856,
+              857,
+              858,
+              863,
+              864
+            ],
+            "lng": [
+              810,
+              812,
+              815,
+              818
+            ],
+            "mv": [
+              811,
+              813,
+              814,
+              816,
+              817,
+              819,
+              820,
+              821,
+              822,
+              823,
+              824,
+              825,
+              826,
+              827,
+              828,
+              829,
+              830,
+              831,
+              832,
+              833,
+              834,
+              835,
+              836,
+              837,
+              838,
+              839,
+              840,
+              841,
+              844,
+              845,
+              848,
+              849,
+              850,
+              851,
+              852,
+              853,
+              854,
+              855,
+              856,
+              857,
+              858,
+              859,
+              860,
+              861,
+              862,
+              863,
+              864,
+              865,
+              866,
+              867,
+              870,
+              871
+            ],
+            "st": [
+              837,
+              838,
+              839,
+              840,
+              841,
+              842,
+              843,
+              844,
+              845,
+              846,
+              847,
+              848,
+              851,
+              854,
+              855,
+              856,
+              863,
+              864,
+              865,
+              866,
+              867,
+              868,
+              869,
+              870,
+              871,
+              872,
+              873,
+              874,
+              877,
+              880,
+              881,
+              882
+            ],
+            "vec": [
+              826,
+              829,
+              831,
+              833,
+              835,
+              837,
+              839,
+              841,
+              843,
+              847,
+              852,
+              855,
+              857,
+              859,
+              861,
+              863,
+              865,
+              867,
+              869,
+              873
+            ]
+          },
           "start": 810
         },
         {
+          "bound": null,
           "bundles": [
             {
               "index": 887,
@@ -128150,15 +130501,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #64"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 888,
@@ -128166,15 +130517,15 @@ window.XDNA_VIZ = {
                 "st\t r8, [sp, #-48]"
               ],
               "nops": 2,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 889,
@@ -128182,15 +130533,15 @@ window.XDNA_VIZ = {
                 "st\t p6, [sp, #-36]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 890,
@@ -128198,15 +130549,15 @@ window.XDNA_VIZ = {
                 "st\t r9, [sp, #-44]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 891,
@@ -128214,15 +130565,15 @@ window.XDNA_VIZ = {
                 "st\t r10, [sp, #-40]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 892,
@@ -128231,15 +130582,15 @@ window.XDNA_VIZ = {
                 "jl\t#gqd_prep_000d0068"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 893,
@@ -128247,15 +130598,15 @@ window.XDNA_VIZ = {
                 "st\t p2, [sp, #-64]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 894,
@@ -128263,15 +130614,15 @@ window.XDNA_VIZ = {
                 "st\t p4, [sp, #-60]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 895,
@@ -128280,15 +130631,15 @@ window.XDNA_VIZ = {
                 "mov\tr9, p3"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 896,
@@ -128297,15 +130648,15 @@ window.XDNA_VIZ = {
                 "mov\tr0, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 897,
@@ -128315,15 +130666,15 @@ window.XDNA_VIZ = {
                 "mov\tr10, p0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 898,
@@ -128331,43 +130682,43 @@ window.XDNA_VIZ = {
                 "jl\t#gqd_sbg_4de0f01f"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 899,
               "instructions": [],
               "nops": 2,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 900,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 901,
@@ -128376,15 +130727,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #2048"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 902,
@@ -128392,15 +130743,15 @@ window.XDNA_VIZ = {
                 "padda\t [p7], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 903,
@@ -128410,15 +130761,15 @@ window.XDNA_VIZ = {
                 "mov\tp0, r10"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 904,
@@ -128426,15 +130777,15 @@ window.XDNA_VIZ = {
                 "lda\t p3, [sp, #-60]"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 905,
@@ -128442,15 +130793,15 @@ window.XDNA_VIZ = {
                 "lda\t p4, [sp, #-56]"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 906,
@@ -128458,29 +130809,29 @@ window.XDNA_VIZ = {
                 "jl\t#gqd_iq3sg_41a5616f"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 907,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 908,
@@ -128489,15 +130840,15 @@ window.XDNA_VIZ = {
                 "movxm\tm0, #3072"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 909,
@@ -128506,15 +130857,15 @@ window.XDNA_VIZ = {
                 "mov\tp1, p6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 910,
@@ -128523,15 +130874,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #5120"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 911,
@@ -128540,15 +130891,15 @@ window.XDNA_VIZ = {
                 "padds\t [p0], m0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 912,
@@ -128556,15 +130907,15 @@ window.XDNA_VIZ = {
                 "lda\t p2, [sp, #-64]"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 913,
@@ -128572,15 +130923,15 @@ window.XDNA_VIZ = {
                 "lda\t p7, [sp, #-32]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 914,
@@ -128588,15 +130939,15 @@ window.XDNA_VIZ = {
                 "lda\t r10, [sp, #-40]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 915,
@@ -128604,15 +130955,15 @@ window.XDNA_VIZ = {
                 "lda\t r9, [sp, #-44]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 916,
@@ -128620,15 +130971,15 @@ window.XDNA_VIZ = {
                 "lda\t lr, [sp, #-52]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 917,
@@ -128636,15 +130987,15 @@ window.XDNA_VIZ = {
                 "lda\t r8, [sp, #-48]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 918,
@@ -128652,15 +131003,15 @@ window.XDNA_VIZ = {
                 "lda\t p6, [sp, #-36]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 919,
@@ -128668,15 +131019,15 @@ window.XDNA_VIZ = {
                 "j\t#gqd_iq3s_e7549aaf"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 920,
@@ -128684,15 +131035,15 @@ window.XDNA_VIZ = {
                 "movx\tr0, #9"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 921,
@@ -128701,15 +131052,15 @@ window.XDNA_VIZ = {
                 "mov\tp0, r9"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 922,
@@ -128717,15 +131068,15 @@ window.XDNA_VIZ = {
                 "mov\tm0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 923,
@@ -128734,15 +131085,15 @@ window.XDNA_VIZ = {
                 "paddxm\t [sp], #-64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 924,
@@ -128750,25 +131101,91 @@ window.XDNA_VIZ = {
                 "movs\tp1, p6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 38,
+          "cycles": null,
           "ii": null,
           "iters": null,
           "loops": [],
           "name": "gqd_dq_83f98891",
+          "slot_lanes": {
+            "alu": [
+              897,
+              903,
+              920,
+              921
+            ],
+            "lda": [
+              902,
+              904,
+              905,
+              912,
+              913,
+              914,
+              915,
+              916,
+              917,
+              918
+            ],
+            "ldb": [
+              911,
+              923
+            ],
+            "lng": [
+              887,
+              892,
+              898,
+              901,
+              906,
+              908,
+              910,
+              919,
+              923
+            ],
+            "mv": [
+              895,
+              896,
+              897,
+              903,
+              909,
+              921,
+              922
+            ],
+            "st": [
+              888,
+              889,
+              890,
+              891,
+              892,
+              893,
+              894,
+              895,
+              896,
+              897,
+              901,
+              903,
+              908,
+              909,
+              910,
+              911,
+              924
+            ],
+            "vec": []
+          },
           "start": 887
         },
         {
+          "bound": 1,
           "bundles": [
             {
               "index": 925,
@@ -128776,15 +131193,15 @@ window.XDNA_VIZ = {
                 "mova\tm0, #144"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 926,
@@ -128793,15 +131210,15 @@ window.XDNA_VIZ = {
                 "mov\tdn0, #14"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 927,
@@ -128810,15 +131227,15 @@ window.XDNA_VIZ = {
                 "movxm\tdj4, #-1776"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 928,
@@ -128827,15 +131244,15 @@ window.XDNA_VIZ = {
                 "movxm\tls, #.LBB11_1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 929,
@@ -128845,15 +131262,15 @@ window.XDNA_VIZ = {
                 "movxm\tle, #.L_LEnd6"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 930,
@@ -128862,15 +131279,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r0, #-7"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 931,
@@ -128878,15 +131295,15 @@ window.XDNA_VIZ = {
                 "vldb.3d.128\t wh2, [p0], d0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 932,
@@ -128894,15 +131311,15 @@ window.XDNA_VIZ = {
                 "vldb.3d.128\t wh2, [p0], d0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 933,
@@ -128910,15 +131327,15 @@ window.XDNA_VIZ = {
                 "vldb.3d.128\t wh2, [p0], d0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 934,
@@ -128926,15 +131343,15 @@ window.XDNA_VIZ = {
                 "vldb.3d.128\t wh2, [p0], d0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 935,
@@ -128942,15 +131359,15 @@ window.XDNA_VIZ = {
                 "vldb.3d.128\t wh2, [p0], d0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 936,
@@ -128958,15 +131375,15 @@ window.XDNA_VIZ = {
                 "vldb.3d.128\t wh2, [p0], d0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 937,
@@ -128975,15 +131392,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 3,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 938,
@@ -128991,15 +131408,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 939,
@@ -129007,15 +131424,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 940,
@@ -129024,15 +131441,15 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 941,
@@ -129040,15 +131457,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 942,
@@ -129056,15 +131473,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 943,
@@ -129072,15 +131489,15 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 944,
@@ -129088,46 +131505,97 @@ window.XDNA_VIZ = {
                 "vst.128\t wh2, [p1], #16"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 945,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 21,
+          "cycles": 973,
           "ii": 1,
           "iters": 953,
           "loops": [
             {
-              "bundles": 9,
-              "end": 946,
+              "bundles": 1,
+              "end": 938,
               "label": ".LBB11_1",
               "start": 937
+            },
+            {
+              "bundles": 8,
+              "end": 946,
+              "label": "bb2",
+              "start": 938
             }
           ],
           "name": "gqd_pack_63529334",
+          "slot_lanes": {
+            "alu": [
+              940
+            ],
+            "lda": [
+              925,
+              926,
+              927,
+              928,
+              929
+            ],
+            "ldb": [
+              930,
+              931,
+              932,
+              933,
+              934,
+              935,
+              936,
+              937
+            ],
+            "lng": [
+              927,
+              928,
+              929
+            ],
+            "mv": [
+              926,
+              930
+            ],
+            "st": [
+              929,
+              937,
+              938,
+              939,
+              940,
+              941,
+              942,
+              943,
+              944
+            ],
+            "vec": []
+          },
           "start": 925
         },
         {
+          "bound": 32,
           "bundles": [
             {
               "index": 946,
@@ -129136,15 +131604,15 @@ window.XDNA_VIZ = {
                 "mov\tdn1, #7"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 947,
@@ -129154,15 +131622,15 @@ window.XDNA_VIZ = {
                 "add.nc\tlc, r1, #-1"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 948,
@@ -129172,15 +131640,15 @@ window.XDNA_VIZ = {
                 "mov\tr24, r1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 949,
@@ -129190,15 +131658,15 @@ window.XDNA_VIZ = {
                 "mov\tdj3, #0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 950,
@@ -129208,15 +131676,15 @@ window.XDNA_VIZ = {
                 "movxm\tm1, #2304"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 951,
@@ -129227,15 +131695,15 @@ window.XDNA_VIZ = {
                 "mov\tdj1, #256"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 952,
@@ -129246,15 +131714,15 @@ window.XDNA_VIZ = {
                 "mov\tdn2, dn1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 953,
@@ -129265,15 +131733,15 @@ window.XDNA_VIZ = {
                 "mov\tdj2, dj1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 954,
@@ -129282,15 +131750,15 @@ window.XDNA_VIZ = {
                 "vldb.pop.576\t ex3, [p1, lf1, r25]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 955,
@@ -129299,15 +131767,15 @@ window.XDNA_VIZ = {
                 "vldb.pop.576\t ex5, [p1, lf1, r25]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 956,
@@ -129317,15 +131785,15 @@ window.XDNA_VIZ = {
                 "movxm\tm4, #2048"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 957,
@@ -129336,15 +131804,15 @@ window.XDNA_VIZ = {
                 "padds\t [p5], m4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 958,
@@ -129354,15 +131822,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm1, ex1, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 959,
@@ -129371,15 +131839,15 @@ window.XDNA_VIZ = {
                 "vldb.pop.576\t ex10, [p1, lf1, r25]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 960,
@@ -129388,15 +131856,15 @@ window.XDNA_VIZ = {
                 "vldb.pop.576\t ex6, [p1, lf1, r25]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 961,
@@ -129407,15 +131875,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, ex1, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 962,
@@ -129425,15 +131893,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, ex9, ex2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 963,
@@ -129443,15 +131911,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm2, ex11, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 964,
@@ -129461,15 +131929,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex9, ex7, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 965,
@@ -129479,15 +131947,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, ex11, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 966,
@@ -129497,15 +131965,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, ex0, ex2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 967,
@@ -129514,15 +131982,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex1, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 968,
@@ -129531,15 +131999,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex0, ex7, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 969,
@@ -129549,15 +132017,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex1, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 970,
@@ -129568,15 +132036,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex0, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 971,
@@ -129586,15 +132054,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex0, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 972,
@@ -129605,15 +132073,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex7, ex4, r0"
               ],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 973,
@@ -129624,15 +132092,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, ex9, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 974,
@@ -129641,15 +132109,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex7, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 975,
@@ -129657,15 +132125,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex9, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 976,
@@ -129673,15 +132141,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, ex7, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 977,
@@ -129690,15 +132158,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex2, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 978,
@@ -129708,15 +132176,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, ex2, ex6, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 1,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                1
+              ]
             },
             {
               "index": 979,
@@ -129726,15 +132194,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex7, ex6, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 980,
@@ -129745,15 +132213,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm1, ex9, ex11, r0"
               ],
               "nops": 2,
-              "slots": {
-                "alu": 1,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                1,
+                1,
+                0
+              ]
             },
             {
               "index": 981,
@@ -129763,15 +132231,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex8, ex11, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 982,
@@ -129781,15 +132249,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm3, ex9, ex1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 983,
@@ -129799,15 +132267,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex8, ex1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 984,
@@ -129817,15 +132285,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, ex2, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 985,
@@ -129835,15 +132303,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm3, ex10, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 986,
@@ -129853,15 +132321,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex10, ex0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 987,
@@ -129871,15 +132339,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm0, ex2, ex0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 988,
@@ -129889,15 +132357,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex6, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 989,
@@ -129908,15 +132376,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, ex7, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 990,
@@ -129926,15 +132394,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm1, ex1, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 991,
@@ -129944,15 +132412,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex7, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 992,
@@ -129962,15 +132430,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm0, ex6, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 993,
@@ -129981,15 +132449,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, ex1, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 1,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 994,
@@ -129999,15 +132467,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, ex9, ex2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 995,
@@ -130018,15 +132486,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm2, dm2, ex11, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 996,
@@ -130037,15 +132505,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex9, ex7, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 997,
@@ -130056,15 +132524,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, ex11, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 998,
@@ -130075,15 +132543,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm2, ex0, ex2, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 1,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 999,
@@ -130093,15 +132561,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex1, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1000,
@@ -130111,15 +132579,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex0, ex7, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1001,
@@ -130129,15 +132597,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex1, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1002,
@@ -130147,15 +132615,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex0, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1003,
@@ -130165,15 +132633,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex0, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1004,
@@ -130184,15 +132652,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex7, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 1005,
@@ -130201,15 +132669,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, ex9, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 1,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                1,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1006,
@@ -130218,15 +132686,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex7, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1007,
@@ -130234,15 +132702,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex9, ex8, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1008,
@@ -130250,15 +132718,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, ex7, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1009,
@@ -130266,15 +132734,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex2, ex10, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1010,
@@ -130282,15 +132750,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm1, ex2, ex6, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1011,
@@ -130298,15 +132766,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex7, ex6, r0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1012,
@@ -130314,15 +132782,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm1, ex9, ex11, r0"
               ],
               "nops": 4,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1013,
@@ -130330,15 +132798,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex8, ex11, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1014,
@@ -130346,15 +132814,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm3, ex9, ex1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1015,
@@ -130362,15 +132830,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm1, ex8, ex1, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1016,
@@ -130378,15 +132846,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, ex2, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1017,
@@ -130394,15 +132862,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm3, ex10, ex3, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1018,
@@ -130410,15 +132878,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex10, ex0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1019,
@@ -130426,15 +132894,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm0, ex2, ex0, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1020,
@@ -130442,15 +132910,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm1, dm3, ex6, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1021,
@@ -130458,29 +132926,29 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm0, ex7, ex5, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1022,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1023,
@@ -130488,15 +132956,15 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm3, dm3, ex7, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1024,
@@ -130504,43 +132972,43 @@ window.XDNA_VIZ = {
                 "vmac.f\tdm0, dm0, ex6, ex4, r0"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 1
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1025,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1026,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1027,
@@ -130548,15 +133016,15 @@ window.XDNA_VIZ = {
                 "vst.2d.conv.bf16.fp32\t cml3, [p4], d1"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1028,
@@ -130564,15 +133032,15 @@ window.XDNA_VIZ = {
                 "vst.conv.bf16.fp32\t cmh3, [p2, #64]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1029,
@@ -130580,15 +133048,15 @@ window.XDNA_VIZ = {
                 "vst.conv.bf16.fp32\t cml3, [p2, #128]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1030,
@@ -130596,15 +133064,15 @@ window.XDNA_VIZ = {
                 "vst.conv.bf16.fp32\t cmh3, [p2, #192]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1031,
@@ -130612,15 +133080,15 @@ window.XDNA_VIZ = {
                 "padds\t [p2], m4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1032,
@@ -130629,15 +133097,15 @@ window.XDNA_VIZ = {
                 "ret\tlr"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 1,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
             },
             {
               "index": 1033,
@@ -130645,15 +133113,15 @@ window.XDNA_VIZ = {
                 "vst.conv.bf16.fp32\t cmh1, [p2], #64"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1034,
@@ -130661,29 +133129,29 @@ window.XDNA_VIZ = {
                 "vst.conv.bf16.fp32\t cml0, [p2, #0]"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1035,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             },
             {
               "index": 1036,
@@ -130692,43 +133160,272 @@ window.XDNA_VIZ = {
                 "mov\tp2, p4"
               ],
               "nops": 0,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 1,
-                "st": 1,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
             },
             {
               "index": 1037,
               "instructions": [],
               "nops": 1,
-              "slots": {
-                "alu": 0,
-                "lda": 0,
-                "ldb": 0,
-                "lng": 0,
-                "mv": 0,
-                "st": 0,
-                "vec": 0
-              }
+              "slots": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
             }
           ],
           "count": 92,
+          "cycles": 1052,
           "ii": 32,
           "iters": 31,
           "loops": [
             {
-              "bundles": 58,
-              "end": 1038,
+              "bundles": 32,
+              "end": 1012,
               "label": ".LBB12_1",
               "start": 980
             }
           ],
           "name": "gqd_mm_f97b9f1a",
+          "slot_lanes": {
+            "alu": [
+              948,
+              957,
+              980,
+              1032
+            ],
+            "lda": [
+              946,
+              947,
+              948,
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              960,
+              961,
+              962,
+              963,
+              964,
+              965,
+              966,
+              967,
+              968,
+              969,
+              970,
+              971,
+              972,
+              973,
+              980,
+              981,
+              982,
+              983,
+              984,
+              985,
+              986,
+              987,
+              988,
+              989,
+              990,
+              991,
+              992,
+              993,
+              994,
+              995,
+              996,
+              997,
+              998,
+              999,
+              1000,
+              1001,
+              1002,
+              1003,
+              1004,
+              1005
+            ],
+            "ldb": [
+              949,
+              950,
+              951,
+              952,
+              953,
+              954,
+              955,
+              956,
+              957,
+              958,
+              959,
+              960,
+              961,
+              962,
+              963,
+              964,
+              965,
+              966,
+              981,
+              982,
+              983,
+              984,
+              985,
+              986,
+              987,
+              988,
+              989,
+              990,
+              991,
+              992,
+              993,
+              994,
+              995,
+              996,
+              997,
+              998
+            ],
+            "lng": [
+              950,
+              956,
+              969,
+              972,
+              977,
+              978
+            ],
+            "mv": [
+              946,
+              947,
+              948,
+              949,
+              951,
+              952,
+              953,
+              961,
+              970,
+              973,
+              979,
+              980,
+              993,
+              1004,
+              1036
+            ],
+            "st": [
+              947,
+              951,
+              952,
+              953,
+              957,
+              970,
+              971,
+              972,
+              973,
+              974,
+              978,
+              979,
+              989,
+              995,
+              996,
+              997,
+              998,
+              999,
+              1000,
+              1001,
+              1002,
+              1003,
+              1004,
+              1006,
+              1027,
+              1028,
+              1029,
+              1030,
+              1031,
+              1032,
+              1033,
+              1034,
+              1036
+            ],
+            "vec": [
+              958,
+              961,
+              962,
+              963,
+              964,
+              965,
+              966,
+              967,
+              968,
+              969,
+              970,
+              971,
+              972,
+              973,
+              974,
+              975,
+              976,
+              977,
+              978,
+              979,
+              980,
+              981,
+              982,
+              983,
+              984,
+              985,
+              986,
+              987,
+              988,
+              989,
+              990,
+              991,
+              992,
+              993,
+              994,
+              995,
+              996,
+              997,
+              998,
+              999,
+              1000,
+              1001,
+              1002,
+              1003,
+              1004,
+              1005,
+              1006,
+              1007,
+              1008,
+              1009,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1015,
+              1016,
+              1017,
+              1018,
+              1019,
+              1020,
+              1021,
+              1023,
+              1024
+            ]
+          },
           "start": 946
         }
       ],
@@ -130745,7 +133442,7 @@ window.XDNA_VIZ = {
       "x_label": "bundle index (program order)"
     },
     "schema": "xdna.viz/v1",
-    "subtitle": "13 function(s), 1038 bundles in program order",
+    "subtitle": "13 function(s), 1038 bundles, 18 CFG node(s)",
     "title": "VLIW bundle stream",
     "units": {}
   },
@@ -180830,7 +183527,7 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "3a55ec68f50fca88147dfb44bc46658433ace4122b2b5ca2ba0abf0666106ad6",
+  "digest": "8a095bc96ec9bddabb3741d9dbff510bbf92ee580759a074a8290260ddcc7dd7",
   "datasets": 22,
   "sources": [
     {
@@ -180850,8 +183547,8 @@ window.XDNA_VIZ_BUILD = {
     },
     {
       "name": "gelu_stream.viz.json",
-      "bytes": 56375,
-      "sha256": "2ce0406a0d3a322d0a3b7deb8b51b601cea7897688247f3c8e0db82cdc2942e3"
+      "bytes": 58151,
+      "sha256": "1a4cc39a1e087b7a8e4c50e65cd19a52a6fc91b4dba233d507a9253ff6b37ec8"
     },
     {
       "name": "model_bundles.viz.json",
@@ -180860,8 +183557,8 @@ window.XDNA_VIZ_BUILD = {
     },
     {
       "name": "model_stream.viz.json",
-      "bytes": 403505,
-      "sha256": "3062bc383848a509318497e239520cd6c2970f4d6cc53cf3055bdfab74a5d3ae"
+      "bytes": 397585,
+      "sha256": "7034a6de32b30be467a1fac7ce9de761d95f3466cf4384a6ee1c065229a96b87"
     },
     {
       "name": "pmode.viz.json",

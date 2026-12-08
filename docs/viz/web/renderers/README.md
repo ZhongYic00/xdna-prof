@@ -16,9 +16,10 @@ Each file is a classic script that registers into `window.XDNA_APP`:
   the kind fallback handles GELU, and a `registerDataset` registration gives
   the model table its own DOM ids. Add another same-shape dataset there rather
   than cloning the renderer.
-- `renderers/bundleStream.js` renders kind `bundle_stream`; it reads both
-  `model_stream` and `gelu_stream` from `XDNA_APP.VIZ` and reuses
-  `XDNA_APP.bundleTableHtml` for its opt-in detail table.
+- `renderers/bundleStream.js` renders kind `bundle_stream` as a CFG plus a
+  multi-select slot-row swimlane; it reads both `model_stream` and
+  `gelu_stream` from `XDNA_APP.VIZ` and reuses `XDNA_APP.bundleTableHtml` for
+  its opt-in detail table.
 - Use `X.mountECharts`, `X.statCard`, `X.noteBlock`, `X.setText`,
   `X.onActiveDispatch`, `X.registerAction` from the core API.
 - Add the file to `index.html` before `app.js`, add the dataset key to

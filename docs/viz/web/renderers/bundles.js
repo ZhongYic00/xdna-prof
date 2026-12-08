@@ -32,19 +32,28 @@
       esc(trimmed) + "</span>";
   }
 
+  function slotOps(bundle, slot, index) {
+    if (!bundle || !bundle.slots) return 0;
+    if (Array.isArray(bundle.slots)) return bundle.slots[index] || 0;
+    return bundle.slots[slot] || 0;
+  }
+
   function bundleTableHtml(bundles, slotOrder) {
     var maxSlot = 1;
     bundles.forEach(function (b) {
       slotOrder.forEach(function (slot) {
         maxSlot = Math.max(maxSlot, (b.slots || {})[slot] || 0);
       });
+      if (Array.isArray(b.slots)) {
+        b.slots.forEach(function (v) { maxSlot = Math.max(maxSlot, v || 0); });
+      }
     });
     var head = "<thead><tr><th>#</th><th>stage</th>" +
       slotOrder.map(function (slot) { return "<th>" + esc(slotLabel(slot)) + "</th>"; }).join("") +
       "<th>NOPs</th><th>instructions (post-RA asm)</th></tr></thead>";
     var body = "<tbody>" + bundles.map(function (bundle) {
-      var cells = slotOrder.map(function (slot) {
-        var ops = (bundle.slots || {})[slot] || 0;
+      var cells = slotOrder.map(function (slot, slotIndex) {
+        var ops = slotOps(bundle, slot, slotIndex);
         var style = SLOT_STYLE[slot] || { hex: "#969696", rgb: "150,150,150" };
         var alpha = ops > 0 ? 0.55 + 0.35 * Math.min(1, ops / maxSlot) : 0;
         return '<td class="slot-cell' + (ops > 0 ? " is-on" : "") + '"' +
@@ -167,6 +176,7 @@
   });
 
   X.bundleTableHtml = bundleTableHtml;
+  X.bundleSlotOps = slotOps;
   X.bundleInstructionHtml = instructionHtml;
   X.bundleSlotStyles = SLOT_STYLE;
 

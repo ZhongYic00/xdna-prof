@@ -225,30 +225,76 @@ def validate(name: str, doc: Any) -> None:
         slots = payload.get("slot_order")
         functions = payload.get("functions")
         total = payload.get("total_bundles")
+        cfg = payload.get("cfg")
         _require(isinstance(slots, list) and slots, name, "bundle_stream.slot_order is empty")
+        _require(all(isinstance(s, str) and s for s in slots), name,
+                 "bundle_stream.slot_order must be strings")
         _require(_is_number(total) and total > 0, name, "bundle_stream.total_bundles must be positive")
         _require(isinstance(functions, list) and functions, name, "bundle_stream.functions is empty")
         for f in functions:
             _require(isinstance(f, dict), name, "bundle_stream function must be an object")
             for field in ("name", "start", "count"):
                 _require(field in f, name, f"bundle_stream function missing {field!r}")
-            _require(isinstance(f["name"], str) and f["name"], name, "bundle_stream function.name required")
+            _require(isinstance(f["name"], str) and f["name"], name,
+                     "bundle_stream function.name required")
             _require(_is_number(f["start"]) and _is_number(f["count"]), name,
                      "bundle_stream function start/count must be numeric")
+            for field in ("ii", "iters", "bound", "cycles"):
+                if f.get(field) is not None:
+                    _require(_is_number(f[field]), name,
+                             f"bundle_stream function.{field} must be numeric or null")
+            lanes = f.get("slot_lanes")
+            _require(isinstance(lanes, dict), name, "bundle_stream function.slot_lanes required")
+            for key, values in lanes.items():
+                _require(key in slots, name, f"bundle_stream slot_lanes key {key!r} not in slot_order")
+                _require(isinstance(values, list) and all(isinstance(v, int) and v >= 0 for v in values),
+                         name, f"bundle_stream slot_lanes.{key} must be an int list")
             bundles = f.get("bundles")
-            _require(isinstance(bundles, list) and bundles, name, "bundle_stream function.bundles is empty")
+            _require(isinstance(bundles, list) and bundles, name,
+                     "bundle_stream function.bundles is empty")
             for bundle in bundles:
-                _require(isinstance(bundle.get("index"), int), name, "bundle_stream bundle.index must be int")
-                _require(isinstance(bundle.get("slots"), dict), name, "bundle_stream bundle.slots required")
-                for key, value in bundle["slots"].items():
-                    _require(key in slots, name, f"bundle_stream bundle slot {key!r} not in slot_order")
-                    _require(_is_number(value), name, f"bundle_stream bundle.slots.{key} must be numeric")
+                _require(isinstance(bundle.get("index"), int), name,
+                         "bundle_stream bundle.index must be int")
+                values = bundle.get("slots")
+                _require(isinstance(values, list) and len(values) == len(slots), name,
+                         f"bundle_stream bundle.slots must be {len(slots)} ints")
+                _require(all(isinstance(v, int) and v >= 0 for v in values), name,
+                         "bundle_stream bundle.slots values must be non-negative ints")
                 _require(isinstance(bundle.get("instructions"), list), name,
                          "bundle_stream bundle.instructions must be a list")
             for loop in f.get("loops") or []:
                 _require(isinstance(loop, dict), name, "bundle_stream loop must be an object")
                 _require(_is_number(loop.get("start")) and _is_number(loop.get("end")), name,
                          "bundle_stream loop start/end must be numeric")
+                _require(_is_number(loop.get("bundles")), name,
+                         "bundle_stream loop.bundles must be numeric")
+        _require(isinstance(cfg, dict), name, "bundle_stream.cfg required")
+        nodes = cfg.get("nodes")
+        edges = cfg.get("edges")
+        _require(isinstance(nodes, list) and nodes, name, "bundle_stream.cfg.nodes is empty")
+        _require(isinstance(edges, list), name, "bundle_stream.cfg.edges must be a list")
+        node_ids = set()
+        for node in nodes:
+            _require(isinstance(node, dict), name, "bundle_stream cfg node must be an object")
+            for field in ("id", "label", "function", "start", "end", "bundles"):
+                _require(field in node, name, f"bundle_stream cfg node missing {field!r}")
+            _require(isinstance(node["id"], str) and node["id"], name,
+                     "bundle_stream cfg node.id required")
+            _require(node["id"] not in node_ids, name,
+                     f"duplicate cfg node id {node['id']!r}")
+            node_ids.add(node["id"])
+            _require(_is_number(node["start"]) and _is_number(node["end"]) and
+                     _is_number(node["bundles"]), name,
+                     "bundle_stream cfg node start/end/bundles must be numeric")
+        for edge in edges:
+            _require(isinstance(edge, dict), name, "bundle_stream cfg edge must be an object")
+            _require(edge.get("from") in node_ids and edge.get("to") in node_ids, name,
+                     "bundle_stream cfg edge references unknown node")
+            _require(edge.get("kind") in ("next", "loop"), name,
+                     "bundle_stream cfg edge.kind must be next|loop")
+            if edge.get("kind") == "loop":
+                _require(_is_number(edge.get("iters")), name,
+                         "bundle_stream loop edge.iters must be numeric")
     elif kind == "bars":
         _require(isinstance(payload.get("categories"), list), name, "bars.categories required")
         series = payload.get("series")

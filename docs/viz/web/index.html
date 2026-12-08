@@ -144,6 +144,7 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .chart-host{min-height:360px}
 .chart-bandwidth{min-height:400px}
 .chart-stream{min-height:300px}
+.chart-cfg{min-height:210px;height:210px;min-width:1200px}
 .chart-error{margin:16px 20px;padding:10px 12px;border:1px solid #f1c1c1;background:var(--red-soft);color:#8b2f2f;border-radius:9px;font-size:13px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .grid-2 > .card{min-width:0}
@@ -303,6 +304,20 @@ table.data-table.launch-table th{white-space:nowrap;text-transform:none}
 .stream-fn-chip.is-selected{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
 .stream-fn-chip .fn-name{display:block;font-family:var(--mono);font-size:10.5px;line-height:1.3;color:var(--ink);word-break:break-all}
 .stream-fn-chip .fn-meta{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:1px}
+.stream-cfg-wrap{overflow-x:auto;padding:4px 12px 4px}
+.stream-cfg-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 20px 6px}
+.stream-cfg-stats{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.stream-cfg-toolbar .btn{padding:3px 8px;font-size:11px}
+.stream-edge-legend{padding-top:0}
+.stream-edge-legend .edge-swatch{display:inline-block;width:22px;height:0;border-top:2px solid #94a3b8;margin-right:3px;vertical-align:middle}
+.stream-edge-legend .edge-icon{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border:1px dashed #c84646;border-radius:50%;color:#c84646;font-size:11px;margin-right:3px}
+.stream-selection-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;padding:4px 20px 9px}
+.stream-node-card{border:1px solid var(--line);border-radius:8px;background:#f8fafc;padding:7px 9px;min-width:0}
+.stream-node-card .node-name{display:block;font-family:var(--mono);font-size:10.5px;font-weight:650;color:var(--ink);word-break:break-all}
+.stream-node-card .node-meta{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:1px}
+.stream-node-card .node-table{appearance:none;border:1px solid var(--line-strong);background:#fff;color:var(--blue-dark);border-radius:6px;padding:2px 7px;font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;margin-top:4px}
+.stream-node-card .node-table:hover{border-color:var(--blue);background:var(--blue-soft)}
+.stream-empty{padding:10px 20px;color:var(--muted);font-size:12px}
 .stream-detail{margin-top:18px;padding-bottom:6px}
 .stream-detail[hidden]{display:none}
 .bundle-table-wrap{overflow-x:auto;padding:4px 20px 10px}
@@ -358,6 +373,8 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
   .bundle-table-wrap{padding-left:12px;padding-right:12px}
   .bundle-toolbar{padding-left:12px;padding-right:12px}
   .tag{white-space:normal;max-width:62%;text-align:right;line-height:1.35}
+  .stream-selection-summary{grid-template-columns:1fr;padding-left:12px;padding-right:12px}
+  .stream-cfg-toolbar{padding-left:12px;padding-right:12px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -738,22 +755,23 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <section class="section" id="stream" aria-labelledby="stream-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">07 · Program order</p>
-          <h2 id="stream-h">Bundle stream <span class="zh">指令流</span></h2>
+          <p class="section-kicker">07 · Program order + CFG</p>
+          <h2 id="stream-h">Bundle stream <span class="zh">指令流 / CFG</span></h2>
           <p class="section-desc">
-            One continuous strip on x = <strong>bundle index (program order)</strong>, one lane per
-            function — 13 lanes / 1,038 bundles for the Qwen3-0.6B fused GEMV object, 3 / 145 for the
-            GELU fixture. Loop ranges are translucent bands; click a band, function lane or function
-            chip to open the reusable bundle table for that range. Static post-RA asm in emission
-            order, not a runtime PC trace; <code>gqd_*</code> names are mangled dequant/GEMM stages and
-            functions without loop metadata still appear.
-            <br><span class="zh">连续条带按 bundle index（程序顺序）排列，一行一个函数；循环范围是半透明带；点击带/函数行/函数索引打开对应指令束表。静态 post-RA 汇编，不是运行时 PC 轨迹；gqd_* 为混淆阶段，无循环元数据的函数仍显示。</span>
+            The built object’s <strong>CFG</strong> (nodes = loop blocks or whole functions; <code>next</code>
+            edges are program order, <code>loop</code> edges are self-edges with iters) plus a
+            <strong>multi-select swimlane</strong>: selected nodes are concatenated into 7 parallel
+            slot rows (x = concatenated bundle index), with node boundaries. Default is CFG + swimlane,
+            no instructions. Static post-RA asm in emission order, not a runtime PC trace; hardware loops
+            have no branch back to the header (counted by <code>lc/ls/le</code>), hence self-edges.
+            <br><span class="zh">CFG（循环块/整函数为节点，next 为程序顺序，loop 为带迭代数的自环） + 多选泳道：选中节点按程序顺序拼接为 7 条并行 slot 行，标出节点边界。默认不显示指令；静态 post-RA 汇编，不是运行时 PC 轨迹。</span>
           </p>
         </div>
         <div class="section-actions">
           <span class="active-pill" id="stream-state">stream —</span>
         </div>
       </div>
+
       <div class="card chart-card">
         <div class="card-head">
           <div>
@@ -767,16 +785,44 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
           <div class="bundle-toc" id="stream-dataset-tabs"></div>
         </div>
         <p class="bundle-summary" id="stream-summary"></p>
-        <div class="stream-function-index" id="stream-function-index"></div>
-        <div id="chart-stream" class="chart chart-stream" role="img" aria-label="Continuous program-order bundle stream with one lane per function and loop bands"></div>
+        <div class="stream-cfg-toolbar">
+          <span class="lanes-label">CFG</span>
+          <span id="stream-cfg-stats" class="stream-cfg-stats"></span>
+          <button class="btn" type="button" id="stream-select-all">Select all <span>全选</span></button>
+          <button class="btn" type="button" id="stream-clear">Clear <span>清空</span></button>
+        </div>
+        <div class="stream-cfg-wrap">
+          <div id="chart-cfg" class="chart chart-cfg" role="img" aria-label="Bundle CFG with loop blocks and program-order edges"></div>
+        </div>
+        <div class="legend stream-edge-legend" id="stream-edge-legend">
+          <span><i class="edge-swatch next"></i>next edge</span>
+          <span><i class="edge-icon">↻</i>self-loop edge · ×iters on node</span>
+          <span class="legend-hint">click a node to select/deselect</span>
+        </div>
+        <div class="notes" id="stream-cfg-notes">
+          <strong>CFG notes / CFG 说明:</strong>
+          <ul><li>Loop nodes are self-edges; the hardware loop header is not a separate branch node. / 循环节点是自环，硬件没有回到头的独立分支。</li><li>Default CFG view hides instructions; open the detail table on demand. / CFG 默认不显示指令。</li></ul>
+        </div>
+      </div>
+
+      <div class="card chart-card" style="margin-top:18px">
+        <div class="card-head">
+          <div>
+            <h3 id="stream-swimlane-title">Selected swimlane</h3>
+            <p id="stream-swimlane-subtitle">one row per VLIW slot · concatenated selected nodes</p>
+          </div>
+          <span class="tag">7 slot rows · node boundaries</span>
+        </div>
+        <div class="stream-selection-summary" id="stream-selection-summary"></div>
+        <div id="chart-stream" class="chart chart-stream" role="img" aria-label="Concatenated multi-select swimlane with one row per VLIW slot and node boundaries"></div>
         <div class="bundle-slot-legend" id="stream-slot-legend"></div>
         <div class="callout info">
-          <h4>Program order, not runtime order / 程序顺序而非运行时顺序</h4>
+          <h4>Selected nodes, concatenated / 选中节点拼接</h4>
           <p>
-            The x axis is the built object’s bundle index (emission order). Loop bands mark scheduled
-            loop bodies; bars are colored by dominant slot. This is static post-RA asm, not PC samples;
-            unused functions remain visible because they exist in the object.
-            <span class="zh">横轴是构建产物中的 bundle 序号（发射顺序），不是 PC 采样；未使用函数仍显示。</span>
+            Each selected CFG node contributes its bundles in program order; node boundaries are marked.
+            Rows are the 7 VLIW slots, so a bundle issuing <code>lda+mv+st</code> lights three rows.
+            Click a node summary’s <strong>table</strong> button for instructions.
+            <span class="zh">选中节点按程序顺序拼接；7 条 slot 行展示并行发射；指令通过节点摘要的 table 按钮按需打开。</span>
           </p>
         </div>
         <div class="notes" id="stream-notes"></div>
@@ -786,7 +832,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
         <div class="card-head">
           <div>
             <h3 id="stream-detail-title">Selected bundle range</h3>
-            <p id="stream-detail-subtitle">click a loop band or function</p>
+            <p id="stream-detail-subtitle">click a node summary table button</p>
           </div>
           <span class="tag">detail · opt-in</span>
         </div>
@@ -796,6 +842,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </article>
     </section>
 
+    <!-- ================= 08 LAUNCHES & LANES ================= -->
     <!-- ================= 08 LAUNCHES & LANES ================= -->
     <section class="section" id="launches" aria-labelledby="launches-h">
       <div class="section-head">

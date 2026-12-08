@@ -16,7 +16,7 @@ docs/viz/web/
 │   ├── hierarchy.js            # collapsible dispatch → tile → class tree
 │   ├── flame.js                # d3-flame-graph
 │   ├── bundles.js              # GELU + Qwen3-0.6B model bundle tables
-│   ├── bundleStream.js         # program-order bundle strip + opt-in detail
+│   ├── bundleStream.js         # CFG + multi-select slot-row swimlane
 │   ├── bars.js                 # generic bars + vliw/coverage/pmode/bubble
 │   ├── sol.js                  # speed of light
 │   ├── roofline.js             # roofline point + ceilings
@@ -56,7 +56,7 @@ No server. A browser with `file://` + classic `<script>` support is enough
 | 04 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
 | 05 VLIW bundles | `gelu_bundles.viz.json` (kind `bundle_table`) | per-loop GELU bundle table: stage, slot columns, NOPs, post-RA asm |
 | 06 Model bundles | `model_bundles.viz.json` (kind `bundle_table`) | 8-loop Qwen3-0.6B Q4_1 fused-kernel TOC + bundle/instruction table; model profiling status card |
-| 07 Bundle stream | `model_stream.viz.json` + `gelu_stream.viz.json` (kind `bundle_stream`) | program-order strip, 13/3 function lanes, loop bands, dataZoom; click band/lane/chip opens bundle table |
+| 07 Bundle stream | `model_stream.viz.json` + `gelu_stream.viz.json` (kind `bundle_stream`) | CFG (18 nodes/30 edges for model) + multi-select 7-slot-row swimlane, node boundaries, on-demand table |
 | 08 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + 512-cycle sampled lanes; row click syncs dispatch |
 | 09 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
 | 10 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
@@ -76,12 +76,16 @@ and the per-bundle instruction list with `nopa/nopb/nops/nopx/nopv…` muted.
 Only the selected loop is rendered; the model section has an 8-loop
 table-of-contents with II and bundle count.
 
-**Bundle stream** switches to program order: one continuous strip on x =
-bundle index, one lane per function (model stream 13 lanes / 1,038 bundles,
-GELU stream 3 / 145), loop ranges as translucent bands with `II`/`×iters`
-labels, and a dataZoom for navigation. Click a band, function lane or function
-chip to open the same reusable bundle table. Functions with no loop metadata
-still appear because they exist in the built object.
+**Bundle stream** is the CFG + swimlane overview. The CFG has **18 nodes / 30
+edges** for the model (13 self-loops) and 5 / 8 for GELU; node labels are short
+function names with `II ×iters`, and loop nodes carry `↻ ×iters` arcs. `next`
+edges are program order; hardware loops are self-edges because there is no
+branch back to the header (`lc/ls/le`). Multi-select nodes (default all) are
+concatenated into a single **7-slot-row swimlane** on x = concatenated bundle
+index, with dashed node boundaries and labels. `Select all`/`Clear` and a
+per-node summary (bundles/II/iters/cycles) sit next to the selection; the
+detail table is opened on demand. Static post-RA asm in emission order, not a
+runtime PC trace; functions without loop metadata still appear.
 
 **Model profiling status** (hardcoded measured note in the model bundles
 section, Qwen3-0.6B Q4_1): counters ✅ `samples=4 metrics=192`, phases ✅,
@@ -136,9 +140,9 @@ Renderers are classic scripts loaded before `app.js`; no modules, no bundler.
   `registerDataset` with different DOM ids. No second file is needed when the
   data shape is the same.
 - `renderers/bundleStream.js` handles kind `bundle_stream` and reads both
-  `model_stream`/`gelu_stream` from `XDNA_APP.VIZ`, with a dataset selector in
-  one section. Its detail table reuses `XDNA_APP.bundleTableHtml` from
-  `bundles.js` rather than duplicating table code.
+  `model_stream`/`gelu_stream` from `XDNA_APP.VIZ`: CFG + multi-select swimlane
+  with a dataset selector. Its detail table reuses `XDNA_APP.bundleTableHtml`
+  from `bundles.js` rather than duplicating table code.
 
 To add one:
 
@@ -188,24 +192,27 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web12.png
+  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web13.png
 ```
 
 Expected `window.XDNA_VIZ_STATUS`:
 
 ```json
-{"ok": true, "datasets": 22, "expectedDatasets": 22, "charts": 18,
- "canvases": 19, "flameSvgs": 1, "errors": [],
+{"ok": true, "datasets": 22, "expectedDatasets": 22, "charts": 19,
+ "canvases": 20, "flameSvgs": 1, "errors": [],
  "activeDispatch": 0, "lanesSeries": 5, "bandwidthSeries": 1,
- "stream": {"dataset": "model_stream", "functions": 13, "bundles": 1038},
+ "stream": {"dataset": "model_stream", "functions": 13, "bundles": 1038,
+            "slotRows": 7, "cfg": {"nodes": 18, "edges": 30, "loops": 13},
+            "selectedNodes": 18, "concatenatedBundles": 818},
  "diagnostics": {"info": 1, "warn": 1, "error": 0}}
 ```
 
-**18 charts:** timeline, hierarchy, host/device, flame, bundle stream, metric
-lanes, estimated bandwidth, SOL, roofline, activity, overlap, bubble, 2 `pmode`
-panels, vliw, coverage, readback, histogram. Both bundle tables + launch table
-+ diagnostics are HTML; the bundle stream adds one ECharts chart.
-**19 canvases** because the dense activity custom series uses three canvas
+**19 charts:** timeline, hierarchy, host/device, flame, bundle-stream CFG,
+bundle-stream swimlane, metric lanes, estimated bandwidth, SOL, roofline,
+activity, overlap, bubble, 2 `pmode` panels, vliw, coverage, readback,
+histogram. Both bundle tables + launch table + diagnostics are HTML; the bundle
+stream adds two ECharts charts (CFG + swimlane).
+**20 canvases** because the dense activity custom series uses three canvas
 layers. Request log has **zero** non-`file:` URLs.
 
 ## Vendored libraries

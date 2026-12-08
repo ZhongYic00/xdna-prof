@@ -175,6 +175,7 @@
       host: state.hostChart,
       bandwidth: state.bandwidthChart,
       stream: state.streamChart,
+      cfg: state.cfgChart,
       named: state.namedCharts
     };
     window.XDNA_VIZ_ACTIONS = Object.assign({ setActiveDispatch: X.setActiveDispatch }, state.actions);

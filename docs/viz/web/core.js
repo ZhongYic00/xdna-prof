@@ -55,6 +55,7 @@
     hostFactor: 1,
     bandwidthChart: null,
     streamChart: null,
+    cfgChart: null,
     bandwidthData: null,
     bandwidthPanels: [],
     bandwidthSeries: 0,
