@@ -111,7 +111,7 @@
     var loopEdges = edges.filter(function (e) { return e.kind === "loop" && nodeIndex[e.from] != null; });
 
     function nodeW(api) {
-      return Math.min(82, Math.max(46, api.size([1, 0])[0] * 0.82));
+      return Math.min(82, Math.max(46, api.size([1, 0])[0] * 0.95));
     }
 
     var cfgNodes = nodes.map(function (n, i) {
