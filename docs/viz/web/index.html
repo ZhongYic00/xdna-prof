@@ -143,6 +143,7 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .chart-lanes{min-height:440px}
 .chart-host{min-height:360px}
 .chart-bandwidth{min-height:400px}
+.chart-stream{min-height:300px}
 .chart-error{margin:16px 20px;padding:10px 12px;border:1px solid #f1c1c1;background:var(--red-soft);color:#8b2f2f;border-radius:9px;font-size:13px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .grid-2 > .card{min-width:0}
@@ -296,6 +297,14 @@ table.data-table.launch-table th{white-space:nowrap;text-transform:none}
 .model-status-item.ok{border-color:#c7e6d2;background:#f2fbf5}
 .model-status-item.bad{border-color:#f1c1c1;background:#fdf5f5}
 .model-status-note{margin:4px 20px 10px;color:var(--muted);font-size:12px}
+.stream-function-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;padding:2px 20px 9px}
+.stream-fn-chip{appearance:none;border:1px solid var(--line);background:#f8fafc;border-radius:8px;padding:6px 9px;text-align:left;cursor:pointer;font:inherit}
+.stream-fn-chip:hover{border-color:var(--blue);background:var(--blue-soft)}
+.stream-fn-chip.is-selected{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
+.stream-fn-chip .fn-name{display:block;font-family:var(--mono);font-size:10.5px;line-height:1.3;color:var(--ink);word-break:break-all}
+.stream-fn-chip .fn-meta{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:1px}
+.stream-detail{margin-top:18px;padding-bottom:6px}
+.stream-detail[hidden]{display:none}
 .bundle-table-wrap{overflow-x:auto;padding:4px 20px 10px}
 .bundle-table{width:100%;border-collapse:collapse;font-size:12px}
 .bundle-table th, .bundle-table td{padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -378,7 +387,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <div class="hero-meta">
       <span class="chip"><span class="mini-dot"></span>Offline · 离线可用</span>
       <span class="chip">schema <code>xdna.viz/v1</code></span>
-      <span class="chip" id="chip-datasets">20 datasets</span>
+      <span class="chip" id="chip-datasets">22 datasets</span>
       <span class="chip" id="chip-diagnostics">diagnostics …</span>
       <span class="chip" id="chip-fingerprint">data …</span>
       <span class="chip" id="chip-libs">ECharts · d3 · flame graph</span>
@@ -390,8 +399,8 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       <span class="zh">时间线为主视图：每行一条 track，x 轴由 ns 转换为 µs/ms；悬停查看 cycles 与 dispatch。</span>
       <br>
       Nsight-style views: <b>host vs device</b> correlation, <b>hierarchy</b>, <b>VLIW bundles</b>,
-      <b>launch table</b>, <b>sampled metric lanes</b>, <b>estimated bandwidth</b>, <b>diagnostics</b>,
-      <b>speed of light</b>, <b>roofline</b> and <b>latency hiding</b> follow the primary trace.
+      <b>bundle stream</b>, <b>launch table</b>, <b>sampled metric lanes</b>, <b>estimated bandwidth</b>,
+      <b>diagnostics</b>, <b>speed of light</b>, <b>roofline</b> and <b>latency hiding</b> follow the primary trace.
       <span class="zh">后续章节给出主机/设备对照、层级树、VLIW 指令束、启动表、采样指标、估算带宽、诊断、光速上限、屋顶线与延迟隐藏。</span>
     </p>
   </header>
@@ -414,16 +423,17 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <a class="nav-link" href="#flame"><span class="num">04</span>Flame <span class="zh">火焰图</span></a>
     <a class="nav-link" href="#bundles"><span class="num">05</span>Bundles <span class="zh">指令束</span></a>
     <a class="nav-link" href="#model-bundles"><span class="num">06</span>Model bundles <span class="zh">模型指令</span></a>
-    <a class="nav-link" href="#launches"><span class="num">07</span>Launches <span class="zh">启动表</span></a>
-    <a class="nav-link" href="#speed-of-light"><span class="num">08</span>SOL <span class="zh">光速</span></a>
-    <a class="nav-link" href="#roofline"><span class="num">09</span>Roofline <span class="zh">屋顶线</span></a>
-    <a class="nav-link" href="#bandwidth"><span class="num">10</span>Bandwidth <span class="zh">估算带宽</span></a>
-    <a class="nav-link" href="#latency"><span class="num">11</span>Latency <span class="zh">延迟隐藏</span></a>
-    <a class="nav-link" href="#bubble"><span class="num">12</span>Bubble <span class="zh">气泡预算</span></a>
-    <a class="nav-link" href="#bars"><span class="num">13</span>Bars <span class="zh">柱状图</span></a>
-    <a class="nav-link" href="#line"><span class="num">14</span>Line <span class="zh">折线图</span></a>
-    <a class="nav-link" href="#histogram"><span class="num">15</span>Histogram <span class="zh">直方图</span></a>
-    <a class="nav-link" href="#data"><span class="num">16</span>Data <span class="zh">数据</span></a>
+    <a class="nav-link" href="#stream"><span class="num">07</span>Bundle stream <span class="zh">指令流</span></a>
+    <a class="nav-link" href="#launches"><span class="num">08</span>Launches <span class="zh">启动表</span></a>
+    <a class="nav-link" href="#speed-of-light"><span class="num">09</span>SOL <span class="zh">光速</span></a>
+    <a class="nav-link" href="#roofline"><span class="num">10</span>Roofline <span class="zh">屋顶线</span></a>
+    <a class="nav-link" href="#bandwidth"><span class="num">11</span>Bandwidth <span class="zh">估算带宽</span></a>
+    <a class="nav-link" href="#latency"><span class="num">12</span>Latency <span class="zh">延迟隐藏</span></a>
+    <a class="nav-link" href="#bubble"><span class="num">13</span>Bubble <span class="zh">气泡预算</span></a>
+    <a class="nav-link" href="#bars"><span class="num">14</span>Bars <span class="zh">柱状图</span></a>
+    <a class="nav-link" href="#line"><span class="num">15</span>Line <span class="zh">折线图</span></a>
+    <a class="nav-link" href="#histogram"><span class="num">16</span>Histogram <span class="zh">直方图</span></a>
+    <a class="nav-link" href="#data"><span class="num">17</span>Data <span class="zh">数据</span></a>
   </div>
 </nav>
 
@@ -724,11 +734,73 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 07 LAUNCHES & LANES ================= -->
+    <!-- ================= 07 BUNDLE STREAM ================= -->
+    <section class="section" id="stream" aria-labelledby="stream-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">07 · Program order</p>
+          <h2 id="stream-h">Bundle stream <span class="zh">指令流</span></h2>
+          <p class="section-desc">
+            One continuous strip on x = <strong>bundle index (program order)</strong>, one lane per
+            function — 13 lanes / 1,038 bundles for the Qwen3-0.6B fused GEMV object, 3 / 145 for the
+            GELU fixture. Loop ranges are translucent bands; click a band, function lane or function
+            chip to open the reusable bundle table for that range. Static post-RA asm in emission
+            order, not a runtime PC trace; <code>gqd_*</code> names are mangled dequant/GEMM stages and
+            functions without loop metadata still appear.
+            <br><span class="zh">连续条带按 bundle index（程序顺序）排列，一行一个函数；循环范围是半透明带；点击带/函数行/函数索引打开对应指令束表。静态 post-RA 汇编，不是运行时 PC 轨迹；gqd_* 为混淆阶段，无循环元数据的函数仍显示。</span>
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill" id="stream-state">stream —</span>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="stream-title">VLIW bundle stream</h3>
+            <p id="stream-subtitle">program order · static</p>
+          </div>
+          <span class="tag">static post-RA asm · not a PC trace</span>
+        </div>
+        <div class="bundle-toolbar">
+          <span class="lanes-label">Dataset</span>
+          <div class="bundle-toc" id="stream-dataset-tabs"></div>
+        </div>
+        <p class="bundle-summary" id="stream-summary"></p>
+        <div class="stream-function-index" id="stream-function-index"></div>
+        <div id="chart-stream" class="chart chart-stream" role="img" aria-label="Continuous program-order bundle stream with one lane per function and loop bands"></div>
+        <div class="bundle-slot-legend" id="stream-slot-legend"></div>
+        <div class="callout info">
+          <h4>Program order, not runtime order / 程序顺序而非运行时顺序</h4>
+          <p>
+            The x axis is the built object’s bundle index (emission order). Loop bands mark scheduled
+            loop bodies; bars are colored by dominant slot. This is static post-RA asm, not PC samples;
+            unused functions remain visible because they exist in the object.
+            <span class="zh">横轴是构建产物中的 bundle 序号（发射顺序），不是 PC 采样；未使用函数仍显示。</span>
+          </p>
+        </div>
+        <div class="notes" id="stream-notes"></div>
+      </div>
+
+      <article class="card chart-card stream-detail" id="stream-detail" hidden>
+        <div class="card-head">
+          <div>
+            <h3 id="stream-detail-title">Selected bundle range</h3>
+            <p id="stream-detail-subtitle">click a loop band or function</p>
+          </div>
+          <span class="tag">detail · opt-in</span>
+        </div>
+        <div class="bundle-table-wrap">
+          <table class="data-table bundle-table" id="stream-detail-table"></table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= 08 LAUNCHES & LANES ================= -->
     <section class="section" id="launches" aria-labelledby="launches-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">07 · Launches &amp; sampled metrics</p>
+          <p class="section-kicker">08 · Launches &amp; sampled metrics</p>
           <h2 id="launches-h">Launches &amp; metric lanes <span class="zh">启动表与采样指标</span></h2>
           <p class="section-desc">
             The launch table is the cross-chart selector: click a dispatch row and the timeline above
@@ -776,11 +848,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 08 SPEED OF LIGHT ================= -->
+    <!-- ================= 09 SPEED OF LIGHT ================= -->
     <section class="section" id="speed-of-light" aria-labelledby="sol-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">08 · Hardware ceilings</p>
+          <p class="section-kicker">09 · Hardware ceilings</p>
           <h2 id="sol-h">Speed of light <span class="zh">光速上限</span></h2>
           <p class="section-desc">
             How close is this kernel to the machine’s ceilings? <strong>100% = the hardware ceiling</strong>
@@ -807,11 +879,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 09 ROOFLINE ================= -->
+    <!-- ================= 10 ROOFLINE ================= -->
     <section class="section" id="roofline" aria-labelledby="roofline-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">09 · Roofline</p>
+          <p class="section-kicker">10 · Roofline</p>
           <h2 id="roofline-h">Roofline <span class="zh">屋顶线</span></h2>
           <p class="section-desc">
             Arithmetic intensity vs achieved throughput. The flat line is the <strong>issue-width</strong>
@@ -839,11 +911,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 10 ESTIMATED BANDWIDTH ================= -->
+    <!-- ================= 11 ESTIMATED BANDWIDTH ================= -->
     <section class="section" id="bandwidth" aria-labelledby="bandwidth-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">10 · Estimated bandwidth</p>
+          <p class="section-kicker">11 · Estimated bandwidth</p>
           <h2 id="bandwidth-h">Estimated bandwidth <span class="zh">估算带宽</span></h2>
           <p class="section-desc">
             <strong>Estimated</strong> bandwidth derived from <strong>2048 B/call</strong> and window
@@ -879,11 +951,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 11 LATENCY HIDING ================= -->
+    <!-- ================= 12 LATENCY HIDING ================= -->
     <section class="section" id="latency" aria-labelledby="latency-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">11 · Latency hiding</p>
+          <p class="section-kicker">12 · Latency hiding</p>
           <h2 id="latency-h">Latency hiding <span class="zh">延迟隐藏</span></h2>
           <p class="section-desc">
             Five merged busy timelines — <strong>windows, DMA, vector, memory stall, lock stall</strong> —
@@ -937,11 +1009,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 12 BUBBLE BUDGET ================= -->
+    <!-- ================= 13 BUBBLE BUDGET ================= -->
     <section class="section" id="bubble" aria-labelledby="bubble-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">12 · Static schedule</p>
+          <p class="section-kicker">13 · Static schedule</p>
           <h2 id="bubble-h">Bubble budget <span class="zh">气泡预算</span></h2>
           <p class="section-desc">
             Static per-call cycle budget split into <strong>steady, scheduler gap and ramp</strong>.
@@ -963,11 +1035,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 13 BARS ================= -->
+    <!-- ================= 14 BARS ================= -->
     <section class="section" id="bars" aria-labelledby="bars-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">13 · Aggregates</p>
+          <p class="section-kicker">14 · Aggregates</p>
           <h2 id="bars-h">Bars <span class="zh">柱状图</span></h2>
           <p class="section-desc">
             Grouped by default; <strong>stacked</strong> when the payload says so. Legends and y-axis
@@ -1016,11 +1088,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 14 LINE ================= -->
+    <!-- ================= 15 LINE ================= -->
     <section class="section" id="line" aria-labelledby="line-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">14 · Scaling</p>
+          <p class="section-kicker">15 · Scaling</p>
           <h2 id="line-h">Line <span class="zh">折线图</span></h2>
           <p class="section-desc">
             Points plus a horizontal <code>markLine</code> for each payload annotation; x/y labels are
@@ -1043,11 +1115,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 15 HISTOGRAM ================= -->
+    <!-- ================= 16 HISTOGRAM ================= -->
     <section class="section" id="histogram" aria-labelledby="hist-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">15 · Distribution</p>
+          <p class="section-kicker">16 · Distribution</p>
           <h2 id="hist-h">Histogram <span class="zh">直方图</span></h2>
           <p class="section-desc">
             Every bin is a bar; x labels are cycle ranges, y is the window count.
@@ -1068,11 +1140,11 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </div>
     </section>
 
-    <!-- ================= 16 DATA ================= -->
+    <!-- ================= 17 DATA ================= -->
     <section class="section" id="data" aria-labelledby="data-h">
       <div class="section-head">
         <div>
-          <p class="section-kicker">16 · Provenance</p>
+          <p class="section-kicker">17 · Provenance</p>
           <h2 id="data-h">Data &amp; build <span class="zh">数据与构建</span></h2>
           <p class="section-desc">
             Generated from <code>docs/viz/data/*.viz.json</code> by <code>docs/viz/web/build.py</code>.
@@ -1124,6 +1196,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
 <script src="renderers/hierarchy.js"></script>
 <script src="renderers/flame.js"></script>
 <script src="renderers/bundles.js"></script>
+<script src="renderers/bundleStream.js"></script>
 <script src="renderers/bars.js"></script>
 <script src="renderers/sol.js"></script>
 <script src="renderers/roofline.js"></script>

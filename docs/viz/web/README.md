@@ -7,8 +7,8 @@ Double-click `index.html` (a `file://` URL) and the page works.
 
 ```
 docs/viz/web/
-├── index.html                  # header, diagnostics, 16-section nav, chart cards
-├── data.js                     # GENERATED: window.XDNA_VIZ = <20 datasets> (~4.3 MB)
+├── index.html                  # header, diagnostics, 17-section nav, chart cards
+├── data.js                     # GENERATED: window.XDNA_VIZ = <22 datasets> (~4.8 MB)
 ├── core.js                     # shared state/utilities/registry/dispatch bus
 ├── app.js                      # bootstrap: render loop, data table, chrome/status
 ├── renderers/                  # one module per kind / specialized view
@@ -16,6 +16,7 @@ docs/viz/web/
 │   ├── hierarchy.js            # collapsible dispatch → tile → class tree
 │   ├── flame.js                # d3-flame-graph
 │   ├── bundles.js              # GELU + Qwen3-0.6B model bundle tables
+│   ├── bundleStream.js         # program-order bundle strip + opt-in detail
 │   ├── bars.js                 # generic bars + vliw/coverage/pmode/bubble
 │   ├── sol.js                  # speed of light
 │   ├── roofline.js             # roofline point + ceilings
@@ -32,8 +33,8 @@ docs/viz/web/
 └── vendor/                     # local ECharts/d3/d3-flame-graph + licenses
 ```
 
-`docs/viz/data/` currently has **20 `*.viz.json`** exports; `build.py`
-embeds those 20 as `window.XDNA_VIZ`. The raw `trace_1core.json`,
+`docs/viz/data/` currently has **22 `*.viz.json`** exports; `build.py`
+embeds those 22 as `window.XDNA_VIZ`. The raw `trace_1core.json`,
 `gelu_sched.json` and `gelu_bundles_sched.json` are inputs/artifacts, not
 `xdna.viz` datasets.
 
@@ -55,16 +56,17 @@ No server. A browser with `file://` + classic `<script>` support is enough
 | 04 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
 | 05 VLIW bundles | `gelu_bundles.viz.json` (kind `bundle_table`) | per-loop GELU bundle table: stage, slot columns, NOPs, post-RA asm |
 | 06 Model bundles | `model_bundles.viz.json` (kind `bundle_table`) | 8-loop Qwen3-0.6B Q4_1 fused-kernel TOC + bundle/instruction table; model profiling status card |
-| 07 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + 512-cycle sampled lanes; row click syncs dispatch |
-| 08 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
-| 09 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
-| 10 Estimated bandwidth | `trace_1core_bandwidth.viz.json` (kind `lanes`) | estimated GB/s line/area; dashed 14.48 GB/s reference peak |
-| 11 Latency hiding | `trace_1core_activity_timeline.viz.json` + `trace_1core_overlap.viz.json` | custom multi-row timeline + overlap bars |
-| 12 Bubble budget | `bubble.viz.json` | stacked bars, static cycle budget |
-| 13 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
-| 14 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
-| 15 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
-| 16 Data | build manifest | dataset table (20 datasets), source SHA-256, versions |
+| 07 Bundle stream | `model_stream.viz.json` + `gelu_stream.viz.json` (kind `bundle_stream`) | program-order strip, 13/3 function lanes, loop bands, dataZoom; click band/lane/chip opens bundle table |
+| 08 Launches & metric lanes | `trace_1core_launches.viz.json` (kind `table`) + `trace_1core_lanes.viz.json` (kind `lanes`) | HTML launch table + 512-cycle sampled lanes; row click syncs dispatch |
+| 09 Speed of light | `sol.viz.json` | bars, fraction of hardware peak, 100% markLine |
+| 10 Roofline | `roofline.viz.json` (kind `roofline`) | ECharts scatter + flat/slope ceilings on log axes |
+| 11 Estimated bandwidth | `trace_1core_bandwidth.viz.json` (kind `lanes`) | estimated GB/s line/area; dashed 14.48 GB/s reference peak |
+| 12 Latency hiding | `trace_1core_activity_timeline.viz.json` + `trace_1core_overlap.viz.json` | custom multi-row timeline + overlap bars |
+| 13 Bubble budget | `bubble.viz.json` | stacked bars, static cycle budget |
+| 14 Bars | `pmode`, `vliw`, `coverage` | ECharts bar; stacked when `payload.stacked` |
+| 15 Line | `readback.viz.json` | ECharts line + `markLine` annotations |
+| 16 Histogram | `trace_1core_histogram.viz.json` | ECharts bars, x labels are cycle ranges |
+| 17 Data | build manifest | dataset table (22 datasets), source SHA-256, versions |
 
 **Bundle tables** (`gelu_bundles`, `model_bundles`) are **static post-RA
 assembly**, not runtime PC traces. Loop names are shown as exported; model
@@ -72,8 +74,14 @@ names are mangled `gqd_*` dequant/GEMV stages. The renderer draws rows =
 bundles, columns = slots (`lda ldb st vec mv alu lng`), cell intensity = ops,
 and the per-bundle instruction list with `nopa/nopb/nops/nopx/nopv…` muted.
 Only the selected loop is rendered; the model section has an 8-loop
-table-of-contents with II and bundle count, so the 124-bundle loop is never
-rendered together with the other seven.
+table-of-contents with II and bundle count.
+
+**Bundle stream** switches to program order: one continuous strip on x =
+bundle index, one lane per function (model stream 13 lanes / 1,038 bundles,
+GELU stream 3 / 145), loop ranges as translucent bands with `II`/`×iters`
+labels, and a dataZoom for navigation. Click a band, function lane or function
+chip to open the same reusable bundle table. Functions with no loop metadata
+still appear because they exist in the built object.
 
 **Model profiling status** (hardcoded measured note in the model bundles
 section, Qwen3-0.6B Q4_1): counters ✅ `samples=4 metrics=192`, phases ✅,
@@ -127,6 +135,10 @@ Renderers are classic scripts loaded before `app.js`; no modules, no bundler.
   `bundle_table` for `gelu_bundles`, then registers `model_bundles` via
   `registerDataset` with different DOM ids. No second file is needed when the
   data shape is the same.
+- `renderers/bundleStream.js` handles kind `bundle_stream` and reads both
+  `model_stream`/`gelu_stream` from `XDNA_APP.VIZ`, with a dataset selector in
+  one section. Its detail table reuses `XDNA_APP.bundleTableHtml` from
+  `bundles.js` rather than duplicating table code.
 
 To add one:
 
@@ -155,10 +167,10 @@ python3 docs/viz/web/build.py            # writes docs/viz/web/data.js
 python3 docs/viz/web/build.py --check    # validate inputs only, write nothing
 ```
 
-The script globs `docs/viz/data/*.viz.json` (currently **20**), validates the
+The script globs `docs/viz/data/*.viz.json` (currently **22**), validates the
 `xdna.viz/v1` envelope and per-kind payloads (`timeline`, `flame`, `bars`,
 `line`, `histogram`, `roofline`, `diagnostics`, `table`, `lanes`,
-`bundle_table`), assigns `window.XDNA_VIZ` keyed by file stem and adds a
+`bundle_table`, `bundle_stream`), assigns `window.XDNA_VIZ` keyed by file stem and adds a
 deterministic `window.XDNA_VIZ_BUILD` manifest (SHA-256 digest + per-file
 hashes). Rebuilding from unchanged JSON is byte-identical.
 
@@ -176,23 +188,24 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web11.png
+  "file:///home/zyc/Github/xdna-prof/docs/viz/web/index.html" /tmp/viz/web12.png
 ```
 
 Expected `window.XDNA_VIZ_STATUS`:
 
 ```json
-{"ok": true, "datasets": 20, "expectedDatasets": 20, "charts": 17,
- "canvases": 18, "flameSvgs": 1, "errors": [],
+{"ok": true, "datasets": 22, "expectedDatasets": 22, "charts": 18,
+ "canvases": 19, "flameSvgs": 1, "errors": [],
  "activeDispatch": 0, "lanesSeries": 5, "bandwidthSeries": 1,
+ "stream": {"dataset": "model_stream", "functions": 13, "bundles": 1038},
  "diagnostics": {"info": 1, "warn": 1, "error": 0}}
 ```
 
-**17 charts:** timeline, hierarchy, host/device, flame, metric lanes, estimated
-bandwidth, SOL, roofline, activity, overlap, bubble, 2 `pmode` panels, vliw,
-coverage, readback, histogram. Both bundle tables + launch table + diagnostics
-are HTML, so the chart count is unchanged by the model bundle addition.
-**18 canvases** because the dense activity custom series uses three canvas
+**18 charts:** timeline, hierarchy, host/device, flame, bundle stream, metric
+lanes, estimated bandwidth, SOL, roofline, activity, overlap, bubble, 2 `pmode`
+panels, vliw, coverage, readback, histogram. Both bundle tables + launch table
++ diagnostics are HTML; the bundle stream adds one ECharts chart.
+**19 canvases** because the dense activity custom series uses three canvas
 layers. Request log has **zero** non-`file:` URLs.
 
 ## Vendored libraries

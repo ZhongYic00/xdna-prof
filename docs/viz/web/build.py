@@ -29,7 +29,7 @@ DEFAULT_OUT = HERE / "data.js"
 
 SCHEMA = "xdna.viz/v1"
 KINDS = ("timeline", "flame", "bars", "line", "histogram", "roofline",
-         "diagnostics", "table", "lanes", "bundle_table")
+         "diagnostics", "table", "lanes", "bundle_table", "bundle_stream")
 
 # Presentation order used by the dashboard; unknown datasets are appended
 # alphabetically so adding a new export keeps working without editing this file.
@@ -40,6 +40,8 @@ ORDER = (
     "trace_1core_flame",
     "gelu_bundles",
     "model_bundles",
+    "gelu_stream",
+    "model_stream",
     "trace_1core_diagnostics",
     "trace_1core_launches",
     "trace_1core_lanes",
@@ -219,6 +221,34 @@ def validate(name: str, doc: Any) -> None:
                 insns = bundle.get("instructions")
                 _require(isinstance(insns, list) and all(isinstance(i, str) for i in insns),
                          name, "bundle.instructions must be a list of strings")
+    elif kind == "bundle_stream":
+        slots = payload.get("slot_order")
+        functions = payload.get("functions")
+        total = payload.get("total_bundles")
+        _require(isinstance(slots, list) and slots, name, "bundle_stream.slot_order is empty")
+        _require(_is_number(total) and total > 0, name, "bundle_stream.total_bundles must be positive")
+        _require(isinstance(functions, list) and functions, name, "bundle_stream.functions is empty")
+        for f in functions:
+            _require(isinstance(f, dict), name, "bundle_stream function must be an object")
+            for field in ("name", "start", "count"):
+                _require(field in f, name, f"bundle_stream function missing {field!r}")
+            _require(isinstance(f["name"], str) and f["name"], name, "bundle_stream function.name required")
+            _require(_is_number(f["start"]) and _is_number(f["count"]), name,
+                     "bundle_stream function start/count must be numeric")
+            bundles = f.get("bundles")
+            _require(isinstance(bundles, list) and bundles, name, "bundle_stream function.bundles is empty")
+            for bundle in bundles:
+                _require(isinstance(bundle.get("index"), int), name, "bundle_stream bundle.index must be int")
+                _require(isinstance(bundle.get("slots"), dict), name, "bundle_stream bundle.slots required")
+                for key, value in bundle["slots"].items():
+                    _require(key in slots, name, f"bundle_stream bundle slot {key!r} not in slot_order")
+                    _require(_is_number(value), name, f"bundle_stream bundle.slots.{key} must be numeric")
+                _require(isinstance(bundle.get("instructions"), list), name,
+                         "bundle_stream bundle.instructions must be a list")
+            for loop in f.get("loops") or []:
+                _require(isinstance(loop, dict), name, "bundle_stream loop must be an object")
+                _require(_is_number(loop.get("start")) and _is_number(loop.get("end")), name,
+                         "bundle_stream loop start/end must be numeric")
     elif kind == "bars":
         _require(isinstance(payload.get("categories"), list), name, "bars.categories required")
         series = payload.get("series")
@@ -283,6 +313,10 @@ def summarize(doc: dict[str, Any]) -> str:
         bins = len(panels[0].get("x") or []) if panels else 0
         nseries = len(panels[0].get("series") or {}) if panels else 0
         return f"lanes     {len(panels)} panels / {bins} bins / {nseries} series"
+    if kind == "bundle_stream":
+        functions = payload.get("functions") or []
+        return (f"stream    {len(functions)} functions / {payload.get('total_bundles')} bundles / "
+                f"{len(payload.get('slot_order') or [])} slots")
     if kind == "bundle_table":
         loops = payload.get("loops") or []
         bundles = sum(len(loop.get("bundles") or []) for loop in loops)

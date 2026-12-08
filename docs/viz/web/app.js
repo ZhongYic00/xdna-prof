@@ -46,6 +46,11 @@
         var bundles = loops.reduce(function (a, l) { return a + (l.bundles || []).length; }, 0);
         return loops.length + " loops · " + bundles + " bundles · " + (p.slot_order || []).length + " slots";
       }
+      case "bundle_stream": {
+        var functions = p.functions || [];
+        return functions.length + " functions · " + p.total_bundles + " bundles · " +
+          (p.slot_order || []).length + " slots";
+      }
       case "lanes": {
         var panels = p.panels || [];
         var bins = panels.length ? (panels[0].x || []).length : 0;
@@ -169,6 +174,7 @@
       lanes: state.lanesChart,
       host: state.hostChart,
       bandwidth: state.bandwidthChart,
+      stream: state.streamChart,
       named: state.namedCharts
     };
     window.XDNA_VIZ_ACTIONS = Object.assign({ setActiveDispatch: X.setActiveDispatch }, state.actions);
@@ -184,6 +190,7 @@
       activeDispatch: state.activeDispatch,
       lanesSeries: state.lanesSeries,
       bandwidthSeries: state.bandwidthSeries,
+      stream: window.XDNA_VIZ_STREAM || null,
       diagnostics: diag,
       hierarchy: state.hierarchy,
       versions: libs,
@@ -199,6 +206,8 @@
     "trace_1core_flame",
     "gelu_bundles",
     "model_bundles",
+    "gelu_stream",
+    "model_stream",
     "trace_1core_launches",
     "trace_1core_lanes",
     "trace_1core_bandwidth",
