@@ -1,0 +1,73 @@
+{
+  "kind": "table",
+  "notes": [
+    "window = one event-window slice (ARTLITE_PROFILE_WIN), not a kernel call",
+    "tile labels are mlir-aie packet ids, not physical coordinates"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "lock_stall": "#825ab4",
+    "mem_stall": "#c84646",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "columns": [
+      {
+        "key": "col",
+        "label": "col",
+        "type": "int"
+      },
+      {
+        "key": "row",
+        "label": "row",
+        "type": "int"
+      },
+      {
+        "key": "windows",
+        "label": "windows",
+        "type": "int"
+      },
+      {
+        "key": "cycles_median",
+        "label": "median",
+        "type": "float",
+        "unit": "cycles"
+      },
+      {
+        "key": "clean",
+        "label": "clean",
+        "type": "int"
+      }
+    ],
+    "rows": [
+      {
+        "clean": 28577,
+        "col": 4,
+        "cycles_median": 1000.0,
+        "row": 0,
+        "windows": 28578
+      },
+      {
+        "clean": 28577,
+        "col": 4,
+        "cycles_median": 1000.0,
+        "row": 1,
+        "windows": 28578
+      }
+    ]
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "2 tile(s), 1000-cycle event windows",
+  "title": "Model trace tiles",
+  "units": {
+    "cycles": "cycles"
+  }
+}

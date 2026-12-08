@@ -110,6 +110,35 @@ def main() -> int:
         (OUT / "data" / f"{out_name}.viz.json").write_text(
             json.dumps(viz.bundle_stream(stream, sch), indent=2, sort_keys=True))
 
+    # model (Qwen3-0.6B decode) trace.  With ``ARTLITE_PROFILE_WIN=tile`` the event
+    # window fires every ~1000 cycles, so the report has ~57k windows and the
+    # cycle-gap dispatch splitter fragments them into pseudo-dispatches: only the
+    # host/tile/diagnostics views are exported, the per-window timelines are not
+    # meaningful at that density (see docs/MODEL-PROBING.md).
+    model_rep = Path("/tmp/viz/model_trace_rep.json")
+    if model_rep.exists():
+        m = json.loads(model_rep.read_text())
+        (OUT / "data" / "model_trace_host.viz.json").write_text(
+            json.dumps(viz.host_device_timeline(m), indent=2, sort_keys=True))
+        (OUT / "data" / "model_trace_diagnostics.viz.json").write_text(
+            json.dumps(viz.diagnostics(m), indent=2, sort_keys=True))
+        tiles = m.get("tiles", [])
+        (OUT / "data" / "model_trace_tiles.viz.json").write_text(json.dumps({
+            "schema": "xdna.viz/v1", "kind": "table",
+            "title": "Model trace tiles", "subtitle": f"{len(tiles)} tile(s), 1000-cycle event windows",
+            "units": {"cycles": "cycles"}, "palette": viz.PALETTE,
+            "notes": ["window = one event-window slice (ARTLITE_PROFILE_WIN), not a kernel call",
+                      "tile labels are mlir-aie packet ids, not physical coordinates"],
+            "payload": {
+                "columns": [{"key": "col", "label": "col", "type": "int"},
+                            {"key": "row", "label": "row", "type": "int"},
+                            {"key": "windows", "label": "windows", "type": "int"},
+                            {"key": "cycles_median", "label": "median", "unit": "cycles", "type": "float"},
+                            {"key": "clean", "label": "clean", "type": "int"}],
+                "rows": [{"col": t["col"], "row": t["row"], "windows": t["windows"],
+                          "cycles_median": t["cycles_median"], "clean": t["clean"]} for t in tiles]},
+        }, indent=2, sort_keys=True))
+
     (OUT / "schema.v1.json").write_text(
         (Path("src/xdna_prof/schemas/xdna.viz.v1.json")).read_text())
     print("wrote", sorted(p.name for p in (OUT / "data").glob("*.json")))

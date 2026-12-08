@@ -183521,14 +183521,495 @@ window.XDNA_VIZ = {
     "subtitle": "expected = workers x 64 calls",
     "title": "Trace completeness",
     "units": {}
+  },
+  "model_trace_diagnostics": {
+    "kind": "diagnostics",
+    "notes": [
+      "W_* are actionable; I_* are provenance/context"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "lock_stall": "#825ab4",
+      "mem_stall": "#c84646",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "items": [
+        {
+          "code": "I_CLOCK_ANCHOR",
+          "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 6452.2 us (sync), not clock error",
+          "severity": "info"
+        },
+        {
+          "code": "W_SUSPECT_PAIRING",
+          "detail": "2/57156 windows exceed 3x the shortest: a dropped INSTR_EVENT_1 pairs the next event; those are excluded from median_clean",
+          "severity": "warn"
+        },
+        {
+          "code": "W_TRACE_TILE_LABELS",
+          "detail": "col,row are mlir-aie trace-tile ids (packet ids), not the design's physical tiles; rotate runs reuse the same label",
+          "severity": "warn"
+        }
+      ]
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "3 item(s)",
+    "title": "Diagnostics",
+    "units": {}
+  },
+  "model_trace_host": {
+    "kind": "timeline",
+    "notes": [
+      "host span = perf_counter from submit to dispatch() return; the first dispatch also contains context/PDI setup, and the span includes device wait, not only host tax",
+      "device span = first to last kernel window, anchored at submit",
+      "the gap row is host work between dispatches; output sync is outside this span"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "lock_stall": "#825ab4",
+      "mem_stall": "#c84646",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "host_stats": [
+        {
+          "busy_us": 2120.425,
+          "dispatch": 0,
+          "tax_us": 232.844,
+          "wall_us": 2353.269,
+          "warmup": true
+        },
+        {
+          "busy_us": 90.897,
+          "dispatch": 1,
+          "tax_us": 117.077,
+          "wall_us": 207.974,
+          "warmup": false
+        },
+        {
+          "busy_us": 1033.139,
+          "dispatch": 2,
+          "tax_us": 102.006,
+          "wall_us": 1135.145,
+          "warmup": false
+        },
+        {
+          "busy_us": 6292.119,
+          "dispatch": 3,
+          "tax_us": 171.876,
+          "wall_us": 6463.995,
+          "warmup": false
+        },
+        {
+          "busy_us": 6260.531,
+          "dispatch": 4,
+          "tax_us": 200.753,
+          "wall_us": 6461.284,
+          "warmup": false
+        },
+        {
+          "busy_us": 6259.811,
+          "dispatch": 5,
+          "tax_us": 120.136,
+          "wall_us": 6379.947,
+          "warmup": false
+        },
+        {
+          "busy_us": 6233.341,
+          "dispatch": 6,
+          "tax_us": 85.528,
+          "wall_us": 6318.869,
+          "warmup": false
+        },
+        {
+          "busy_us": 6223.842,
+          "dispatch": 7,
+          "tax_us": 80.097,
+          "wall_us": 6303.939,
+          "warmup": false
+        },
+        {
+          "busy_us": 6271.05,
+          "dispatch": 8,
+          "tax_us": 90.688,
+          "wall_us": 6361.738,
+          "warmup": false
+        },
+        {
+          "busy_us": 6240.422,
+          "dispatch": 9,
+          "tax_us": 97.496,
+          "wall_us": 6337.918,
+          "warmup": false
+        }
+      ],
+      "tracks": [
+        {
+          "depth": 0,
+          "id": "host",
+          "intervals": [
+            {
+              "category": "dispatch",
+              "end": 2353.269,
+              "id": "h0",
+              "label": "dispatch 0",
+              "start": 0.0,
+              "value": 2353.269
+            },
+            {
+              "category": "dispatch",
+              "end": 3097.646,
+              "id": "h1",
+              "label": "dispatch 1",
+              "start": 2889.672,
+              "value": 207.974
+            },
+            {
+              "category": "dispatch",
+              "end": 4642.589,
+              "id": "h2",
+              "label": "dispatch 2",
+              "start": 3507.444,
+              "value": 1135.145
+            },
+            {
+              "category": "dispatch",
+              "end": 19383.224,
+              "id": "h3",
+              "label": "dispatch 3",
+              "start": 12919.229,
+              "value": 6463.995
+            },
+            {
+              "category": "dispatch",
+              "end": 27631.584,
+              "id": "h4",
+              "label": "dispatch 4",
+              "start": 21170.3,
+              "value": 6461.284
+            },
+            {
+              "category": "dispatch",
+              "end": 34780.758,
+              "id": "h5",
+              "label": "dispatch 5",
+              "start": 28400.811,
+              "value": 6379.947
+            },
+            {
+              "category": "dispatch",
+              "end": 41800.726,
+              "id": "h6",
+              "label": "dispatch 6",
+              "start": 35481.857,
+              "value": 6318.869
+            },
+            {
+              "category": "dispatch",
+              "end": 48810.284,
+              "id": "h7",
+              "label": "dispatch 7",
+              "start": 42506.345,
+              "value": 6303.939
+            },
+            {
+              "category": "dispatch",
+              "end": 55853.621,
+              "id": "h8",
+              "label": "dispatch 8",
+              "start": 49491.883,
+              "value": 6361.738
+            },
+            {
+              "category": "dispatch",
+              "end": 62852.149,
+              "id": "h9",
+              "label": "dispatch 9",
+              "start": 56514.231,
+              "value": 6337.918
+            }
+          ],
+          "label": "host dispatch",
+          "role": "row"
+        },
+        {
+          "depth": 0,
+          "id": "device",
+          "intervals": [
+            {
+              "category": "window",
+              "end": 1.859,
+              "id": "d0",
+              "label": "dispatch 0",
+              "start": 0.0,
+              "value": 1.859
+            },
+            {
+              "category": "window",
+              "end": 3799.575,
+              "id": "d1",
+              "label": "dispatch 1",
+              "start": 2889.672,
+              "value": 909.903
+            },
+            {
+              "category": "window",
+              "end": 3548.42,
+              "id": "d2",
+              "label": "dispatch 2",
+              "start": 3507.444,
+              "value": 40.976
+            },
+            {
+              "category": "window",
+              "end": 12931.04,
+              "id": "d3",
+              "label": "dispatch 3",
+              "start": 12919.229,
+              "value": 11.811
+            },
+            {
+              "category": "window",
+              "end": 21220.498,
+              "id": "d4",
+              "label": "dispatch 4",
+              "start": 21170.3,
+              "value": 50.198
+            },
+            {
+              "category": "window",
+              "end": 28422.073,
+              "id": "d5",
+              "label": "dispatch 5",
+              "start": 28400.811,
+              "value": 21.262
+            },
+            {
+              "category": "window",
+              "end": 35518.132,
+              "id": "d6",
+              "label": "dispatch 6",
+              "start": 35481.857,
+              "value": 36.275
+            },
+            {
+              "category": "window",
+              "end": 42518.161,
+              "id": "d7",
+              "label": "dispatch 7",
+              "start": 42506.345,
+              "value": 11.816
+            },
+            {
+              "category": "window",
+              "end": 49541.851,
+              "id": "d8",
+              "label": "dispatch 8",
+              "start": 49491.883,
+              "value": 49.968
+            },
+            {
+              "category": "window",
+              "end": 56536.131,
+              "id": "d9",
+              "label": "dispatch 9",
+              "start": 56514.231,
+              "value": 21.9
+            }
+          ],
+          "label": "device windows",
+          "role": "row"
+        },
+        {
+          "depth": 0,
+          "id": "gap",
+          "intervals": [
+            {
+              "category": "suspect",
+              "end": 2889.672,
+              "id": "g1",
+              "label": "host gap",
+              "start": 2353.269,
+              "value": 536.403
+            },
+            {
+              "category": "suspect",
+              "end": 3507.444,
+              "id": "g2",
+              "label": "host gap",
+              "start": 3097.646,
+              "value": 409.798
+            },
+            {
+              "category": "suspect",
+              "end": 12919.229,
+              "id": "g3",
+              "label": "host gap",
+              "start": 4642.589,
+              "value": 8276.64
+            },
+            {
+              "category": "suspect",
+              "end": 21170.3,
+              "id": "g4",
+              "label": "host gap",
+              "start": 19383.224,
+              "value": 1787.076
+            },
+            {
+              "category": "suspect",
+              "end": 28400.811,
+              "id": "g5",
+              "label": "host gap",
+              "start": 27631.584,
+              "value": 769.227
+            },
+            {
+              "category": "suspect",
+              "end": 35481.857,
+              "id": "g6",
+              "label": "host gap",
+              "start": 34780.758,
+              "value": 701.099
+            },
+            {
+              "category": "suspect",
+              "end": 42506.345,
+              "id": "g7",
+              "label": "host gap",
+              "start": 41800.726,
+              "value": 705.619
+            },
+            {
+              "category": "suspect",
+              "end": 49491.883,
+              "id": "g8",
+              "label": "host gap",
+              "start": 48810.284,
+              "value": 681.599
+            },
+            {
+              "category": "suspect",
+              "end": 56514.231,
+              "id": "g9",
+              "label": "host gap",
+              "start": 55853.621,
+              "value": 660.61
+            }
+          ],
+          "label": "host gap",
+          "role": "row"
+        }
+      ],
+      "x_domain": [
+        0,
+        62852.149
+      ],
+      "x_label": "time from first submit (us)"
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "host dispatch span vs device window span",
+    "title": "Host vs device",
+    "units": {
+      "x": "us"
+    }
+  },
+  "model_trace_tiles": {
+    "kind": "table",
+    "notes": [
+      "window = one event-window slice (ARTLITE_PROFILE_WIN), not a kernel call",
+      "tile labels are mlir-aie packet ids, not physical coordinates"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "lock_stall": "#825ab4",
+      "mem_stall": "#c84646",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "columns": [
+        {
+          "key": "col",
+          "label": "col",
+          "type": "int"
+        },
+        {
+          "key": "row",
+          "label": "row",
+          "type": "int"
+        },
+        {
+          "key": "windows",
+          "label": "windows",
+          "type": "int"
+        },
+        {
+          "key": "cycles_median",
+          "label": "median",
+          "type": "float",
+          "unit": "cycles"
+        },
+        {
+          "key": "clean",
+          "label": "clean",
+          "type": "int"
+        }
+      ],
+      "rows": [
+        {
+          "clean": 28577,
+          "col": 4,
+          "cycles_median": 1000.0,
+          "row": 0,
+          "windows": 28578
+        },
+        {
+          "clean": 28577,
+          "col": 4,
+          "cycles_median": 1000.0,
+          "row": 1,
+          "windows": 28578
+        }
+      ]
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "2 tile(s), 1000-cycle event windows",
+    "title": "Model trace tiles",
+    "units": {
+      "cycles": "cycles"
+    }
   }
 };
 
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "8a095bc96ec9bddabb3741d9dbff510bbf92ee580759a074a8290260ddcc7dd7",
-  "datasets": 22,
+  "digest": "37b15ca7dea273d63e709978cacdbaf5a86d04a694d1be408e6c0597fefd63a8",
+  "datasets": 25,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -183559,6 +184040,21 @@ window.XDNA_VIZ_BUILD = {
       "name": "model_stream.viz.json",
       "bytes": 397585,
       "sha256": "7034a6de32b30be467a1fac7ce9de761d95f3466cf4384a6ee1c065229a96b87"
+    },
+    {
+      "name": "model_trace_diagnostics.viz.json",
+      "bytes": 1198,
+      "sha256": "c9fe303d030806a0de356b3e2639c63be0088d60a9892a95dfc51a1e9f1da385"
+    },
+    {
+      "name": "model_trace_host.viz.json",
+      "bytes": 8939,
+      "sha256": "bab261cffe33c39a6f0a3d583ad639dcac39f7bb993daf17a743bd32d3509542"
+    },
+    {
+      "name": "model_trace_tiles.viz.json",
+      "bytes": 1461,
+      "sha256": "10bba83e594dd3888936e97498f2715b11f7a2ac7304e6b98ad54da67311b20a"
     },
     {
       "name": "pmode.viz.json",

@@ -4,10 +4,10 @@
 
 | 能力 | 模型推理 | 命令 |
 |---|---|---|
-| **counters** | ⚠️ 事件有、**值全 0**（见下「2026-12-08 晚：counters 也是 0」） | `xdna-prof counters --section window --tiles 24 --sample-every 2 -- <model cmd>` |
+| **counters** | ✅ decode 128/480 非零（090 修复后）；prefill(fused) 仍全 0 | `ARTLITE_PROFILE=counters ARTLITE_PROFILE_WIN=tile xdna-prof counters -- <model cmd>` |
 | **phases**（host 分解） | ✅ 可用 | `xdna-prof phases -- <model cmd>` |
 | **静态 VLIW bundles** | ✅ 可用（对 fused kernel.cc） | `xdna-sched schedule <fused>/kernel.cc --bundles` |
-| **trace** | ❌ 不可用 | 见下 |
+| **trace** | ✅ decode 可用（2 tiles / 57156 windows / confidence=high） | `ARTLITE_SHARE_S2MM_COL=0 ARTLITE_PROFILE=trace ARTLITE_PROFILE_WIN=tile ARTLITE_PROFILE_TILES="0,4;1,4" ARTLITE_PROFILE_EVENTS="INSTR_EVENT_0,INSTR_EVENT_1" xdna-prof trace -- <model cmd>` |
 
 ### 为什么 counters 之前是 0，现在可以
 
@@ -134,9 +134,36 @@ fused/overlay 不经过它，所以 Profiler/trace 都不会挂上。这不是�
 也就是说上一轮说「模型 counters 可用（samples=4 metrics=192）」**只统计了事件条数，没有校验数值**——这条要撤回：
 **目前模型级只有 phases 的数值是真实可信的**。
 
-修法（下一步，估计半天到一天）：把 trace/counter 的 setup 搬进 host transaction（`Sequence.TILE_WRITES`
-那条路的完整版）：写 core trace 寄存器、写 shim BD15 + `shim_push`、start 广播在最前、stop 在 sync 之后；
-每 dispatch 回收 trace task（shim 队列只有 4 槽）。
+**这一步已经完成（提交 `36abf2cb`）**：把 setup 搬进 host transaction，decode 的 trace 与 counters 都出数据了。
+
+### 实测（0.6B Q4_1，8 token，同轮同锁）
+
+| 配置 | 文本 | dispatch | tok/s |
+|---|---|---|---|
+| baseline | `Hello! How can I assist you today` | 6.8 ms | 160.8–161.2 |
+| trace（share col0 + win=tile + markers） | **同上，逐字一致** | 7.1–7.2 ms | 152.7–153.7（−4.4 %） |
+
+trace 产物：`.ttbin` 2,101,248 B，trace 区非零 **366,592 B**、**11,456 个 32 B 包**，覆盖 **2 个 tile**；
+`xdna-prof trace` → `runs=1 tiles=2 windows=57156 median=1000.0 cycles`、`confidence=high`、
+warnings 仅 `I_CLOCK_ANCHOR` / `W_SUSPECT_PAIRING (2/57156)` / `W_TRACE_TILE_LABELS`。
+
+counters（decode）：480 事件、**128 非零**（修复前 480 全 0）；代表值
+`INSTR_EVENT_0->INSTR_EVENT_1 cycles = 951,385`。
+
+两个坑（都在提交里修了）：
+1. **DDR aperture offset**：`paddr_in()` 少了 `+0x80000000`，BD 指到 BO 外 → 配置全生效但 trace 恒 0；
+   改用 `txn.device_address()`。
+2. **事件窗**：没有 `event0/event1` 就没有 `INSTR_EVENT_0/1` → windows/counters 都是 0；用
+   `ARTLITE_PROFILE_WIN=tile` 的 stats build 解决。
+
+### 已知口径问题（重要）
+
+`ARTLITE_PROFILE_WIN=tile` 的窗口是**每 ~1000 cycle 一个的固定切片**，不是 kernel 调用时长——
+所以 median 恒为 1000 cycles，而且 57k 个窗口会把「按 cycle 间隙切 dispatch」的启发式打散成 1690 个伪
+dispatch。因此当前只导出 host / tiles / diagnostics 三个视图；**kernel 级时长需要另一个窗口**
+（`pre` 等）或让 trace 按 dispatch 分段（用 meta 的 t0 锚点代替间隙启发式），这是下一步。
+
+fused（prefill）的 counters 仍是 0：它走另一条 dispatch 路径，未在本次范围内。
 
 ### 合并通道稳定性矩阵（2026-12-08，已跑）
 
