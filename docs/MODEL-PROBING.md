@@ -176,29 +176,6 @@ host 对齐用 per-dispatch 的 `t0_ns/t1_ns`（µs 级，几乎免费）。所�
 ⚠️ 因此 **fused 注入的两处修改（`_write_design` + core 计数）对 0.6B 不生效**——那是给 `gemm_qd` 那类
 fused GEMM 用的（`gqd_*` 内核），本轮只做了静态分析验证。
 
-## 2026-12-08 晚：合并通道成功，但 trace/counters 的 setup 没被执行
-
-**设计侧合并（已完成、已验证）**：`ARTLITE_SHARE_S2MM_COL=0` 让列 0 的 `C`/`D` 共用一条 S2MM，腾出另一条给 trace。
-
-- `insts.bin` 33 条 shim queue push = 32 条数据流 + 1 条 trace；`l3d_C0`/`l3d_D0` 都在 `S2MM ch0`，trace 用 ch1。
-- host 侧通道改为从 `insts.bin` 读回（原 `ENDPOINTS` 断言是上一轮挂死的直接原因）。
-- **token 完全一致**（baseline / merged / merged+trace 都是 `Hello! How can I assist you today`）；
-  合并本身零成本，trace 版约 **+0.4 ms/token（−4.5% tok/s）**。
-
-**但 trace 仍然 0 包**，而且是新的、结构性的原因：
-
-> overlay 的 dispatch 只执行 host 拼出来的 transaction words；设计自己的 `insts.bin` runtime sequence
-> **在 overlay 路径上从不 dispatch**。而 trace 的全部布线（core Trace_Control0/1、shim BD15 + 队列 push、
-> start/stop 广播）都写在那条 sequence 里 → trace 从未被 arm、也没 start。
-
-**同一个根因下，decode 的 counters 值也全是 0**（864 个事件、nonzero=0）；prefill（fused）同样全 0。
-也就是说上一轮说「模型 counters 可用（samples=4 metrics=192）」**只统计了事件条数，没有校验数值**——这条要撤回：
-**目前模型级只有 phases 的数值是真实可信的**。
-
-修法（下一步，估计半天到一天）：把 trace/counter 的 setup 搬进 host transaction（`Sequence.TILE_WRITES`
-那条路的完整版）：写 core trace 寄存器、写 shim BD15 + `shim_push`、start 广播在最前、stop 在 sync 之后；
-每 dispatch 回收 trace task（shim 队列只有 4 槽）。
-
 ## 观测税（同 shell 交错 A/B，64 token，3 次）
 
 | 臂 | tok/s |
