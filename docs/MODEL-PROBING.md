@@ -164,6 +164,21 @@ counters（decode）：480 事件、**128 非零**（修复前 480 全 0）；�
 | **MOSS-Image-SFT（DiT）** | **❌ 不支持** | `artlite-cli: pipeline 'MOSSImagePipeline' is not supported (supported: StableDiffusionPipeline)`；artlite 的图像路径只有 SD 1.5（并断言 `block_out_channels == [320,640,1280,1280]`），MOSS 是另一套 `MOSSImageTransformer`（dim 3072、42 层） |
 | Qwen3.5-9B 的 prefill（GDN：`GdnPrep/GdnScan/GdnOut`） | ⚠️ counters 0、trace 不支持 | 与 0.6B 的 fused prefill 同因 |
 
+### kernel 级：已做到什么、还差什么（2026-12-08 深夜）
+
+**已经能给的**：`ARTLITE_PROFILE_WIN=tile` 的每个 window 就是**一次 `_tile` kernel 调用**的时长
+（实测 961–3365 cycles，median ≈ 999），所以「单次调用多慢」已有数据。
+
+**还差的是「按 dispatch 分组」**：模型 trace 的 window 数是 4 万级，而下面的分组手段都不够可靠：
+
+| 手段 | 结果 |
+|---|---|
+| 按 cycle 间隙切分 | 不行：dispatch 内部各 phase 之间的间隙（~58k cycles）与 dispatch 之间的间隙同量级，切出 1577 个伪 dispatch |
+| meta 记录每个 dispatch 结束时的 trace 字节数（本轮实现 `trace_bytes`） | 部分可行：单 tile、buffer 不溢出时 `sum(bytes)/64 == windows`；但 **2 个 tile 各有自己的 BD 窗口**，字节数只反映最大偏移，所以模型上对不上（41186 windows vs 4216），`segment_by_meta` 会拒绝并回落到间隙猜测，同时发 `W_DISPATCH_GUESS` |
+
+**下一步的正确做法**：host 侧在每次 dispatch 前**写一个 marker 包**（或读各 BD 的写指针），让 dispatch 边界进 trace 数据本身，
+而不是事后猜。这需要 trace BO 里预留 marker 段 + overlay 的 transaction 里加一条写，估计半天。
+
 ### 已知口径问题（重要）
 
 「kernel 级」= 一次 kernel 调用的时长（Nsight 里一个 GPU kernel 一行那种）。

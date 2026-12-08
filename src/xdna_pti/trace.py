@@ -183,6 +183,41 @@ def parse_events(events: list[dict]) -> dict:
             "coverage": coverage, "lanes": lanes}
 
 
+def segment_by_meta(slices: list[dict], meta: dict | None,
+                    packet_bytes: int = 32) -> tuple[list[int], str] | None:
+    """Per-dispatch window counts from the run header's cumulative trace bytes.
+
+    The trace region is cumulative: each dispatch appends its packets.  The meta
+    records how many bytes were written after each dispatch, so the deltas give the
+    exact number of packets - and therefore windows - per dispatch.  Returns
+    (counts, source) or None when the meta does not carry the byte counts.
+    """
+    runs = (meta or {}).get("runs") or []
+    if not runs or any("trace_bytes" not in r for r in runs):
+        return None
+    prev = 0
+    counts = []
+    for r in runs:
+        used = int(r.get("trace_bytes") or 0)
+        counts.append(max(0, (used - prev)) // (2 * packet_bytes))  # (event0 + event1 per window)
+        prev = max(prev, used)
+    if sum(counts) != len(slices):
+        return None
+    return counts, "meta_trace_bytes"
+
+
+def trace_truncated(meta: dict | None, trace_size: int | None) -> bool:
+    """Whether the trace region filled up: every later dispatch then reports the same size."""
+    runs = (meta or {}).get("runs") or []
+    sizes = [int(r.get("trace_bytes") or 0) for r in runs]
+    if not sizes:
+        return False
+    last = max(sizes)
+    if trace_size and last >= int(trace_size):
+        return True
+    return len(sizes) > 2 and sizes[-1] == sizes[-2] != 0
+
+
 def _summary(slices: list[dict], hz: int) -> dict:
     if not slices:
         return {"count": 0, "min": None, "median": None, "max": None, "total_cycles": 0,
@@ -215,6 +250,18 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         for s in parsed["slices"]:
             slices.append({"run": run_idx, **s})
 
+    seg = segment_by_meta(slices, meta) if len({s.get("run", 0) for s in slices}) == 1 else None
+    dispatch_source = "cycle_gap"
+    if seg is not None:
+        counts, dispatch_source = seg
+        ordered = sorted(slices, key=lambda s: s["start_cycle"])
+        i = 0
+        for d, n in enumerate(counts):
+            for s in ordered[i:i + n]:
+                s["dispatch"] = d
+            i += n
+        slices = ordered
+
     per_tile = {}
     for s in slices:
         key = (s.get("run", 0), *(tuple(s["tile"]) if s["tile"] else (-1, -1)))
@@ -233,6 +280,10 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
 
     warns = list(warnings or [])
     header = (parsed_runs[0].get("header") if parsed_runs else None)
+    if dispatch_source == "cycle_gap":
+        warns.append({"code": "W_DISPATCH_GUESS",
+                      "detail": "dispatches were split by cycle gaps: the trace buffer filled up or the run "
+                                "header has no per-dispatch byte counts, so per-dispatch rows are approximate"})
     if meta is None and header:
         meta = {"runs": [{"seq": header.get("seq"), "t0_ns": header.get("t0_ns"),
                           "t1_ns": header.get("t1_ns", header.get("t0_ns"))}],
@@ -310,9 +361,29 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
             "warmup": d == 0,
         })
 
+    kernels = []
+    for d in sorted({s_["dispatch"] for s_ in slices}):
+        w = [s_ for s_ in slices if s_["dispatch"] == d]
+        cyc = [s_["cycles"] for s_ in w]
+        if not cyc:
+            continue
+        lo = min(cyc)
+        clean = [c for c in cyc if c <= 3 * lo]
+        kernels.append({
+            "dispatch": d,
+            "windows": len(w),
+            "tiles": sorted({f"{s_['tile'][0]},{s_['tile'][1]}" for s_ in w if s_.get("tile")}),
+            "total_cycles": round(sum(cyc), 1),
+            "median_cycles": round(statistics.median(clean or cyc), 1),
+            "min_cycles": round(lo, 1),
+            "max_cycles": round(max(cyc), 1),
+            "mean_cycles": round(sum(cyc) / len(cyc), 1),
+        })
+
     return {
         "schema": _SCHEMA,
         "mode": "trace",
+        "kernels": kernels,
         "env": {
             "tool": "xdna-prof/0.1.0",
             "machine": {"schema": machine["schema"], "name": machine.get("name"), "clock_hz": hz},
@@ -328,6 +399,7 @@ def report(parsed_runs: list[dict], *, command: list[str] | None, returncode: in
         "lanes": [{"run": i, **l} for i, p in enumerate(parsed_runs) for l in p.get("lanes", [])],
         "summary": _summary(slices, hz),
         "clock": clock,
+        "dispatch_source": dispatch_source,
         "host": host,
         "warnings": warns,
     }
