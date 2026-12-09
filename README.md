@@ -126,6 +126,7 @@ versions are recorded in `env.toolchain`).
 | `trace [--size BYTES] [--tiles SEL] [--rotate N] [--worker-count N] [--tile-list ...] [--lateral] [--distribute] [--out P] [--perfetto P] -- CMD` | stream trace around a command |
 | `phases [--warmup N] [--out P] -- CMD` | host-side phase accounting |
 | `pmode MODE [--no-pkexec]` | set the NPU power mode |
+| `dispatch --trace T [--phases P] [--warmup N]` | per-dispatch panorama: host wall/tax and the dispatch's kernel windows in one table |
 | `viz --trace REPORT --kind timeline\|flame\|hist [--out P]` | one report to one `xdna.viz/v1` chart |
 
 Useful environment variables (these are artlite's switches; `xdna-prof` sets the
@@ -152,6 +153,7 @@ validator, so the tools do not need `jsonschema` at runtime.
 | `xdna.prof/v1` | `xdna-prof counters` |
 | `xdna.trace/v1` | `xdna-prof trace` |
 | `xdna.phases/v1` | `xdna-prof phases` |
+| `xdna.dispatch/v1` | `xdna-prof dispatch` |
 | `xdna.buffers/v1` | `xdna-sched buffers` |
 | `xdna.traffic/v1` | `xdna-sched traffic` |
 | `xdna.viz/v1` | `xdna-prof viz`, dashboard datasets |
@@ -239,6 +241,13 @@ Caveats the report states itself:
   clock): logical traffic, not a DRAM counter.
 - Host spans run from submit to `dispatch()` return, so they include device wait; the
   first dispatch also contains context/PDI setup.
+
+**Per-dispatch panorama.** `xdna-prof dispatch` joins what the device did with what the
+host spent, one row per dispatch: wall, fdinfo device busy, host tax, the number of
+kernel windows and their median cycles. A trace report already carries both sides (its
+`host` spans and its `kernels`), so it is the natural input; a `phases` report adds the
+H2D/submit/wait/D2H split when one is supplied for the same run, and a mismatch between
+the two runs is reported instead of silently joined.
 
 **Bank conflicts and DMA traffic.** These are the closest XDNA equivalents of
 ncu's cache analyses, and all of them are counter events rather than caches:

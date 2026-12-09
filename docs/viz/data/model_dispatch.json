@@ -1,0 +1,67 @@
+{
+  "dispatches": [
+    {
+      "busy_us": 1079.448,
+      "dispatch": 2,
+      "lead_us": 0,
+      "median_cycles": 1496.0,
+      "tax_us": 498.385,
+      "tiles": 2,
+      "wait_us": 1577.833,
+      "wall_us": 1577.833,
+      "warmup": false,
+      "window_us": 1020.027,
+      "windows": 1230
+    },
+    {
+      "busy_us": 6364.337,
+      "dispatch": 3,
+      "lead_us": 0,
+      "median_cycles": 1000.0,
+      "tax_us": 163.716,
+      "tiles": 2,
+      "wait_us": 6528.053,
+      "wall_us": 6528.053,
+      "warmup": false,
+      "window_us": 4739.527,
+      "windows": 7984
+    },
+    {
+      "busy_us": 6298.669,
+      "dispatch": 4,
+      "lead_us": 0,
+      "median_cycles": 998.0,
+      "tax_us": 391.258,
+      "tiles": 2,
+      "wait_us": 6689.927,
+      "wall_us": 6689.927,
+      "warmup": false,
+      "window_us": 4749.957,
+      "windows": 8009
+    },
+    {
+      "busy_us": 6334.208,
+      "dispatch": 5,
+      "lead_us": 0,
+      "median_cycles": 999.0,
+      "tax_us": 517.645,
+      "tiles": 2,
+      "wait_us": 6851.853,
+      "wall_us": 6851.853,
+      "warmup": false,
+      "window_us": 4737.834,
+      "windows": 7979
+    }
+  ],
+  "schema": "xdna.dispatch/v1",
+  "summary": {
+    "dispatches": 4,
+    "median_tax_us": 444.822,
+    "median_wall_us": 6608.99,
+    "median_window_cycles": 999.5,
+    "median_windows": 7981,
+    "warmup": 0,
+    "windows_per_dispatch": 7981
+  },
+  "warnings": []
+}

@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema
-from xdna_pti import __version__, metrics, phases, pmode, trace, viz
+from xdna_pti import __version__, dispatch, metrics, phases, pmode, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -147,6 +147,37 @@ def _cmd_trace(args: argparse.Namespace) -> int:
         for w in rep["warnings"]:
             print(f"  [{w['code']}] {w.get('detail','')}")
     return 0 if rep["summary"]["count"] else 6
+
+
+def _cmd_dispatch(args: argparse.Namespace) -> int:
+    trep = json.loads(Path(args.trace).read_text())
+    prep = json.loads(Path(args.phases).read_text()) if args.phases else None
+    rep = dispatch.analyze(trep, prep, warmup=args.warmup)
+    with (_SCHEMAS / "xdna.dispatch.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof dispatch: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out and args.out != "-":
+        Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    if not args.no_print:
+        print(f"{'dispatch':>8} {'wall_us':>9} {'tax_us':>8} {'wait_us':>9} "
+              f"{'windows':>8} {'tiles':>5} {'med_cyc':>8} {'warmup':>6}")
+        for r in rep["dispatches"]:
+            def f(v, spec=".1f"):
+                return format(v, spec) if v is not None else "-"
+            print(f"{r['dispatch']:>8} {f(r['wall_us']):>9} {f(r['tax_us']):>8} {f(r['wait_us']):>9} "
+                  f"{f(r['windows'], 'd'):>8} {f(r['tiles'], 'd'):>5} {f(r['median_cycles']):>8} "
+                  f"{'yes' if r['warmup'] else '':>6}")
+        s_ = rep["summary"]
+        print(f"median: wall {f(s_['median_wall_us'])} us, tax {f(s_['median_tax_us'])} us, "
+              f"windows {f(s_['median_windows'], 'd')}, {f(s_['median_window_cycles'])} cycles/window")
+        for w in rep["warnings"]:
+            print(f"  [{w['code']}] {w['detail']}")
+    else:
+        print(json.dumps(rep, indent=2, sort_keys=True))
+    return 0
 
 
 def _cmd_viz(args: argparse.Namespace) -> int:
@@ -292,6 +323,15 @@ def main(argv: list[str] | None = None) -> int:
     vz.add_argument("--out", default="-")
     vz.add_argument("--no-print", action="store_true")
     vz.set_defaults(func=_cmd_viz)
+
+    dv = sub.add_parser("dispatch", help="join a trace and a phases report -> xdna.dispatch/v1")
+    dv.add_argument("--trace", required=True)
+    dv.add_argument("--phases", help="xdna.phases/v1 report for the same run (optional: the trace "
+                                     "report already carries the host spans)")
+    dv.add_argument("--warmup", type=int, default=0, help="leading dispatches to mark as warmup")
+    dv.add_argument("--out")
+    dv.add_argument("--no-print", action="store_true")
+    dv.set_defaults(func=_cmd_dispatch)
 
     ph = sub.add_parser("phases", help="host phase accounting -> xdna.phases/v1")
     ph.add_argument("--warmup", type=int, default=1, help="dispatches to exclude as warmup")

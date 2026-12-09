@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.dispatch/v1",
+  "title": "Per-dispatch panorama (host time + device windows)",
+  "type": "object",
+  "required": ["schema", "dispatches", "summary"],
+  "properties": {
+    "schema": {"const": "xdna.dispatch/v1"},
+    "dispatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dispatch"],
+        "properties": {
+          "dispatch": {"type": "integer"},
+          "warmup": {"type": "boolean"},
+          "window_us": {"type": ["number", "null"]},
+          "windows": {"type": ["integer", "null"]},
+          "tiles": {"type": ["integer", "null"]},
+          "median_cycles": {"type": ["number", "null"]},
+          "lead_us": {"type": "number"},
+          "wait_us": {"type": "number"},
+          "wall_us": {"type": ["number", "null"]},
+          "busy_us": {"type": ["number", "null"]},
+          "tax_us": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "summary": {"type": "object"},
+    "warnings": {"type": "array"}
+  }
+}
