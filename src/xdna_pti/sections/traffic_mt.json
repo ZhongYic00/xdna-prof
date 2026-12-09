@@ -1,0 +1,8 @@
+{
+  "schema": "xdna.pti.section/v1",
+  "name": "traffic_mt",
+  "description": "MemTile DMA transfers that completed: DRAM-side traffic measured one hop in (works on overlay designs).",
+  "pairs": ["mt:25:25", "mt:27:27"],
+  "cost_us_per_tile_pair": 20,
+  "caveats": "counts finished buffer descriptors at the memtile (S2MM SEL0 = in from the shim, MM2S SEL0 = out). Multiply by the object FIFO's byte count for bytes. The shim's own counters read 0 on overlay designs, the memtile's do not."
+}

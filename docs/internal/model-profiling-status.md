@@ -407,3 +407,31 @@ GELU（rtc/Program 路径）已实测 **1.000**；0.6B/9B 的 shim 计数为 0�
 1. shim 计数器：先用一个**不影响模型**的最小 rtc 算子验证「head 写 row 0 是否生效」，
    确认是寻址还是使能问题，再决定是否继续。
 2. dispatch 标记：优先做「host 拥有、设备只读」的 marker BD（无竞态，不需读 PM）。
+
+
+## banks / L1 / L2 / traffic 在模型上到底能测什么（2026-12-09 实测结论）
+
+| 模块 | 计数器在 overlay（模型）路径 | 实测 |
+|---|---|---|
+| **core**（窗口周期、事件对） | ✅ | 9B/0.6B 均有值 |
+| **mem**（core 的 L1 DM bank conflict） | ✅ | 0.6B：BANK_0 **352,751**、BANK_2 **2,541,312** 次冲突 |
+| **mt**（memtile，"L2" bank conflict） | ✅ | 0.6B：BANK_0 **38,888**、BANK_1 38,890、BANK_2 41,374、BANK_3 38,939 |
+| **mt 的 DMA 计数**（memtile 侧 finished BD） | ✅ | 0.6B `--sample-every 1`：S2MM **104,992** / 5 样本 ≈ **20,998 BD/dispatch**；MM2S 少得多 |
+| **sh**（shim，DRAM 出口） | ❌ 全 0 | 设计里确实有 8 条 head 写、txn 也确实发出；core/mem/mt 都生效，只有 row 0 的 shim 不生效 |
+
+因此：
+
+- 用户问的 **banks / L1 / L2 全部可测**（core L1 + memtile 两个 bank 组都有数）。
+- **traffic 可测**，但要从 **memtile 侧**数（`traffic_mt` section：`mt:25:25`/`mt:27:27`），
+  不是 shim 侧。
+- 放大比还差最后一块：**一个 finished BD 实际搬多少字节**。BD 在内核循环里被反复 re-arm，
+  所以 `count × object_bytes` 会低估。0.6B 的估算区间：
+
+  | 假设 | 每 dispatch 字节 | vs 330 MB 权重 |
+  |---|---:|---:|
+  | 10,240 B/BD（A 流对象） | 215 MB | 0.65 |
+  | 同上但样本覆盖 3.3 个 dispatch | 326 MB | **0.99** |
+  | 3,712 B/BD（均值） | 78 MB | 0.24 |
+
+  要收敛，必须从设计的 BD 配置里读出 **wrap/step 与重复次数**（`dma_bd` 的
+  `sizes/strides` + BD 重装方式），不能只用 `len`。

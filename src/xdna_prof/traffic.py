@@ -25,7 +25,7 @@ _DEPTH = re.compile(r"(\d+)\s*:\s*i32\s*$")
 _TILE = re.compile(r"(%\S+)\s*=\s*aie\.tile\((\d+),\s*(\d+)\)")
 _LOGICAL = re.compile(r"(%\S+)\s*=\s*aie\.logical_tile<\w+>\((\d+),\s*(\d+)\)")
 _ELEM = (("bf16", 2), ("f16", 2), ("f32", 4), ("i32", 4), ("ui32", 4), ("i16", 2), ("i8", 1), ("ui8", 1))
-_BD_COUNT = re.compile(r"DMA_(S2MM|MM2S)_(\d+)_FINISHED_BD")
+_BD_COUNT = re.compile(r"DMA_(S2MM|MM2S)_(?:SEL)?(\d+)_FINISHED_BD")
 _TASK = re.compile(r"aiex\.dma_configure_task_for\s+@(\w+)\s*\{(.*?)aie\.dma_bd\(([^)]*)\)", re.S)
 _LEN = re.compile(r"len = (\d+)")
 
