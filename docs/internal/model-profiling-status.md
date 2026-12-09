@@ -375,3 +375,35 @@ XDNA 没有 GPU 式 cache，但有对应粒度的计数器事件（`aie.utils.tr
 - **9B/0.6B 模型（overlay 路径）**：`--section traffic` 的 shim 计数**全为 0**
   ——说明 `TxnSetup` 只把 **core** 计数器写进了 host transaction，`mem/mt/sh` 模块的计数器配置仍留在
   设计 sequence 里（overlay 不执行）。要给模型测 traffic，需要把这三个模块的 counter 写也搬进 TxnSetup。
+
+
+## 三项推进的实际结果（2026-12-09 上午）
+
+### 1. mem/mt/sh 计数器搬进 TxnSetup —— 未生效，已定位到边界
+
+- `txn_setup(design.mlir)` **确实**从 9B traffic 构建里解析出 8 条 head 写：
+  `('write', 0, 0, 200704, 336859666)`（shim tile 0, 0，寄存器 0x31000 = 计数器控制）。
+- `Sequence.__init__` 也确实把它们写进每个 transaction（core 计数器走同一路径且**有值**：
+  9B decode 32/128 非零），所以 head 机制本身是对的。
+- 但 shim 计数器回读仍是 **0**（9B 与 0.6B 都是）。差异只可能出在 shim 的特有路径：
+  寄存器寻址（row 0 的 `tile_address` 映射）或 shim 计数器需要的额外使能/顺序。
+  在核运行时读 PM 去验证是红线，不能试。
+
+### 2. 模型级 traffic amplification —— 被 (1) 阻塞
+
+GELU（rtc/Program 路径）已实测 **1.000**；0.6B/9B 的 shim 计数为 0，无法算搬运字节。
+另外发现：静态 BD 字节**不能**当搬运量（BD 在内核循环里被硬件重复触发），必须靠 FINISHED_BD 计数。
+
+### 3. kernel 级 dispatch 标记 —— 前进一步，但发现新的量纲问题
+
+- 每条 trace 流有自己的 BD 写窗，已在 meta 里按窗记录 `trace_windows`（包计数）。
+- 但实测发现 **1 个 32 B 包约装 10 个事件**（25,187 windows ↔ 5,136 packets，比例 ≈4.9），
+  所以「包数 ÷ 2」不等于窗口数，字节/包计数都无法精确切分 dispatch。
+- 结论：精确切分必须让 dispatch 边界**成为 stream 里的一个事件**（预留 marker BD 或
+  kernel 侧 event）；用 dump 产物反推只能到「近似」。
+
+### 下一步（收敛后）
+
+1. shim 计数器：先用一个**不影响模型**的最小 rtc 算子验证「head 写 row 0 是否生效」，
+   确认是寻址还是使能问题，再决定是否继续。
+2. dispatch 标记：优先做「host 拥有、设备只读」的 marker BD（无竞态，不需读 PM）。
