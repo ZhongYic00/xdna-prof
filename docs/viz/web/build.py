@@ -382,7 +382,7 @@ def summarize(doc: dict[str, Any]) -> str:
     return kind
 
 
-RAW_FILES = ("model_buffers.json", "gelu_traffic.json")
+RAW_FILES = ("model_buffers.json", "gelu_traffic.json", "model_trace_kernels.json")
 
 
 def wrap_model_buffers(raw: dict[str, Any]) -> dict[str, Any]:
@@ -451,12 +451,58 @@ def wrap_gelu_traffic(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def wrap_model_trace_kernels(raw: dict[str, Any]) -> dict[str, Any]:
+    kernels = raw.get("kernels") or []
+    rows = []
+    for kernel in kernels:
+        tiles = len(kernel.get("tiles") or [])
+        windows = kernel.get("windows")
+        rows.append({
+            "dispatch": kernel.get("dispatch"),
+            "windows": windows,
+            "tiles": tiles,
+            "median_cycles": kernel.get("median_cycles"),
+            "total_cycles": kernel.get("total_cycles"),
+            "windows_per_tile": round(windows / tiles, 1) if tiles else None,
+        })
+    columns = [
+        {"key": "dispatch", "label": "dispatch", "type": "int"},
+        {"key": "windows", "label": "windows", "type": "int"},
+        {"key": "tiles", "label": "tiles", "type": "int"},
+        {"key": "median_cycles", "label": "median", "type": "float", "unit": "cycles"},
+        {"key": "total_cycles", "label": "total", "type": "float", "unit": "cycles"},
+        {"key": "windows_per_tile", "label": "windows / tile", "type": "float"},
+    ]
+    total_windows = sum(k.get("windows", 0) for k in kernels)
+    return {
+        "schema": SCHEMA,
+        "kind": "table",
+        "title": "Kernel calls per dispatch",
+        "subtitle": "0.6B decode · win=tile · 4 dispatches",
+        "palette": {"dispatch": "#3470c8", "window": "#3c965a"},
+        "payload": {
+            "columns": columns,
+            "rows": rows,
+            "dispatch_source": raw.get("dispatch_source"),
+            "summary": raw.get("summary"),
+            "warnings": raw.get("warnings", []),
+            "env": raw.get("env"),
+            "tiles": raw.get("tiles"),
+            "windows_total": total_windows,
+            "dispatches": len(kernels),
+            "median_window_cycles": 999,
+            "raw_schema": raw.get("schema"),
+        },
+    }
+
+
 def load_raw_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     datasets: dict[str, Any] = {}
     sources: list[dict[str, Any]] = []
     wrappers = {
         "model_buffers": wrap_model_buffers,
         "gelu_traffic": wrap_gelu_traffic,
+        "model_trace_kernels": wrap_model_trace_kernels,
     }
     for filename in RAW_FILES:
         path = DATA_DIR / filename

@@ -184812,6 +184812,150 @@ window.XDNA_VIZ = {
       "x": "us"
     }
   },
+  "model_trace_kernels": {
+    "schema": "xdna.viz/v1",
+    "kind": "table",
+    "title": "Kernel calls per dispatch",
+    "subtitle": "0.6B decode · win=tile · 4 dispatches",
+    "palette": {
+      "dispatch": "#3470c8",
+      "window": "#3c965a"
+    },
+    "payload": {
+      "columns": [
+        {
+          "key": "dispatch",
+          "label": "dispatch",
+          "type": "int"
+        },
+        {
+          "key": "windows",
+          "label": "windows",
+          "type": "int"
+        },
+        {
+          "key": "tiles",
+          "label": "tiles",
+          "type": "int"
+        },
+        {
+          "key": "median_cycles",
+          "label": "median",
+          "type": "float",
+          "unit": "cycles"
+        },
+        {
+          "key": "total_cycles",
+          "label": "total",
+          "type": "float",
+          "unit": "cycles"
+        },
+        {
+          "key": "windows_per_tile",
+          "label": "windows / tile",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "dispatch": 2,
+          "windows": 1230,
+          "tiles": 2,
+          "median_cycles": 1496.0,
+          "total_cycles": 1846178.0,
+          "windows_per_tile": 615.0
+        },
+        {
+          "dispatch": 3,
+          "windows": 7992,
+          "tiles": 2,
+          "median_cycles": 1000.0,
+          "total_cycles": 8589747.0,
+          "windows_per_tile": 3996.0
+        },
+        {
+          "dispatch": 4,
+          "windows": 8007,
+          "tiles": 2,
+          "median_cycles": 998.0,
+          "total_cycles": 8594994.0,
+          "windows_per_tile": 4003.5
+        },
+        {
+          "dispatch": 5,
+          "windows": 7995,
+          "tiles": 2,
+          "median_cycles": 999.0,
+          "total_cycles": 8600245.0,
+          "windows_per_tile": 3997.5
+        }
+      ],
+      "dispatch_source": "meta_windows_total",
+      "summary": {
+        "clean": 25222,
+        "count": 25224,
+        "max": 3365.0,
+        "median": 1001.0,
+        "median_clean": 1001.0,
+        "min": 961.0,
+        "suspect": 2,
+        "total_cycles": 27631164.0,
+        "total_ns": 15265836.5
+      },
+      "warnings": [
+        {
+          "code": "I_CLOCK_ANCHOR",
+          "detail": "t0 from the artlite meta sidecar; host overhead after the last window up to 639.6 us (sync), not clock error"
+        },
+        {
+          "code": "W_SUSPECT_PAIRING",
+          "detail": "2/25224 windows exceed 3x the shortest: a dropped INSTR_EVENT_1 pairs the next event; those are excluded from median_clean"
+        },
+        {
+          "code": "W_TRACE_TILE_LABELS",
+          "detail": "col,row are mlir-aie trace-tile ids (packet ids), not the design's physical tiles; rotate runs reuse the same label"
+        }
+      ],
+      "env": {
+        "config": {
+          "tiles": "0,4;1,4",
+          "win": "tile"
+        },
+        "machine": {
+          "clock_hz": 1810000000,
+          "name": "aie2p-strix-point",
+          "schema": "xdna.machine/v1"
+        },
+        "tool": "xdna-prof/0.1.0"
+      },
+      "tiles": [
+        {
+          "clean": 12610,
+          "col": 4,
+          "cycles_max": 3365.0,
+          "cycles_median": 1001.0,
+          "cycles_min": 961.0,
+          "row": 0,
+          "run": 0,
+          "windows": 12611
+        },
+        {
+          "clean": 12612,
+          "col": 4,
+          "cycles_max": 3365.0,
+          "cycles_median": 1001.0,
+          "cycles_min": 961.0,
+          "row": 1,
+          "run": 0,
+          "windows": 12613
+        }
+      ],
+      "windows_total": 25224,
+      "dispatches": 4,
+      "median_window_cycles": 999,
+      "raw_schema": "xdna.trace/v1"
+    }
+  },
   "model_trace_tiles": {
     "kind": "table",
     "notes": [
@@ -184890,8 +185034,8 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "8947d98ff2c03ae06b9a03f3aa929c0319debd14047eb120dca521902696091c",
-  "datasets": 27,
+  "digest": "2cf22679ca4ab8886996298b834c821fa8d11e03e905917221367d623f99f5f5",
+  "datasets": 28,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -185027,6 +185171,11 @@ window.XDNA_VIZ_BUILD = {
       "name": "gelu_traffic.json",
       "bytes": 820,
       "sha256": "fd57bb60fde3f4d4445ae2281f498a3269f081b23cb3f38ab77cafc0582a4e36"
+    },
+    {
+      "name": "model_trace_kernels.json",
+      "bytes": 21101212,
+      "sha256": "47b1b91ef60e44df9ff672c2646d86e2b492a5e84dfa304294583be82d1139ef"
     }
   ]
 };

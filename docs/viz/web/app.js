@@ -208,6 +208,7 @@
     "trace_1core_diagnostics",
     "model_trace_tiles",
     "model_trace_diagnostics",
+    "model_trace_kernels",
     "trace_1core_flame",
     "gelu_bundles",
     "model_bundles",
@@ -245,8 +246,8 @@
     },
     {
       id: "model-trace", label: "Model trace",
-      sections: ["model-trace"],
-      keys: ["model_trace_host", "model_trace_tiles", "model_trace_diagnostics"]
+      sections: ["model-trace", "kernel-calls"],
+      keys: ["model_trace_host", "model_trace_tiles", "model_trace_diagnostics", "model_trace_kernels"]
     },
     {
       id: "vliw", label: "VLIW",

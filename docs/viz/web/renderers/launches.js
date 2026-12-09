@@ -115,9 +115,14 @@
       }).join("") + "</tr>";
     }).join("");
     setText("model-trace-tiles-subtitle", (data.subtitle || "trace tiles") + " · event-window slice");
-    noteBlock("model-trace-tiles-notes", data, [
-      "2 tiles × 28,578 windows = 57,156 windows; clean 28,577 per tile after suspect-pair exclusion."
-    ]);
+    var tileNotes = $("model-trace-tiles-notes");
+    if (tileNotes) {
+      tileNotes.innerHTML = "<strong>Export notes:</strong><ul>" +
+        "<li>A window is one <code>_tile</code> kernel call (~1k cycles), not a synthetic duration.</li>" +
+        "<li>With <code>ARTLITE_PROFILE_COUNT_WINDOWS=1</code> the dispatch split is exact (<code>dispatch_source=meta_windows_total</code>); without it the split is approximate and the report warns <code>W_DISPATCH_GUESS</code>.</li>" +
+        "<li>2 tiles × 28,578 windows = 57,156 windows; clean 28,577 per tile after suspect-pair exclusion.</li>" +
+        "</ul>";
+    }
   }
 
   function renderTraffic(data) {
@@ -155,7 +160,48 @@
   }
 
   X.registerDataset("trace_1core_launches", renderLaunches);
+  function renderKernels(data) {
+    var p = data.payload;
+    var columns = p.columns || [];
+    var rows = p.rows || [];
+    applyHead("kernel", data);
+    var head = $("kernel-table-head");
+    var body = $("kernel-table-body");
+    if (!head || !body) throw new Error("kernel table containers missing");
+    head.innerHTML = "<tr>" + columns.map(function (col) {
+      var unit = col.unit === "us" ? "µs" : col.unit;
+      return "<th>" + esc(String(col.label).toUpperCase()) +
+        (unit ? ' <span style="font-weight:400;color:#94a3b8">(' + esc(unit) + ")</span>" : "") + "</th>";
+    }).join("") + "</tr>";
+    body.innerHTML = rows.map(function (row) {
+      return '<tr class="model-tile-row">' + columns.map(function (col) {
+        var numeric = col.type === "int" || col.type === "float";
+        return "<td" + (numeric ? ' class="num"' : "") + ">" + formatTableCell(row[col.key], col) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var stats = $("kernel-stats");
+    if (stats) {
+      stats.innerHTML =
+        statCard(num(p.windows_total, 0), "Total windows", "4 dispatches") +
+        statCard(num(p.dispatches, 0), "Dispatches", "d2–d5") +
+        statCard(num(p.median_window_cycles, 0) + " cycles", "Median window", "per-dispatch medians") +
+        statCard("2", "Tiles", "4,0 and 4,1");
+    }
+    setText("kernel-state", num(p.windows_total, 0) + " windows · " + num(p.dispatches, 0) + " dispatches");
+    setText("kernel-subtitle", "win=tile · exact dispatch split · " + num(p.windows_total, 0) + " windows");
+    var notes = $("kernel-notes");
+    if (notes) {
+      notes.innerHTML = "<strong>Export notes:</strong><ul>" +
+        "<li>With <code>ARTLITE_PROFILE_COUNT_WINDOWS=1</code> each row is a real dispatch (<code>dispatch_source=meta_windows_total</code>).</li>" +
+        "<li>Without that switch the split is approximate and the report warns <code>W_DISPATCH_GUESS</code>.</li>" +
+        "<li>A window is one <code>_tile</code> kernel call (~1k cycles); the row groups windows per dispatch.</li>" +
+        "<li>Separate trace run from the 57,156-window tile table: this report has 25,224 windows over 4 dispatches.</li>" +
+        "</ul>";
+    }
+  }
+
   X.registerDataset("gelu_traffic", renderTraffic);
+  X.registerDataset("model_trace_kernels", renderKernels);
   X.registerDataset("model_trace_tiles", renderModelTiles);
 
 })(window.XDNA_APP);

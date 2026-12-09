@@ -822,13 +822,13 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </article>
 
       <div class="callout bound" id="model-trace-window">
-        <h4>Window ≠ kernel duration</h4>
+        <h4>Windows are _tile kernel calls</h4>
         <p>
-          Every row here is a <strong>1000-cycle event-window slice</strong> set by
-          <code>ARTLITE_PROFILE_WIN=tile</code>, <strong>not a kernel call duration</strong>. That is
-          why the median is exactly 1000 cycles for every window, and why no
-          57k-interval timeline is shown here.
-
+          Each window is one <code>_tile</code> kernel call (~1k cycles). With
+          <code>ARTLITE_PROFILE_COUNT_WINDOWS=1</code>, <code>dispatch_source=meta_windows_total</code>
+          gives an exact per-dispatch split; without that switch the split is approximate and the
+          report warns <code>W_DISPATCH_GUESS</code>. The kernel table below groups these windows per
+          dispatch.
         </p>
       </div>
 
@@ -861,6 +861,49 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
         </div>
         <div class="notes" id="model-trace-tiles-notes"></div>
       </article>
+    </section>
+
+    <!-- ================= KERNEL CALLS PER DISPATCH ================= -->
+    <section class="section" id="kernel-calls" aria-labelledby="kernel-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Kernel calls per dispatch</p>
+          <h2 id="kernel-h">Kernel calls per dispatch</h2>
+          <p class="section-desc">
+            0.6B decode, <code>win=tile</code>, tiles <code>0,4;1,4</code>. Exact dispatch split
+            (<code>dispatch_source=meta_windows_total</code>); each row is one real dispatch.
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill" id="kernel-state">25,224 windows · 4 dispatches</span>
+        </div>
+      </div>
+      <div class="stats" id="kernel-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="kernel-title">Kernel calls per dispatch</h3>
+            <p id="kernel-subtitle">win=tile · exact dispatch split</p>
+          </div>
+          <span class="tag">table · 4 rows</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table kernel-table">
+            <thead id="kernel-table-head"></thead>
+            <tbody id="kernel-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout info">
+          <h4>Exact dispatch split, not a guess</h4>
+          <p>
+            With <code>ARTLITE_PROFILE_COUNT_WINDOWS=1</code> each row is a real dispatch
+            (<code>dispatch_source=meta_windows_total</code>). Without that switch the split is
+            approximate and the report warns <code>W_DISPATCH_GUESS</code>. A window is one
+            <code>_tile</code> kernel call (~1k cycles); this table groups them per dispatch.
+          </p>
+        </div>
+        <div class="notes" id="kernel-notes"></div>
+      </div>
     </section>
 
     <!-- ================= 05 FLAME ================= -->
