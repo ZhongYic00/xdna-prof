@@ -267,3 +267,27 @@ fused GEMM 用的（`gqd_*` 内核），本轮只做了静态分析验证。
 - host/device 的“85×”不是纯 host 税：当前 host span 是 submit→dispatch return，
   第一个 dispatch 还含 context/PDI 建立，且包含 device wait；真正的 host tax 要用
   `wall - device_busy(fdinfo)` 再扣 warmup。
+
+## 9B 的瓶颈在哪（2026-12-09 分析）
+
+Qwen3.5-9B Q4_K_M 实测：4.60 GB 权重，3 dispatch × **91.4 ms**，13.8 tok/s。
+
+| 量 | 值 |
+|---|---|
+| 每 token 权重字节 | 4.60 GB（+ 79 MB KV / 50 MB GDN 状态的一部分） |
+| 每 token 周期 | 91.4 ms × 1.81 GHz = 1.654e8 cycles |
+| 有效带宽 | **27.8 B/cycle = 50.3 GB/s** |
+| 本机 DDR 读上限（machine.json，实测标定） | 27.6 B/cycle = 49.96 GB/s |
+| **占上限** | **100.7 %** |
+| 对照 0.6B（0.33 GB / 6.8 ms） | 26.8 B/cycle → **97 %** |
+
+**结论：decode 已经是 DRAM 带宽墙上的负载**，算力侧（VLIW slot、mmul、融合）没有空间；
+92 ms/token 与「4.6 GB ÷ 49.96 GB/s = 92.1 ms」几乎相等。
+
+可能的残余空间只在这两处：
+
+1. **每 token 字节数**：Q4_K_M 4.6 GB → Q3/IQ3 ≈ 3.5 GB 会线性换速度（质量风险自评）。
+2. **流式效率**：本机 NPU 大块 MemCopy 实测 53–58 GB/s，而这里 50.3 → 87–95 %；
+   若把 BD 粒度/预取深度调到满，理论上有 5–15 %，但需要 A/B 验证。
+
+`phases` 也确认主机侧无关：稳态 dispatch 的 host tax ~79 µs / 153 µs wall，占每 token 时间 0.09 %。
