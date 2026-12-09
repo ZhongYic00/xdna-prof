@@ -446,3 +446,12 @@ GELU（rtc/Program 路径）已实测 **1.000**；0.6B/9B 的 shim 计数为 0�
    （0.65× 权重）；若某流的对象更大或样本覆盖的 dispatch 更少，比值落回 ≈1.0。
    要精确，必须把「通道 → FIFO」的映射解出来（design 里 channel 分配在 `aie-assign-channels`
    阶段，不在 `design.mlir` 文本里）。
+
+### 0.6B 的放大比估算（收敛版）
+
+- 单 SEL 计数 **104,992 BD / 整个 run**；CLI 报 **3 个 decode dispatch**（+1 prefill）→ **≈35,000 BD/dispatch**
+- A（权重）流对象 **10,240 B**（设计里 `A0..A7` 的 BD 大小；`X` 4,352、`C/D` 128）
+- ⇒ **358 MB/dispatch vs 330 MB 权重 = 1.09×**
+
+即 **没有有意义的流量放大**（1.0–1.1 之间，取决于 dispatch 计数口径），与「已在 DRAM 屋顶」一致。
+误差来源已缩小到「一个样本恰好覆盖几个 dispatch」，用 `phases` 与 counters 同轮即可钉死。
