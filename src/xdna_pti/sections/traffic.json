@@ -1,0 +1,8 @@
+{
+  "schema": "xdna.pti.section/v1",
+  "name": "traffic",
+  "description": "Shim DMA transfers that completed: the DRAM-side traffic counter (BDs and tasks, not bytes).",
+  "pairs": ["sh:18:18", "sh:20:20"],
+  "cost_us_per_tile_pair": 20,
+  "caveats": "counts finished buffer descriptors on the shim's S2MM 0 and MM2S 0 channels; multiply by the BD's byte count (from the design) for bytes. The shim module has 2 counters, so one channel pair per run."
+}

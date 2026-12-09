@@ -57,8 +57,8 @@ def split_pair(spec: str) -> tuple[str, str]:
 _ALLOWED = {
     "core": set([1, 23, 24, 25, 26, 28, 29, 33, 34, 37, 38, 39, 44, 45]),
     "mem": set(range(16, 85)),
-    "mt": set(range(0, 161)),
-    "sh": set(range(0, 129)),
+    "mt": set(range(0, 172)),
+    "sh": set(range(0, 139)),
 }
 
 

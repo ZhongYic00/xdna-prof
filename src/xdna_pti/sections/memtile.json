@@ -1,0 +1,8 @@
+{
+  "schema": "xdna.pti.section/v1",
+  "name": "memtile",
+  "description": "MemTile bank conflicts and DMA pressure (the closest thing this design has to an L2).",
+  "pairs": ["mt:112:112", "mt:113:113", "mt:114:114", "mt:115:115"],
+  "cost_us_per_tile_pair": 20,
+  "caveats": "the memtile module has 4 counters; 112..127 are CONFLICT_DM_BANK_0..15 and adjacent banks share a region. The memtile is a scratchpad with explicit forwarding, not a cache: a value is a conflict count, not a hit rate."
+}

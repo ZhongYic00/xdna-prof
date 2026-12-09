@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.buffers/v1",
+  "title": "In-flight stream depth of a placed design",
+  "type": "object",
+  "required": ["schema", "source", "total_in_flight_bytes", "streams", "little_law"],
+  "properties": {
+    "schema": {"const": "xdna.buffers/v1"},
+    "source": {"type": "object", "required": ["fifos"], "properties": {"fifos": {"type": "integer"}}},
+    "machine": {"type": "object"},
+    "total_in_flight_bytes": {"type": "integer"},
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "depth", "object_bytes", "in_flight_bytes"],
+        "properties": {
+          "name": {"type": "string"},
+          "depth": {"type": "integer"},
+          "object_bytes": {"type": "integer"},
+          "in_flight_bytes": {"type": "integer"}
+        }
+      }
+    },
+    "groups": {"type": "object"},
+    "little_law": {
+      "type": "object",
+      "required": ["bandwidth_gbps", "needed"],
+      "properties": {
+        "bandwidth_gbps": {"type": "number"},
+        "columns": {"type": "integer"},
+        "bandwidth_share_gbps": {"type": "number"},
+        "needed": {"type": "array"},
+        "per_column": {"type": "array"},
+        "per_stream": {"type": "array"}
+      }
+    },
+    "warnings": {"type": "array"}
+  }
+}

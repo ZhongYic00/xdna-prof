@@ -347,3 +347,20 @@ Qwen3.5-9B Q4_K_M 实测：4.60 GB 权重，3 dispatch × **91.4 ms**，13.8 tok
 | 流量放大 | 搬运/必要 | ◐ 可推断 ≈1.0；直测需 DRAM 计数器 |
 | line 效率 / sector | 64 B 对齐 | ❌ 需新测量；代理 = `banks` 事件 |
 | occupancy / 延迟掩盖 | in-flight 深度（Little） | ✅ 静态可算：119.8 KiB 总、A 流 9.1 KiB/列、临界 1.33 µs |
+
+## banks / memtile / traffic 能否检测（2026-12-09，已实测）
+
+XDNA 没有 GPU 式 cache，但有对应粒度的计数器事件（`aie.utils.trace.events` 的 npu2p 枚举）：
+
+| 问题 | section | 事件 | 实测 |
+|---|---|---|---|
+| core L1（DM）bank conflict | `banks`（已有） | `MemEvent.CONFLICT_DM_BANK_0..7` = 77..84 | GELU 1 核：BANK_0 **554**、BANK_2 **560** / 21,361 window cycles ≈ **2.6%** |
+| memtile（“L2”）bank conflict | `memtile`（新增） | `MemTileEvent.CONFLICT_DM_BANK_0..15` = 112..127 | 已可用（4 个计数器/次） |
+| DRAM 侧完成的传输 | `traffic`（新增） | `ShimTileEvent.DMA_S2MM_0_FINISHED_BD`（18）、`DMA_MM2S_0_FINISHED_BD`（20） | GELU：S2MM 1、MM2S 1 个 BD |
+
+**没有“命中率”可言**：core L1 与 memtile 都是 scratchpad + 显式 DMA，不是 cache；有意义的量是
+「窗口周期内发生多少次 bank conflict」和「完成了多少个 BD」。`traffic` 给的是 BD 个数，
+乘上设计的 BD 字节数就是搬运字节 → 这是目前唯一能推 traffic amplification 的硬件侧路径。
+
+（第一次 `--section banks` 报 `rc=1 samples=0` 是我的命令行写错：内层 `python -c` 在 xdna-prof 目录下
+无法 import `tests`，不是工具问题；从 artlite 目录重跑即出数据。）

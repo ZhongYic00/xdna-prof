@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, analysis, asm, machine, sched, schema, txn
+from . import __version__, analysis, asm, buffers, machine, sched, schema, txn
 
 _SCHEMAS = Path(__file__).with_name("schemas")
 
@@ -103,6 +103,32 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
         return 5
     _emit(rep, args.json, _print_sched, no_print=args.no_print)
     return 0
+
+
+def _cmd_buffers(args: argparse.Namespace) -> int:
+    rep = buffers.analyze(args.mlir, bandwidth_gbps=args.bandwidth)
+    errors = _validate(rep, "xdna.buffers.v1.json")
+    if errors and not args.no_validate:
+        for e in errors:
+            print(f"xdna-sched: schema: {e}", file=sys.stderr)
+        return 5
+    _emit(rep, args.json, _print_buffers, no_print=args.no_print)
+    return 0
+
+
+def _print_buffers(rep: dict) -> None:
+    src = rep["source"]
+    ll = rep["little_law"]
+    print(f"{src['fifos']} object FIFO(s) over {src['tiles']} tile(s); "
+          f"in flight {rep['total_in_flight_bytes'] / 1024:.1f} KiB")
+    for col in ll["per_column"][:8]:
+        print(f"  column {col['column']}: {col['streams']} fifos, {col['in_flight_bytes'] / 1024:.1f} KiB "
+              f"-> covers {col['coverable_latency_us']:.2f} us at {col['bandwidth_share_gbps']:.1f} GB/s")
+    for need in ll["needed"]:
+        print(f"  needs {need['bytes_needed_per_column']:.0f} B/column to cover "
+              f"{need['latency_us']:.1f} us")
+    for w in rep["warnings"]:
+        print(f"  [{w['code']}] {w['detail']}")
 
 
 def _cmd_analyze(args: argparse.Namespace) -> int:
@@ -203,6 +229,14 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--no-print", action="store_true")
     s.add_argument("--no-validate", action="store_true")
     s.set_defaults(func=_cmd_schedule)
+
+    b = sub.add_parser("buffers", help="in-flight depth / Little's law from a placed design MLIR")
+    b.add_argument("mlir")
+    b.add_argument("--bandwidth", type=float, help="GB/s to apply Little's law at")
+    b.add_argument("--json")
+    b.add_argument("--no-print", action="store_true")
+    b.add_argument("--no-validate", action="store_true")
+    b.set_defaults(func=_cmd_buffers)
 
     a = sub.add_parser("analyze", help="VLIW/bubble/SOL from a sched JSON")
     a.add_argument("sched", help="xdna.sched/v1 JSON ('-' for stdin)")

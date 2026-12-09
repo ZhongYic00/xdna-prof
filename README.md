@@ -108,6 +108,7 @@ call/return, i.e. the instrumentation floor rather than a mystery stall.
 | `schedule SRC [--trip-count N] [--bundles] [--json P]` | compile one kernel, emit `xdna.sched/v1` |
 | `analyze SCHED [--bytes B] [--ops N] [--macs M] [--measured-cycles C] [--calls N] [--dtype int8\|bf16]` | emit `xdna.analysis/v1` |
 | `asm SRC [--json P]` | slot/port/nop counts from a built `.s` (bundle boundaries approximate) |
+| `buffers MLIR [--bandwidth GB/s] [--json P]` | in-flight depth per object FIFO and the latency it can cover (Little's law) |
 | `txn A B [--include-elf] [--diff]` | content-hash diff of two build directories |
 
 Exit codes: `0` ok, `2` usage, `3` artlite/Peano missing, `4` compile failed,
@@ -119,7 +120,7 @@ versions are recorded in `env.toolchain`).
 
 | command | what it does |
 |---|---|
-| `sections` | list the built-in counter sections (`window`, `stalls`, `banks`) |
+| `sections` | list the built-in counter sections (`window`, `stalls`, `banks`, `memtile`, `traffic`) |
 | `counters [--section S] [--tiles N] [--sample-every N] [--dry-run] [--budget-us U] [--no-host-tracks] [--pmode turbo\|default] [--out P] -- CMD` | counters around a command |
 | `trace [--size BYTES] [--tiles SEL] [--rotate N] [--worker-count N] [--tile-list ...] [--lateral] [--distribute] [--out P] [--perfetto P] -- CMD` | stream trace around a command |
 | `phases [--warmup N] [--out P] -- CMD` | host-side phase accounting |
@@ -149,6 +150,7 @@ validator, so the tools do not need `jsonschema` at runtime.
 | `xdna.prof/v1` | `xdna-prof counters` |
 | `xdna.trace/v1` | `xdna-prof trace` |
 | `xdna.phases/v1` | `xdna-prof phases` |
+| `xdna.buffers/v1` | `xdna-sched buffers` |
 | `xdna.viz/v1` | `xdna-prof viz`, dashboard datasets |
 
 `xdna.txn/v1` and `xdna.asm/v1` are emitted but have no schema file yet;
@@ -179,6 +181,14 @@ cycle model sums **top-level loops** (`prologue + iters*II + epilogue`); a loop 
 several blocks has no single estimate and is skipped (`W_NO_CYCLES`). SOL/roofline
 ceilings come from `machine.json`, which separates `measured` from `spec` with
 provenance — 100 % on a SOL chart is the hardware ceiling, not an achievable target.
+
+**Stream depth (static, no device).** `xdna-sched buffers` reads a placed
+`design.mlir` and reports every object FIFO's depth and object size, the bytes in
+flight per stream and per column, and — via Little's law at the machine's DRAM
+bandwidth — the latency those bytes can hide. A stream whose in-flight bytes cover
+less than the DRAM round trip cannot stay at the bandwidth roof. This is the
+XDNA analogue of an occupancy check: the array has no cache and no prefetcher, so
+FIFO depth *is* the latency-hiding mechanism.
 
 **Counters (measured, per dispatch).** One register pair per tile, read back
 *between* dispatches, so a value is a per-dispatch total and never a time series.
@@ -218,8 +228,24 @@ Caveats the report states itself:
 - Host spans run from submit to `dispatch()` return, so they include device wait; the
   first dispatch also contains context/PDI setup.
 
-**Not measured at all:** PC sampling / instruction attribution, DRAM counters,
-per-cycle occupancy, power (use `xrt-smi`), and anything inside a kernel's scalar code.
+**Bank conflicts and DMA traffic.** These are the closest XDNA equivalents of
+ncu's cache analyses, and all of them are counter events rather than caches:
+
+| question | section | events |
+|---|---|---|
+| L1 (core data memory) bank conflicts | `banks` | `CONFLICT_DM_BANK_0/2` on the core tile's memory module |
+| memtile ("L2") bank conflicts | `memtile` | `CONFLICT_DM_BANK_0..15` on the memtile module |
+| DRAM-side transfers that completed | `traffic` | `DMA_S2MM_0_FINISHED_BD`, `DMA_MM2S_0_FINISHED_BD` on the shim |
+
+There is no hit rate to report: the core L1 and the memtile are scratchpads with
+explicit DMA, not caches. A conflict count over the window cycles is the useful
+figure (on the reference GELU run: 554 and 560 bank conflicts over 21,361 cycles,
+about 2.6 %). The `traffic` section counts finished buffer descriptors, so multiply
+by the BD's byte count (from the design) to get bytes moved.
+
+**Not measured at all:** PC sampling / instruction attribution, DRAM *byte*
+counters (only the transfer counts above), per-cycle occupancy, power (use
+`xrt-smi`), and anything inside a kernel's scalar code.
 
 **Model-level caveats.** Decode-style overlay designs can be counted and traced
 (counters need `ARTLITE_PROFILE_WIN=tile`; trace needs that plus an event window and
