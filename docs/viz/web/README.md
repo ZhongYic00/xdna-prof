@@ -8,7 +8,7 @@ Double-click `index.html` (a `file://` URL) and the page works.
 ```
 docs/viz/web/
 ├── index.html                  # header, diagnostics, seven-tab nav, chart cards
-├── data.js                     # GENERATED: window.XDNA_VIZ = <28 datasets> (~5.2 MB)
+├── data.js                     # GENERATED: window.XDNA_VIZ = <29 datasets> (~5.0 MB)
 ├── core.js                     # shared state/utilities/registry/dispatch bus
 ├── app.js                      # bootstrap: render loop, data table, chrome/status
 ├── renderers/                  # one module per kind / specialized view
@@ -34,8 +34,8 @@ docs/viz/web/
 ```
 
 `docs/viz/data/` has 25 `*.viz.json` exports plus three raw reports
-(`model_buffers.json`, `gelu_traffic.json`, `model_trace_kernels.json`). `build.py` wraps the raw reports
-into existing kinds and emits **28 datasets** as `window.XDNA_VIZ`. Other raw
+(`model_buffers.json`, `gelu_traffic.json`, `model_trace_kernels.json`, `model_dispatch.json`). `build.py` wraps the raw reports
+into existing kinds and emits **29 datasets** as `window.XDNA_VIZ`. Other raw
 files (`trace_1core.json`, `gelu_sched.json`, `gelu_bundles_sched.json`) are
 inputs/artifacts, not rendered datasets.
 
@@ -73,6 +73,7 @@ The sections below are the underlying views:
 | 02 Hierarchy | `trace_1core_hierarchy.viz.json` | indented collapsible tree rows, dispatch → tile → windows/DMA/vector/stalls |
 | 03 Host vs device | `trace_1core_host.viz.json` (kind `timeline`, x in **µs**) | wall / fdinfo device busy / host tax / device window cards per active dispatch; d0 warmup |
 | 04 Model trace (Qwen3-0.6B decode) | `model_trace_host.viz.json` + `model_trace_tiles.viz.json` + `model_trace_diagnostics.viz.json` | Qwen3-0.6B decode host timeline (10 dispatches, host cards), trace tile table, trace diagnostics; windows are `_tile` kernel calls |
+| Model trace: Per-dispatch panorama | `model_dispatch.json` (raw `xdna.dispatch/v1`, wrapped as `table`) | wall, host tax, tax % of wall, windows, windows/tile, median cycles per dispatch |
 | Model trace: Kernel calls per dispatch | `model_trace_kernels.json` (raw `xdna.trace/v1`, wrapped as `table`) | d2–d5 exact dispatch split, windows/tiles/median/total cycles and windows per tile; `dispatch_source=meta_windows_total` |
 | 05 Flame | `trace_1core_flame.viz.json` | d3 v7 + d3-flame-graph, width = ns |
 | 06 VLIW bundles | `gelu_bundles.viz.json` (kind `bundle_table`) | per-loop GELU bundle table: stage, slot columns, NOPs, post-RA asm |
@@ -90,7 +91,7 @@ The sections below are the underlying views:
 | Streams: Buffer streams | `model_buffers.json` (raw `xdna.buffers/v1`, wrapped as `bars`) | in-flight bytes per column vs bytes needed at 1 µs; 9B decode design; FIFO depth |
 | Streams: GELU traffic | `gelu_traffic.json` (raw `xdna.traffic/v1`, wrapped as `table`) | channel/BD/byte table + 1.00× amplification; GELU fixture |
 | Streams: Bank conflicts | hardcoded measured counters | core L1 conflicts, memtile banks 0–15 (not yet run), shim finished BDs |
-| 18 Data | build manifest | dataset table (28 datasets), source SHA-256, versions |
+| 18 Data | build manifest | dataset table (29 datasets), source SHA-256, versions |
 
 **Model trace note:** d0 is 2353.3 µs wall (2120.4 busy + 232.8 tax, warmup); d1 is 208.0 µs
 wall (90.9 busy + 117.1 tax) — host tax ≈ 117 µs on a 208 µs dispatch. Trace
@@ -201,7 +202,7 @@ python3 docs/viz/web/build.py --check    # validate inputs only, write nothing
 ```
 
 The script reads `docs/viz/data/*.viz.json` plus the raw buffer/traffic reports
-(currently **28 datasets total**), validates the
+(currently **29 datasets total**), validates the
 `xdna.viz/v1` envelope and per-kind payloads (`timeline`, `flame`, `bars`,
 `line`, `histogram`, `roofline`, `diagnostics`, `table`, `lanes`,
 `bundle_table`, `bundle_stream`), assigns `window.XDNA_VIZ` keyed by file stem and adds a
@@ -222,16 +223,16 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file://$PWD/docs/viz/web/index.html" /tmp/viz/web17.png
+  "file://$PWD/docs/viz/web/index.html" /tmp/viz/web18.png
 # per-tab screenshots: /tmp/viz/web15-{overview,trace,model-trace,vliw,host-power,data}.png
 # Streams tab: /tmp/viz/web16.png
-# Model trace tab: /tmp/viz/web17.png
+# Model trace tab: /tmp/viz/web18.png
 ```
 
 Expected `window.XDNA_VIZ_STATUS`:
 
 ```json
-{"ok": true, "datasets": 28, "expectedDatasets": 28, "charts": 21,
+{"ok": true, "datasets": 29, "expectedDatasets": 29, "charts": 21,
  "canvases": 22, "flameSvgs": 1, "errors": [],
  "activeDispatch": 0, "lanesSeries": 5, "bandwidthSeries": 1,
  "stream": {"dataset": "model_stream", "functions": 13, "bundles": 1038,

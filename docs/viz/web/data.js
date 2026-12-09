@@ -184404,6 +184404,113 @@ window.XDNA_VIZ = {
     "title": "Trace completeness",
     "units": {}
   },
+  "model_dispatch": {
+    "schema": "xdna.viz/v1",
+    "kind": "table",
+    "title": "Per-dispatch panorama",
+    "subtitle": "0.6B decode · wall, host tax and windows per dispatch",
+    "palette": {
+      "wall": "#3470c8",
+      "tax": "#e68c28",
+      "windows": "#3c965a"
+    },
+    "payload": {
+      "columns": [
+        {
+          "key": "dispatch",
+          "label": "dispatch",
+          "type": "int"
+        },
+        {
+          "key": "wall_us",
+          "label": "wall",
+          "type": "float",
+          "unit": "us"
+        },
+        {
+          "key": "tax_us",
+          "label": "host tax",
+          "type": "float",
+          "unit": "us"
+        },
+        {
+          "key": "tax_pct",
+          "label": "tax % of wall",
+          "type": "float",
+          "unit": "%"
+        },
+        {
+          "key": "windows",
+          "label": "windows",
+          "type": "int"
+        },
+        {
+          "key": "windows_per_tile",
+          "label": "windows / tile",
+          "type": "float"
+        },
+        {
+          "key": "median_cycles",
+          "label": "median",
+          "type": "float",
+          "unit": "cycles"
+        }
+      ],
+      "rows": [
+        {
+          "dispatch": 2,
+          "wall_us": 1577.833,
+          "tax_us": 498.385,
+          "tax_pct": 31.59,
+          "windows": 1230,
+          "windows_per_tile": 615.0,
+          "median_cycles": 1496.0,
+          "warmup": false
+        },
+        {
+          "dispatch": 3,
+          "wall_us": 6528.053,
+          "tax_us": 163.716,
+          "tax_pct": 2.51,
+          "windows": 7984,
+          "windows_per_tile": 3992.0,
+          "median_cycles": 1000.0,
+          "warmup": false
+        },
+        {
+          "dispatch": 4,
+          "wall_us": 6689.927,
+          "tax_us": 391.258,
+          "tax_pct": 5.85,
+          "windows": 8009,
+          "windows_per_tile": 4004.5,
+          "median_cycles": 998.0,
+          "warmup": false
+        },
+        {
+          "dispatch": 5,
+          "wall_us": 6851.853,
+          "tax_us": 517.645,
+          "tax_pct": 7.55,
+          "windows": 7979,
+          "windows_per_tile": 3989.5,
+          "median_cycles": 999.0,
+          "warmup": false
+        }
+      ],
+      "summary": {
+        "dispatches": 4,
+        "median_tax_us": 444.822,
+        "median_wall_us": 6608.99,
+        "median_window_cycles": 999.5,
+        "median_windows": 7981,
+        "warmup": 0,
+        "windows_per_dispatch": 7981
+      },
+      "warnings": [],
+      "raw_schema": "xdna.dispatch/v1"
+    }
+  },
   "model_trace_diagnostics": {
     "kind": "diagnostics",
     "notes": [
@@ -185034,8 +185141,8 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "2cf22679ca4ab8886996298b834c821fa8d11e03e905917221367d623f99f5f5",
-  "datasets": 28,
+  "digest": "9c92805a05cd0bf7a1e5a31a7185305f2dcbec89fac6b47dd9fe03ddc6316b83",
+  "datasets": 29,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -185176,6 +185283,11 @@ window.XDNA_VIZ_BUILD = {
       "name": "model_trace_kernels.json",
       "bytes": 21101212,
       "sha256": "47b1b91ef60e44df9ff672c2646d86e2b492a5e84dfa304294583be82d1139ef"
+    },
+    {
+      "name": "model_dispatch.json",
+      "bytes": 1419,
+      "sha256": "06f1ca17398aca12b9f72e5c73e6f3c403fe21285cdbb4cdd4335be7f0f47e8a"
     }
   ]
 };

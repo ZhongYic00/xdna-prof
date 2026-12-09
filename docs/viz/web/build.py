@@ -382,7 +382,7 @@ def summarize(doc: dict[str, Any]) -> str:
     return kind
 
 
-RAW_FILES = ("model_buffers.json", "gelu_traffic.json", "model_trace_kernels.json")
+RAW_FILES = ("model_buffers.json", "gelu_traffic.json", "model_trace_kernels.json", "model_dispatch.json")
 
 
 def wrap_model_buffers(raw: dict[str, Any]) -> dict[str, Any]:
@@ -496,6 +496,48 @@ def wrap_model_trace_kernels(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def wrap_model_dispatch(raw: dict[str, Any]) -> dict[str, Any]:
+    rows = []
+    for item in raw.get("dispatches") or []:
+        wall = item.get("wall_us")
+        tax = item.get("tax_us")
+        windows = item.get("windows")
+        tiles = item.get("tiles") or 0
+        rows.append({
+            "dispatch": item.get("dispatch"),
+            "wall_us": wall,
+            "tax_us": tax,
+            "tax_pct": round(100.0 * tax / wall, 2) if wall else None,
+            "windows": windows,
+            "windows_per_tile": round(windows / tiles, 1) if tiles else None,
+            "median_cycles": item.get("median_cycles"),
+            "warmup": bool(item.get("warmup")),
+        })
+    columns = [
+        {"key": "dispatch", "label": "dispatch", "type": "int"},
+        {"key": "wall_us", "label": "wall", "type": "float", "unit": "us"},
+        {"key": "tax_us", "label": "host tax", "type": "float", "unit": "us"},
+        {"key": "tax_pct", "label": "tax % of wall", "type": "float", "unit": "%"},
+        {"key": "windows", "label": "windows", "type": "int"},
+        {"key": "windows_per_tile", "label": "windows / tile", "type": "float"},
+        {"key": "median_cycles", "label": "median", "type": "float", "unit": "cycles"},
+    ]
+    return {
+        "schema": SCHEMA,
+        "kind": "table",
+        "title": "Per-dispatch panorama",
+        "subtitle": "0.6B decode · wall, host tax and windows per dispatch",
+        "palette": {"wall": "#3470c8", "tax": "#e68c28", "windows": "#3c965a"},
+        "payload": {
+            "columns": columns,
+            "rows": rows,
+            "summary": raw.get("summary"),
+            "warnings": raw.get("warnings", []),
+            "raw_schema": raw.get("schema"),
+        },
+    }
+
+
 def load_raw_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     datasets: dict[str, Any] = {}
     sources: list[dict[str, Any]] = []
@@ -503,6 +545,7 @@ def load_raw_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         "model_buffers": wrap_model_buffers,
         "gelu_traffic": wrap_gelu_traffic,
         "model_trace_kernels": wrap_model_trace_kernels,
+        "model_dispatch": wrap_model_dispatch,
     }
     for filename in RAW_FILES:
         path = DATA_DIR / filename

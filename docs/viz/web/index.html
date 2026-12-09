@@ -863,6 +863,47 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
       </article>
     </section>
 
+    <!-- ================= PER-DISPATCH PANORAMA ================= -->
+    <section class="section" id="dispatch-panorama" aria-labelledby="dispatch-panorama-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Host + device per dispatch</p>
+          <h2 id="dispatch-panorama-h">Per-dispatch panorama</h2>
+          <p class="section-desc">
+            Wall time, host tax and traced windows per dispatch from the same trace run. The device
+            spends the time (wall minus tax is fdinfo device busy); host tax is a smaller share here.
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill" id="dispatch-panorama-state">4 dispatches · median wall 6.61 ms</span>
+        </div>
+      </div>
+      <div class="stats" id="dispatch-panorama-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="dispatch-panorama-title">Per-dispatch panorama</h3>
+            <p id="dispatch-panorama-subtitle">0.6B decode · wall, host tax and windows per dispatch</p>
+          </div>
+          <span class="tag">table · 4 rows</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table dispatch-table">
+            <thead id="dispatch-panorama-table-head"></thead>
+            <tbody id="dispatch-panorama-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout info">
+          <h4>Reading aid</h4>
+          <p>
+            The device spends the time (wall minus tax is fdinfo device busy). Host tax is ~7% here,
+            so on this model the host is not the bottleneck — unlike the 1-core GELU where it was 85×.
+          </p>
+        </div>
+        <div class="notes" id="dispatch-panorama-notes"></div>
+      </div>
+    </section>
+
     <!-- ================= KERNEL CALLS PER DISPATCH ================= -->
     <section class="section" id="kernel-calls" aria-labelledby="kernel-h">
       <div class="section-head">

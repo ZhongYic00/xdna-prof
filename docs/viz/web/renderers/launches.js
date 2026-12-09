@@ -200,8 +200,52 @@
     }
   }
 
+  function renderDispatchPanorama(data) {
+    var p = data.payload;
+    var columns = p.columns || [];
+    var rows = p.rows || [];
+    var summary = p.summary || {};
+    applyHead("dispatch-panorama", data);
+    var head = $("dispatch-panorama-table-head");
+    var body = $("dispatch-panorama-table-body");
+    if (!head || !body) throw new Error("dispatch panorama table containers missing");
+    head.innerHTML = "<tr>" + columns.map(function (col) {
+      var unit = col.unit === "us" ? "µs" : (col.unit === "%" ? "" : col.unit);
+      return "<th>" + esc(String(col.label).toUpperCase()) +
+        (unit ? ' <span style="font-weight:400;color:#94a3b8">(' + esc(unit) + ")</span>" : "") + "</th>";
+    }).join("") + "</tr>";
+    body.innerHTML = rows.map(function (row) {
+      return '<tr class="model-tile-row">' + columns.map(function (col) {
+        var numeric = col.type === "int" || col.type === "float";
+        var text = formatTableCell(row[col.key], col);
+        if (col.key === "dispatch" && row.warmup) text += ' <span class="warmup-badge">warmup</span>';
+        return "<td" + (numeric ? ' class="num"' : "") + ">" + text + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var stats = $("dispatch-panorama-stats");
+    if (stats) {
+      stats.innerHTML =
+        statCard(num(summary.median_wall_us / 1000, 2) + " ms", "Median wall", "per dispatch") +
+        statCard(num(summary.median_tax_us, 0) + " µs", "Median host tax", "same run") +
+        statCard(percent(summary.median_tax_us / summary.median_wall_us, 1), "Tax % of wall", "median") +
+        statCard(num(summary.median_windows, 0), "Median windows", "per dispatch");
+    }
+    setText("dispatch-panorama-state", num(summary.dispatches, 0) + " dispatches · median wall " +
+      num(summary.median_wall_us / 1000, 2) + " ms");
+    setText("dispatch-panorama-subtitle", "0.6B decode · exact dispatch split · windows per dispatch");
+    var notes = $("dispatch-panorama-notes");
+    if (notes) {
+      notes.innerHTML = "<strong>Export notes:</strong><ul>" +
+        "<li>Wall and tax come from the trace report's own <code>host</code> spans; windows are from the same run.</li>" +
+        "<li>Warmup rows are marked in the dispatch column when present.</li>" +
+        "<li>Exact dispatch split (<code>ARTLITE_PROFILE_COUNT_WINDOWS=1</code>, <code>dispatch_source=meta_windows_total</code>).</li>" +
+        "</ul>";
+    }
+  }
+
   X.registerDataset("gelu_traffic", renderTraffic);
   X.registerDataset("model_trace_kernels", renderKernels);
+  X.registerDataset("model_dispatch", renderDispatchPanorama);
   X.registerDataset("model_trace_tiles", renderModelTiles);
 
 })(window.XDNA_APP);
