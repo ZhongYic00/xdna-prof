@@ -185,12 +185,12 @@ def parse_events(events: list[dict]) -> dict:
 
 def segment_by_meta(slices: list[dict], meta: dict | None,
                     packet_bytes: int = 32) -> tuple[list[int], str] | None:
-    """Per-dispatch window counts from the run header's cumulative trace bytes.
+    """Per-dispatch window counts from the run header's cumulative trace packet counts.
 
-    The trace region is cumulative: each dispatch appends its packets.  The meta
-    records how many bytes were written after each dispatch, so the deltas give the
-    exact number of packets - and therefore windows - per dispatch.  Returns
-    (counts, source) or None when the meta does not carry the byte counts.
+    The trace region is cumulative: each dispatch appends its packets.  The meta records
+    how many packets each per-column write window holds after every dispatch, so the
+    deltas give the exact number of packets - and therefore windows - per dispatch.
+    Returns (counts, source) or None when the meta cannot produce a matching split.
     """
     runs = (meta or {}).get("runs") or []
     if not runs or any("trace_bytes" not in r for r in runs):
@@ -198,6 +198,15 @@ def segment_by_meta(slices: list[dict], meta: dict | None,
     prev = 0
     counts = []
     for r in runs:
+        wins = r.get("trace_windows") or []
+        if wins:
+            # Per-column write windows, each counting trace packets: the packets of one
+            # dispatch are the sum of each window's growth, so a multi-column trace still
+            # divides exactly, and two packets are one kernel window.
+            prev_w = (runs[runs.index(r) - 1].get("trace_windows") or []) if runs.index(r) else []
+            grew = sum(max(0, w - (prev_w[i] if i < len(prev_w) else 0)) for i, w in enumerate(wins))
+            counts.append(grew // 2)
+            continue
         used = int(r.get("trace_bytes") or 0)
         counts.append(max(0, (used - prev)) // (2 * packet_bytes))  # (event0 + event1 per window)
         prev = max(prev, used)
