@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, analysis, asm, buffers, machine, sched, schema, txn
+from . import __version__, analysis, asm, buffers, machine, sched, schema, traffic, txn
 
 _SCHEMAS = Path(__file__).with_name("schemas")
 
@@ -131,6 +131,30 @@ def _print_buffers(rep: dict) -> None:
         print(f"  [{w['code']}] {w['detail']}")
 
 
+def _cmd_traffic(args: argparse.Namespace) -> int:
+    rep = traffic.analyze(args.mlir, args.counters, necessary_bytes=args.necessary,
+                          dispatches=args.dispatches)
+    errors = _validate(rep, "xdna.traffic.v1.json")
+    if errors and not args.no_validate:
+        for e in errors:
+            print(f"xdna-sched: schema: {e}", file=sys.stderr)
+        return 5
+    _emit(rep, args.json, _print_traffic, no_print=args.no_print)
+    return 0
+
+
+def _print_traffic(rep: dict) -> None:
+    src = rep["source"]
+    print(f"{src['design_bds']} descriptor(s) in the design, {src['shim_fifos']} shim FIFO(s)")
+    for c in rep["channels"]:
+        print(f"  {c['channel']}: {c['bds']} BD(s) x {c['object_bytes']} B = {c['bytes']} B "
+              f"({c['object_source']})")
+    print(f"moved {rep['total_moved_bytes']} B, design {rep.get('design_bytes_per_dispatch')} B"
+          + (f", amplification {rep['amplification']:.3f}" if rep.get("amplification") else ""))
+    for w in rep["warnings"]:
+        print(f"  [{w['code']}] {w['detail']}")
+
+
 def _cmd_analyze(args: argparse.Namespace) -> int:
     try:
         if args.sched == "-":
@@ -237,6 +261,16 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--no-print", action="store_true")
     b.add_argument("--no-validate", action="store_true")
     b.set_defaults(func=_cmd_buffers)
+
+    tr = sub.add_parser("traffic", help="shim bytes moved vs the design's descriptors (amplification)")
+    tr.add_argument("mlir")
+    tr.add_argument("counters", help="the shim counters JSON written by `xdna-prof counters --section traffic`")
+    tr.add_argument("--dispatches", type=int, help="dispatches the counters cover (for per-dispatch bytes)")
+    tr.add_argument("--necessary", type=int, help="algorithmically necessary bytes, to report amplification against")
+    tr.add_argument("--json")
+    tr.add_argument("--no-print", action="store_true")
+    tr.add_argument("--no-validate", action="store_true")
+    tr.set_defaults(func=_cmd_traffic)
 
     a = sub.add_parser("analyze", help="VLIW/bubble/SOL from a sched JSON")
     a.add_argument("sched", help="xdna.sched/v1 JSON ('-' for stdin)")

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.traffic/v1",
+  "title": "Shim traffic and amplification",
+  "type": "object",
+  "required": ["schema", "source", "channels", "total_moved_bytes"],
+  "properties": {
+    "schema": {"const": "xdna.traffic/v1"},
+    "source": {"type": "object"},
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["channel", "bds", "object_bytes", "bytes"],
+        "properties": {
+          "channel": {"type": "string"},
+          "direction": {"type": "string"},
+          "bds": {"type": "integer"},
+          "object_bytes": {"type": "integer"},
+          "bytes": {"type": "integer"},
+          "object_source": {"type": "string"},
+          "fifo": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "total_moved_bytes": {"type": "integer"},
+    "necessary_bytes": {"type": ["integer", "null"]},
+    "amplification": {"type": ["number", "null"]},
+    "warnings": {"type": "array"}
+  }
+}

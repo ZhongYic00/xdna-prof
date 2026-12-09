@@ -1,0 +1,36 @@
+{
+  "amplification": 1.0,
+  "amplification_basis": "design BDs per dispatch",
+  "channels": [
+    {
+      "bds": 1,
+      "bytes": 65536,
+      "channel": "MM2S_0",
+      "direction": "MM2S",
+      "fifo": null,
+      "object_bytes": 65536,
+      "object_source": "mean of the design's BDs"
+    },
+    {
+      "bds": 1,
+      "bytes": 65536,
+      "channel": "S2MM_0",
+      "direction": "S2MM",
+      "fifo": null,
+      "object_bytes": 65536,
+      "object_source": "mean of the design's BDs"
+    }
+  ],
+  "design_bytes_per_dispatch": 131072.0,
+  "necessary_bytes": null,
+  "schema": "xdna.traffic/v1",
+  "source": {
+    "counters": "GeluOperator_6ea5ee11_sh_counters.json",
+    "design_bds": 2,
+    "dispatches": 1,
+    "mlir": "design.mlir",
+    "shim_fifos": 2
+  },
+  "total_moved_bytes": 131072,
+  "warnings": []
+}

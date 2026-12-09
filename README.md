@@ -109,6 +109,7 @@ call/return, i.e. the instrumentation floor rather than a mystery stall.
 | `analyze SCHED [--bytes B] [--ops N] [--macs M] [--measured-cycles C] [--calls N] [--dtype int8\|bf16]` | emit `xdna.analysis/v1` |
 | `asm SRC [--json P]` | slot/port/nop counts from a built `.s` (bundle boundaries approximate) |
 | `buffers MLIR [--bandwidth GB/s] [--json P]` | in-flight depth per object FIFO and the latency it can cover (Little's law) |
+| `traffic MLIR COUNTERS [--dispatches N] [--necessary B] [--json P]` | shim bytes moved versus the design's own descriptors (traffic amplification) |
 | `txn A B [--include-elf] [--diff]` | content-hash diff of two build directories |
 
 Exit codes: `0` ok, `2` usage, `3` artlite/Peano missing, `4` compile failed,
@@ -151,6 +152,7 @@ validator, so the tools do not need `jsonschema` at runtime.
 | `xdna.trace/v1` | `xdna-prof trace` |
 | `xdna.phases/v1` | `xdna-prof phases` |
 | `xdna.buffers/v1` | `xdna-sched buffers` |
+| `xdna.traffic/v1` | `xdna-sched traffic` |
 | `xdna.viz/v1` | `xdna-prof viz`, dashboard datasets |
 
 `xdna.txn/v1` and `xdna.asm/v1` are emitted but have no schema file yet;
@@ -189,6 +191,14 @@ bandwidth — the latency those bytes can hide. A stream whose in-flight bytes c
 less than the DRAM round trip cannot stay at the bandwidth roof. This is the
 XDNA analogue of an occupancy check: the array has no cache and no prefetcher, so
 FIFO depth *is* the latency-hiding mechanism.
+
+**Traffic amplification (measured + static).** `xdna-sched traffic` multiplies the
+shim's finished-BD counts by the descriptor sizes the design configures in its
+runtime sequence, and compares that with the bytes the design asked for (or with
+`--necessary`): 1.0 means every byte that crossed the shim was needed, above 1.0
+means re-reads or padding. On the reference GELU fixture it reports exactly 1.000
+(2 descriptors x 64 KiB). The counters cover the shim channels the section reads
+(the module has two counters), so a run samples one channel pair at a time.
 
 **Counters (measured, per dispatch).** One register pair per tile, read back
 *between* dispatches, so a value is a per-dispatch total and never a time series.

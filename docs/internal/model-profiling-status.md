@@ -364,3 +364,14 @@ XDNA 没有 GPU 式 cache，但有对应粒度的计数器事件（`aie.utils.tr
 
 （第一次 `--section banks` 报 `rc=1 samples=0` 是我的命令行写错：内层 `python -c` 在 xdna-prof 目录下
 无法 import `tests`，不是工具问题；从 artlite 目录重跑即出数据。）
+
+## traffic amplification 与模型路径的现状（2026-12-09）
+
+`xdna-sched traffic` 已可用：从 design 的 runtime sequence 读每个 `aiex.dma_configure_task_for`
+的 `aie.dma_bd(len=…)` 得到描述符字节，乘 `traffic` section 的 `FINISHED_BD` 计数，
+再和设计自己配置的字节（或 `--necessary`）比：
+
+- **GELU fixture（rtc/Program 路径）**：2 个描述符 × 64 KiB，实测 1 BD 各方向 → **amplification = 1.000**（正确自检）
+- **9B/0.6B 模型（overlay 路径）**：`--section traffic` 的 shim 计数**全为 0**
+  ——说明 `TxnSetup` 只把 **core** 计数器写进了 host transaction，`mem/mt/sh` 模块的计数器配置仍留在
+  设计 sequence 里（overlay 不执行）。要给模型测 traffic，需要把这三个模块的 counter 写也搬进 TxnSetup。
