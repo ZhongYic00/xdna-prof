@@ -103,7 +103,8 @@ def design_bds(mlir: str | Path) -> list[dict]:
 
 
 def analyze(mlir: str | Path, counters: str | Path, *, necessary_bytes: int | None = None,
-            dispatches: int | None = None,
+            dispatches: int | None = None, bds_per_dispatch: int | None = None,
+            object_bytes: int | None = None,
             channel_bytes: dict[str, int] | None = None) -> dict:
     """Bytes moved per shim channel and the amplification against ``necessary_bytes``."""
     streams = shim_streams(mlir)
@@ -128,7 +129,24 @@ def analyze(mlir: str | Path, counters: str | Path, *, necessary_bytes: int | No
     warnings: list[dict] = []
     rows = []
     total = 0
+    explicit = bds_per_dispatch is not None
+    if explicit:
+        # A measured per-dispatch BD count (counters with --sample-every 1, the steady
+        # dispatches only) and one known object size: the direct amplification figure.
+        obj = int(object_bytes) if object_bytes else (
+            max(design_by_fifo.values()) if design_by_fifo else 0)
+        if not obj:
+            warnings.append({"code": "W_NO_OBJECT_SIZE",
+                             "detail": "--bds-per-dispatch needs --object-bytes or a design with BDs"})
+        else:
+            moved = int(bds_per_dispatch) * obj
+            total = moved
+            rows.append({"channel": "measured", "direction": "in", "bds": int(bds_per_dispatch),
+                         "object_bytes": obj, "object_source": "argument" if object_bytes else "largest design BD",
+                         "bytes": moved, "fifo": None})
     for key, bds in sorted(counts.items()):
+        if explicit:
+            break
         direction, channel = key.split("_")
         if channel_bytes and key in channel_bytes:
             nbytes = int(channel_bytes[key])
@@ -160,21 +178,27 @@ def analyze(mlir: str | Path, counters: str | Path, *, necessary_bytes: int | No
 
     # Amplification: bytes moved vs the bytes the design itself asked for per dispatch.
     design_per_dispatch = design_bytes / dispatches if (design_bytes and dispatches) else design_bytes
+    if explicit and necessary_bytes:
+        design_per_dispatch = None  # (the measured count already covers what the design configures)
     amp = None
     basis = None
-    if design_per_dispatch:
+    if necessary_bytes and total:
+        amp = round(total / int(necessary_bytes), 4)
+        basis = "necessary bytes"
+    elif design_per_dispatch:
         amp = round(total / design_per_dispatch, 4)
         basis = "design BDs per dispatch"
     elif necessary_bytes:
         amp = round(total / int(necessary_bytes), 4)
         basis = "necessary bytes"
-    if necessary_bytes and design_per_dispatch and amp is not None:
+    if necessary_bytes and total:
         amp = round(total / int(necessary_bytes), 4)
         basis = "necessary bytes"
-    if amp is not None and amp > 1.0:
+    if amp is not None and amp > 1.10:
+        # 3% above 1.0 is the object-size granularity, not amplification worth chasing.
         warnings.append({"code": "W_AMPLIFIED",
-                         "detail": f"moved {total} B vs {basis} {design_per_dispatch or necessary_bytes} B: "
-                                   "traffic is amplified (re-reads or padding)"})
+                         "detail": f"moved {total} B vs {basis}: {amp:.2f}x, traffic is amplified "
+                                   "(re-reads or padding)"})
         if amp < 0.95:
             warnings.append({"code": "W_UNDER_MEASURED",
                              "detail": f"moved {total} B vs necessary {necessary_bytes} B: the counters "
@@ -188,6 +212,7 @@ def analyze(mlir: str | Path, counters: str | Path, *, necessary_bytes: int | No
         "total_moved_bytes": total,
         "design_bytes_per_dispatch": design_per_dispatch,
         "necessary_bytes": necessary_bytes,
+        "bds_per_dispatch": bds_per_dispatch,
         "amplification": amp,
         "amplification_basis": basis,
         "warnings": warnings,

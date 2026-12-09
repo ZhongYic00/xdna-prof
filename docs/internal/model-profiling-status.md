@@ -455,3 +455,26 @@ GELU（rtc/Program 路径）已实测 **1.000**；0.6B/9B 的 shim 计数为 0�
 
 即 **没有有意义的流量放大**（1.0–1.1 之间，取决于 dispatch 计数口径），与「已在 DRAM 屋顶」一致。
 误差来源已缩小到「一个样本恰好覆盖几个 dispatch」，用 `phases` 与 counters 同轮即可钉死。
+
+### 放大比钉死：1.033×（同轮 counters + phases，2026-12-09）
+
+同一次运行里同时开 `ARTLITE_PHASES` 与 memtile counters（`--sample-every 1`），得到逐 dispatch 对应：
+
+| dispatch | wall (µs) | S2MM SEL0 BD |
+|---|---:|---:|
+| 0 | 4,870.0 | 0 |
+| 1 | 2,160.0 | 0 |
+| 2 | 1,029.4 | 5,080 |
+| 3 | 5,397.9 | **33,304** |
+| 4 | 6,313.7 | **33,304** |
+| 5 | 6,060.9 | **33,304** |
+
+稳态 **33,304 BD/dispatch** × A 流对象 **10,240 B** = **341.0 MB** vs 0.6B 权重 **330 MB**
+⇒ **amplification = 1.033**。
+
+**结论：0.6B decode 没有有意义的流量放大**（3% 是对象粒度）。工具侧已支持这条路径：
+
+```bash
+xdna-sched traffic DESIGN.mlir COUNTERS --bds-per-dispatch 33304 --object-bytes 10240 --necessary 330000000
+# → moved 341032960 B, amplification 1.033
+```

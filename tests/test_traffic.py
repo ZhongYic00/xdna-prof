@@ -62,3 +62,16 @@ def test_necessary_bytes_basis(tmp_path):
     rep = traffic.analyze(m, c, necessary_bytes=2048)
     assert rep["amplification_basis"] == "necessary bytes"
     assert rep["amplification"] == 2.0
+
+
+def test_explicit_per_dispatch_count(tmp_path):
+    """A measured BD count and one object size give the direct amplification figure."""
+    m = tmp_path / "design.mlir"
+    m.write_text(MLIR)
+    c = _counters(tmp_path, 1, 1)
+    rep = traffic.analyze(m, c, bds_per_dispatch=1000, object_bytes=1024,
+                          necessary_bytes=1_000_000)
+    assert rep["total_moved_bytes"] == 1000 * 1024
+    assert rep["amplification"] == 1.024
+    assert rep["amplification_basis"] == "necessary bytes"
+    assert rep["channels"][0]["bds"] == 1000

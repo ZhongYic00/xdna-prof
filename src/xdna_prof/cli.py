@@ -133,7 +133,8 @@ def _print_buffers(rep: dict) -> None:
 
 def _cmd_traffic(args: argparse.Namespace) -> int:
     rep = traffic.analyze(args.mlir, args.counters, necessary_bytes=args.necessary,
-                          dispatches=args.dispatches)
+                          dispatches=args.dispatches, bds_per_dispatch=args.bds_per_dispatch,
+                          object_bytes=args.object_bytes)
     errors = _validate(rep, "xdna.traffic.v1.json")
     if errors and not args.no_validate:
         for e in errors:
@@ -267,6 +268,9 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("counters", help="the shim counters JSON written by `xdna-prof counters --section traffic`")
     tr.add_argument("--dispatches", type=int, help="dispatches the counters cover (for per-dispatch bytes)")
     tr.add_argument("--necessary", type=int, help="algorithmically necessary bytes, to report amplification against")
+    tr.add_argument("--bds-per-dispatch", type=int,
+                    help="measured steady-state BD count per dispatch (counters, --sample-every 1)")
+    tr.add_argument("--object-bytes", type=int, help="bytes one BD moves (default: the largest in the design)")
     tr.add_argument("--json")
     tr.add_argument("--no-print", action="store_true")
     tr.add_argument("--no-validate", action="store_true")
