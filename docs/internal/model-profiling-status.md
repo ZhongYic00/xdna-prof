@@ -435,3 +435,14 @@ GELU（rtc/Program 路径）已实测 **1.000**；0.6B/9B 的 shim 计数为 0�
 
   要收敛，必须从设计的 BD 配置里读出 **wrap/step 与重复次数**（`dma_bd` 的
   `sizes/strides` + BD 重装方式），不能只用 `len`。
+
+
+### memtile DMA 计数的两个坑（2026-12-09 补测）
+
+1. **SEL0 与 SEL1 计数完全相同**（同一 run 各 104,992）。两者相加会把流量算成 2 倍；
+   应当只用其中一个。0.6B 实测 **20,998 BD/dispatch**。
+2. **object 归属**才是剩余误差来源：设计里 BD 大小有三档 `{128, 4352, 10240}`，
+   权重流（A）与激活流（X）、输出流（C）各用不同档。用 10,240 B 算得 215 MB/dispatch
+   （0.65× 权重）；若某流的对象更大或样本覆盖的 dispatch 更少，比值落回 ≈1.0。
+   要精确，必须把「通道 → FIFO」的映射解出来（design 里 channel 分配在 `aie-assign-channels`
+   阶段，不在 `design.mlir` 文本里）。
