@@ -85,3 +85,23 @@ def test_bo_header_fallback():
     rep = trace.report([parsed], command=["x"], returncode=0, out_dir="/tmp/x", config={})
     assert rep["clock"]["source"] == "tile_cycles+bo_header"
     assert rep["clock"]["confidence"] == "high"
+
+
+def test_segment_by_windows_total():
+    """Exact per-dispatch split when the run header carries parsed window totals."""
+    ev = []
+    for d in range(3):
+        for i in range(2):
+            base = d * 10000 + i * 400
+            ev.append({"name": "INSTR_EVENT_0", "ph": "B", "pid": 1, "tid": 0, "ts": base, "args": {}})
+            ev.append({"name": "INSTR_EVENT_1", "ph": "B", "pid": 1, "tid": 1, "ts": base + 333, "args": {}})
+    parsed = trace.parse_events(ev)
+    meta = {"clock_hz": 1_810_000_000.0,
+            "runs": [{"seq": 0, "t0_ns": 0, "t1_ns": 1, "windows_total": None},
+                     {"seq": 1, "t0_ns": 2, "t1_ns": 3, "windows_total": 2},
+                     {"seq": 2, "t0_ns": 4, "t1_ns": 5, "windows_total": 4},
+                     {"seq": 3, "t0_ns": 6, "t1_ns": 7, "windows_total": 6}]}
+    rep = trace.report([parsed], command=["x"], returncode=0, out_dir="/tmp/x", config={}, meta=meta)
+    assert rep["dispatch_source"] == "meta_windows_total"
+    assert [k["windows"] for k in rep["kernels"]] == [2, 2, 2]
+    assert "W_DISPATCH_GUESS" not in [w["code"] for w in rep["warnings"]]

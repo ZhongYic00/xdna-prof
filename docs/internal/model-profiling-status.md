@@ -478,3 +478,28 @@ GELU（rtc/Program 路径）已实测 **1.000**；0.6B/9B 的 shim 计数为 0�
 xdna-sched traffic DESIGN.mlir COUNTERS --bds-per-dispatch 33304 --object-bytes 10240 --necessary 330000000
 # → moved 341032960 B, amplification 1.033
 ```
+
+## kernel 级 dispatch 切分：已解决（2026-12-09）
+
+结论：**不需要 marker BD，也不需要 kernel 改动**。trace 缓冲是累积的，所以只要在每次 dump 之后
+**用 CPU 把该 dump 解析一遍、数出窗口数**，两次 dump 的差就是这一次 dispatch 的窗口数——精确、无竞态、
+不读 PM。
+
+实现：`ARTLITE_PROFILE_COUNT_WINDOWS=1`（opt-in，默认关）→ `count_windows()` 解析 `.ttbin` 并在 meta 里写
+`windows_total`；`xdna-prof` 的 `segment_by_meta` 用它的差分，`dispatch_source = meta_windows_total`。
+
+0.6B 实测（`-n 4`，`tiles=0,4;1,4`，`win=tile`）：
+
+| dispatch | windows | tiles | median cycles | total cycles |
+|---|---:|---|---:|---:|
+| 2 | 1,230 | 2 | 1496 | 1,846,178 |
+| 3 | 7,992 | 2 | 1000 | 8,589,747 |
+| 4 | 8,007 | 2 | 998 | 8,594,994 |
+| 5 | 7,995 | 2 | 999 | 8,600,245 |
+
+代价：每次 dispatch 多约 **1 秒 CPU**（只解析、不落 JSON），设备时间不受影响；`W_DISPATCH_GUESS` 消失。
+
+三个踩过的坑：
+1. `parse_trace` 把每个标记输出成 **B 和 E 两条事件**，只数 name 会算成 2 倍；必须只数 `ph == "B"`。
+2. 前几个 run 没有计数（`None`），要按「沿用上一个值」处理，否则整段判定失败。
+3. 包数（32 B）不等于窗口数（1 包约装 10 个事件），所以只有解析才是准的。

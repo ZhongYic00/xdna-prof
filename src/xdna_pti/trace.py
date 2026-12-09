@@ -193,6 +193,19 @@ def segment_by_meta(slices: list[dict], meta: dict | None,
     Returns (counts, source) or None when the meta cannot produce a matching split.
     """
     runs = (meta or {}).get("runs") or []
+    counted = [r for r in runs if r.get("windows_total") is not None]
+    if runs and len(counted) >= max(1, len(runs) // 2) and runs[-1].get("windows_total") is not None:
+        # Exact: each dispatch's dump was parsed, so the growth is its window count.
+        prev = 0
+        counts = []
+        for r in runs:
+            # Runs before the counting started have no total: they hold nothing yet.
+            total = int(r["windows_total"]) if r.get("windows_total") is not None else prev
+            counts.append(max(0, total - prev))
+            prev = max(prev, total)
+        if sum(counts) == len(slices):
+            return counts, "meta_windows_total"
+        return None
     if not runs or any("trace_bytes" not in r for r in runs):
         return None
     prev = 0

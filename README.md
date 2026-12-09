@@ -138,6 +138,7 @@ ones it owns and passes the rest through):
 | `ARTLITE_PROFILE_WIN=tile` | compile the event windows whose `INSTR_EVENT_0/1` markers become kernel windows — **required for model designs** |
 | `ARTLITE_SHARE_S2MM_COL=N` | let column N's two out-streams share one shim S2MM channel, freeing the other for the trace — required when the design uses every shim channel |
 | `ARTLITE_PROFILE_EVENTS`, `ARTLITE_PROFILE_TILES` | trace event set and tile selection |
+| `ARTLITE_PROFILE_COUNT_WINDOWS=1` | parse every trace dump on the CPU so the report can split windows **per dispatch exactly** (~1 s per dispatch, no device cost); without it the split falls back to cycle gaps and says so |
 
 ## JSON schemas
 
@@ -229,10 +230,11 @@ Caveats the report states itself:
   (64 B at the end of the trace buffer, or the `<name>.meta.json` sidecar) anchors
   one point per dispatch. The residual after the last window is reported as
   `host_overhead_us` — host sync time, not clock error.
-- Per-dispatch grouping prefers the sidecar's cumulative `trace_bytes`; when several
-  trace tiles each own a BD write window that arithmetic does not add up, and the
-  report falls back to cycle-gap splitting with `W_DISPATCH_GUESS`. Treat
-  per-dispatch rows as approximate unless that warning is absent.
+- Per-dispatch grouping is exact when the run set
+  `ARTLITE_PROFILE_COUNT_WINDOWS=1`: the runtime parses each dump and records how
+  many windows it holds, so `kernels` rows are the real dispatches. Without it the
+  report falls back to cycle-gap splitting, warns `W_DISPATCH_GUESS`, and its
+  per-dispatch rows are approximate.
 - `bandwidth` lanes are an **estimate** (window time × bytes per call at the nominal
   clock): logical traffic, not a DRAM counter.
 - Host spans run from submit to `dispatch()` return, so they include device wait; the
