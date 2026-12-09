@@ -291,3 +291,59 @@ Qwen3.5-9B Q4_K_M 实测：4.60 GB 权重，3 dispatch × **91.4 ms**，13.8 tok
    若把 BD 粒度/预取深度调到满，理论上有 5–15 %，但需要 A/B 验证。
 
 `phases` 也确认主机侧无关：稳态 dispatch 的 host tax ~79 µs / 153 µs wall，占每 token 时间 0.09 %。
+
+## ncu 四个 tiling 分析在 XDNA 上的可推算性（2026-12-09）
+
+输入：9B decode 的单調用 wall（`xdna-prof phases`，排除 prefill/drafter）：
+
+| dispatch | 用途 | wall |
+|---|---|---|
+| d0 | prefill（13 prompt） | 92.6 ms |
+| d1 / d2 | drafter（3 context draft tokens） | 2.7 / 6.1 ms |
+| **d3–d5** | **主模型 decode** | **83.66 / 84.35 / 83.99 ms** |
+
+### 1. DRAM 屋顶 —— 现在就能算，结论：点在 DRAM 墙上
+
+- 有效带宽：4.60 GB / 83.99 ms = **54.8 GB/s = 30.3 B/cycle**
+- 标定上限：纯读 49.96 GB/s（27.6 B/cyc）；大块 MemCopy 53–58 GB/s
+- ⇒ **95–103% 的 copy 上限**，即已在屋顶
+- 算力侧：9B dense × 2 FLOP/token = 18 GFLOP / 83.99 ms = 214 GFLOP/s，对 ~50 TOPS 峰值 = **0.4%**
+  ⇒ 点离 compute 屋顶 250×，**tiling / 融合 / mmul 对 decode 无收益**
+
+### 2. 流量放大（traffic amplification）—— 只能推断，不能直测
+
+- 必要搬运 = 权重一遍（4.60 GB）
+- 若发生放大，实测带宽必然超过物理上限；实测已在上限 ⇒ **放大 ≈ 1.0，无浪费**
+- 直接测量需要 DRAM 字节计数器（驱动级），本工具没有
+
+### 3. line 效率 / coalescing（64 B）—— 现在测不了
+
+- XDNA 无自动 coalescing，`vst` 丢地址低 6 位、`vldb` 丢 bits[5:2]，必须显式 64 B 对齐
+- 现有可测量的代理：`banks` section（DM bank conflict，事件 77..84）
+- 量级检查：54.8 GB/s ÷ 64 B = 0.47 line/cycle，远低于每通道 1 line/cycle ⇒ 行速率不是限制项
+
+### 4. in-flight 深度 / 延迟掩盖 —— 静态可算（从设计 MLIR）
+
+`design.mlir` 里 52 个 objectFIFO：
+
+| 项 | 值 |
+|---|---|
+| depth 分布 | 1×12、2×32（无 >2） |
+| 总在飞字节（depth × object） | **119.8 KiB** |
+| 最大的单项 | A 流（权重对象）9.1 KiB × depth 1 = **9.1 KiB/列** |
+| Little 定律 @50 GB/s | 0.5 µs → 24.4 KiB；1 µs → 48.8；2 µs → 97.7 |
+
+按列拆：每列带宽份额 54.8/8 = 6.85 GB/s，depth 1 的 9.1 KiB 能覆盖
+`9.1 KiB / 6.85 GB/s ≈ 1.33 µs` 的往返延迟。
+
+⇒ **A 流 depth=1 正好卡在临界**：延迟 >1.33 µs 就无法完全掩盖。目前实测已在上限，
+说明真实延迟 ≤1.3 µs；但也意味着**没有余量**。depth 2 会再加 9.1 KiB（+100%）余量。
+
+### 结论（哪些能推算、哪些要新数据）
+
+| ncu 功能 | XDNA 对应 | 现在能算吗 |
+|---|---|---|
+| Roofline / SOL | DRAM 屋顶 + 算力屋顶 | ✅ 已算：DRAM 屋顶点，算力利用率 0.4% |
+| 流量放大 | 搬运/必要 | ◐ 可推断 ≈1.0；直测需 DRAM 计数器 |
+| line 效率 / sector | 64 B 对齐 | ❌ 需新测量；代理 = `banks` 事件 |
+| occupancy / 延迟掩盖 | in-flight 深度（Little） | ✅ 静态可算：119.8 KiB 总、A 流 9.1 KiB/列、临界 1.33 µs |
