@@ -42,6 +42,8 @@ ORDER = (
     "model_bundles",
     "gelu_stream",
     "model_stream",
+    "model_buffers",
+    "gelu_traffic",
     "trace_1core_diagnostics",
     "trace_1core_launches",
     "trace_1core_lanes",
@@ -380,6 +382,101 @@ def summarize(doc: dict[str, Any]) -> str:
     return kind
 
 
+RAW_FILES = ("model_buffers.json", "gelu_traffic.json")
+
+
+def wrap_model_buffers(raw: dict[str, Any]) -> dict[str, Any]:
+    ll = raw["little_law"]
+    columns = ll["per_column"]
+    needed_1us = next(item["bytes_needed_per_column"] for item in ll["needed"]
+                     if item["latency_us"] == 1.0)
+    return {
+        "schema": SCHEMA,
+        "kind": "bars",
+        "title": "Buffer streams",
+        "subtitle": "9B decode design · 8 columns · FIFO depth is latency hiding",
+        "palette": {"in flight": "#3470c8", "needed at 1 µs": "#e68c28"},
+        "payload": {
+            "categories": [f"col {item['column']}" for item in columns],
+            "series": [
+                {"name": "in flight", "values": [item["in_flight_bytes"] for item in columns]},
+                {"name": "needed at 1 µs", "values": [needed_1us for _ in columns]},
+            ],
+            "y_label": "bytes per column",
+            "stacked": False,
+            "little_law": ll,
+            "groups": raw.get("groups"),
+            "streams": raw.get("streams"),
+            "total_in_flight_bytes": raw.get("total_in_flight_bytes"),
+            "warnings": raw.get("warnings", []),
+            "source": raw.get("source"),
+            "raw_schema": raw.get("schema"),
+        },
+    }
+
+
+def wrap_gelu_traffic(raw: dict[str, Any]) -> dict[str, Any]:
+    columns = [
+        {"key": "channel", "label": "channel", "type": "str"},
+        {"key": "direction", "label": "direction", "type": "str"},
+        {"key": "bds", "label": "BDs", "type": "int"},
+        {"key": "object_bytes", "label": "object", "type": "int", "unit": "B"},
+        {"key": "bytes", "label": "bytes", "type": "int", "unit": "B"},
+    ]
+    rows = []
+    for channel in raw["channels"]:
+        rows.append({
+            "channel": channel["channel"],
+            "direction": channel["direction"],
+            "bds": channel["bds"],
+            "object_bytes": channel["object_bytes"],
+            "bytes": channel["bytes"],
+        })
+    return {
+        "schema": SCHEMA,
+        "kind": "table",
+        "title": "GELU traffic",
+        "subtitle": "2 channels · 131072 bytes moved · amplification 1.00×",
+        "palette": {"moved": "#3470c8", "needed": "#3c965a"},
+        "payload": {
+            "columns": columns,
+            "rows": rows,
+            "amplification": raw.get("amplification"),
+            "amplification_basis": raw.get("amplification_basis"),
+            "total_moved_bytes": raw.get("total_moved_bytes"),
+            "design_bytes_per_dispatch": raw.get("design_bytes_per_dispatch"),
+            "source": raw.get("source"),
+            "raw_schema": raw.get("schema"),
+        },
+    }
+
+
+def load_raw_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    datasets: dict[str, Any] = {}
+    sources: list[dict[str, Any]] = []
+    wrappers = {
+        "model_buffers": wrap_model_buffers,
+        "gelu_traffic": wrap_gelu_traffic,
+    }
+    for filename in RAW_FILES:
+        path = DATA_DIR / filename
+        key = path.name[: -len(".json")]
+        try:
+            raw_bytes = path.read_bytes()
+            raw = json.loads(raw_bytes)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise BuildError(f"{path.name}: {exc}") from exc
+        doc = wrappers[key](raw)
+        validate(path.name, doc)
+        datasets[key] = doc
+        sources.append({
+            "name": path.name,
+            "bytes": len(raw_bytes),
+            "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        })
+    return datasets, sources
+
+
 def load_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     files = sorted(DATA_DIR.glob("*.viz.json"))
     if not files:
@@ -401,6 +498,11 @@ def load_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
             "bytes": len(raw),
             "sha256": hashlib.sha256(raw).hexdigest(),
         })
+
+    raw_datasets, raw_sources = load_raw_datasets()
+    for key, doc in raw_datasets.items():
+        datasets[key] = doc
+    sources.extend(raw_sources)
 
     ordered = {k: datasets[k] for k in ORDER if k in datasets}
     for k in sorted(datasets):

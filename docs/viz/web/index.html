@@ -451,6 +451,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <button class="tab-button" type="button" role="tab" id="tab-trace" data-tab="trace" aria-controls="panel-trace" aria-selected="false" tabindex="-1">Trace (1-core)</button>
     <button class="tab-button" type="button" role="tab" id="tab-model-trace" data-tab="model-trace" aria-controls="panel-model-trace" aria-selected="false" tabindex="-1">Model trace</button>
     <button class="tab-button" type="button" role="tab" id="tab-vliw" data-tab="vliw" aria-controls="panel-vliw" aria-selected="false" tabindex="-1">VLIW</button>
+    <button class="tab-button" type="button" role="tab" id="tab-streams" data-tab="streams" aria-controls="panel-streams" aria-selected="false" tabindex="-1">Streams</button>
     <button class="tab-button" type="button" role="tab" id="tab-host-power" data-tab="host-power" aria-controls="panel-host-power" aria-selected="false" tabindex="-1">Host &amp; power</button>
     <button class="tab-button" type="button" role="tab" id="tab-data" data-tab="data" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data</button>
   </div>
@@ -554,6 +555,161 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
           <span class="legend-hint">group rows = no bars · packet ids ≠ physical tiles</span>
         </div>
         <div class="notes" id="hierarchy-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= BUFFER STREAMS ================= -->
+    <section class="section" id="buffers" aria-labelledby="buffers-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Memory streams · FIFO depth</p>
+          <h2 id="buffers-h">Buffer streams</h2>
+          <p class="section-desc">
+            9B decode design: in-flight bytes per column, with the bytes needed to cover one
+            microsecond of latency. The array has <strong>no cache and no prefetcher</strong>; FIFO
+            depth is the latency-hiding mechanism.
+          </p>
+        </div>
+      </div>
+      <div class="stats" id="buffers-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="buffers-title">Buffer streams</h3>
+            <p id="buffers-subtitle">bytes per column</p>
+          </div>
+          <span class="tag">9B decode design · 8 columns</span>
+        </div>
+        <div id="chart-buffers" class="chart chart-bars" role="img" aria-label="In-flight bytes and bytes needed to cover one microsecond per column"></div>
+        <div class="callout bound" id="buffers-callout">
+          <h4>Tightest single stream</h4>
+          <p><code>q35m_a*</code> weight streams are depth 1 = 9.1 KiB/column ⇒ ≈1.33 µs coverable latency.</p>
+        </div>
+        <div class="notes" id="buffers-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= GELU TRAFFIC ================= -->
+    <section class="section" id="traffic" aria-labelledby="traffic-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Shim traffic</p>
+          <h2 id="traffic-h">GELU traffic</h2>
+          <p class="section-desc">
+            Channel traffic for the GELU fixture and the ratio of bytes moved to bytes the design
+            asked for. An amplification of 1.00 means every byte that crossed the shim was needed.
+          </p>
+        </div>
+      </div>
+      <div class="stats" id="traffic-stats"></div>
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="traffic-title">GELU traffic</h3>
+            <p id="traffic-subtitle">channel traffic</p>
+          </div>
+          <span class="tag">measured GELU fixture</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table traffic-table">
+            <thead id="traffic-table-head"></thead>
+            <tbody id="traffic-table-body"></tbody>
+          </table>
+        </div>
+        <div class="callout good">
+          <h4>Amplification 1.00×</h4>
+          <p>Bytes moved ÷ bytes the design asked for; 1.0 = every byte that crossed the shim was needed.</p>
+        </div>
+        <div class="notes" id="traffic-notes"></div>
+      </div>
+    </section>
+
+    <!-- ================= BANK CONFLICTS ================= -->
+    <section class="section" id="bank-conflicts" aria-labelledby="bank-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Scratchpad conflicts</p>
+          <h2 id="bank-h">Bank conflicts &amp; DMA</h2>
+          <p class="section-desc">
+            Core L1 and memtile are scratchpads with explicit DMA, so there is no hit rate to report.
+            A conflict count over window cycles is the meaningful figure. These are device counters,
+            not cache statistics.
+          </p>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3>Core L1 bank conflicts</h3>
+            <p>measured on the GELU fixture · 21,361 window cycles</p>
+          </div>
+          <span class="tag">device counters</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table bank-table">
+            <thead><tr><th>counter</th><th>conflicts</th><th>window cycles</th><th>share</th></tr></thead>
+            <tbody>
+              <tr><td><code>CONFLICT_DM_BANK_0</code></td><td class="num">554</td><td class="num">21,361</td><td class="num">2.6%</td></tr>
+              <tr><td><code>CONFLICT_DM_BANK_2</code></td><td class="num">560</td><td class="num">21,361</td><td class="num">2.6%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="unit-note">Each bank conflict count is ≈2.6% of the 21,361 window cycles.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Memtile bank conflicts</h3>
+              <p>banks 0–15 · same counter kind</p>
+            </div>
+            <span class="tag">not yet run on a model</span>
+          </div>
+          <div class="table-wrap bank-table-wrap">
+            <table class="data-table bank-table">
+              <thead><tr><th>bank</th><th>conflicts</th></tr></thead>
+              <tbody id="memtile-bank-rows"><tr><td class="num">0</td><td class="num">—</td></tr><tr><td class="num">1</td><td class="num">—</td></tr><tr><td class="num">2</td><td class="num">—</td></tr><tr><td class="num">3</td><td class="num">—</td></tr><tr><td class="num">4</td><td class="num">—</td></tr><tr><td class="num">5</td><td class="num">—</td></tr><tr><td class="num">6</td><td class="num">—</td></tr><tr><td class="num">7</td><td class="num">—</td></tr><tr><td class="num">8</td><td class="num">—</td></tr><tr><td class="num">9</td><td class="num">—</td></tr><tr><td class="num">10</td><td class="num">—</td></tr><tr><td class="num">11</td><td class="num">—</td></tr><tr><td class="num">12</td><td class="num">—</td></tr><tr><td class="num">13</td><td class="num">—</td></tr><tr><td class="num">14</td><td class="num">—</td></tr><tr><td class="num">15</td><td class="num">—</td></tr></tbody>
+            </table>
+          </div>
+          <div class="notes"><strong>Export notes:</strong><ul>
+            <li>Memtile counters cover banks 0–15; this fixture has not yet run on a model.</li>
+            <li>No hit rate: memtile is a scratchpad with explicit DMA.</li>
+          </ul></div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>Shim DMA completion</h3>
+              <p>finished BDs · counts BDs, not bytes</p>
+            </div>
+            <span class="tag">GELU traffic</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table bank-table">
+              <thead><tr><th>counter</th><th>finished BDs</th></tr></thead>
+              <tbody>
+                <tr><td><code>DMA_S2MM_0_FINISHED_BD</code></td><td class="num">1</td></tr>
+                <tr><td><code>DMA_MM2S_0_FINISHED_BD</code></td><td class="num">1</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notes"><strong>Export notes:</strong><ul>
+            <li>These counters count finished BDs, not bytes.</li>
+            <li>Measured on the GELU fixture.</li>
+          </ul></div>
+        </article>
+      </div>
+
+      <div class="callout bound">
+        <h4>No hit rate on XDNA</h4>
+        <p>
+          Core L1 and memtile are scratchpads fed by explicit DMA. There is no cache hit rate to
+          report; conflict counts over window cycles are the meaningful figure. The core L1 and shim
+          counters are measured on the GELU fixture; memtile banks 0–15 have not yet run on a model.
+        </p>
       </div>
     </section>
 

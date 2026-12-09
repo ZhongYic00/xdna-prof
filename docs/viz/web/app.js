@@ -79,7 +79,7 @@
       return;
     }
     var sources = (BUILD.sources || []).reduce(function (acc, s) {
-      acc[s.name.replace(/\.viz\.json$/, "")] = s;
+      acc[s.name.replace(/\.viz\.json$/, "").replace(/\.json$/, "")] = s;
       return acc;
     }, {});
     body.innerHTML = keys.map(function (key, i) {
@@ -213,6 +213,8 @@
     "model_bundles",
     "gelu_stream",
     "model_stream",
+    "model_buffers",
+    "gelu_traffic",
     "trace_1core_launches",
     "trace_1core_lanes",
     "trace_1core_bandwidth",
@@ -250,6 +252,11 @@
       id: "vliw", label: "VLIW",
       sections: ["bundles", "model-bundles", "stream"],
       keys: ["gelu_bundles", "model_bundles", "gelu_stream", "model_stream"]
+    },
+    {
+      id: "streams", label: "Streams",
+      sections: ["buffers", "traffic", "bank-conflicts"],
+      keys: ["model_buffers", "gelu_traffic"]
     },
     {
       id: "host-power", label: "Host & power",

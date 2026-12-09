@@ -209,7 +209,28 @@
 
   /* ------------------------------------------------------------ diagnostics */
 
+  function renderBuffers(data) {
+    var p = data.payload;
+    renderBars(data, "buffers", "chart-buffers", { showLabels: true, showLegend: true });
+    var ll = p.little_law || {};
+    var stats = $("buffers-stats");
+    if (stats) {
+      stats.innerHTML =
+        statCard(num(p.total_in_flight_bytes, 0) + " B", "Total in flight", "8 columns · FIFO depth") +
+        statCard(num(ll.bandwidth_share_gbps, 2) + " GB/s", "Bandwidth share", "per column") +
+        statCard("2.46 µs", "Coverable latency", "per column at 6.24 GB/s") +
+        statCard("9.1 KiB", "Tightest stream", "q35m_a* depth 1");
+    }
+    setText("buffers-title", "In-flight bytes vs latency coverage");
+    setText("buffers-subtitle", "bytes per column · second series = needed at 1 µs");
+    noteBlock("buffers-notes", data, [
+      "No cache and no prefetcher on the array; FIFO depth is the latency-hiding mechanism.",
+      "Measured/derived on the 9B decode design; the weight streams q35m_a* are depth 1."
+    ]);
+  }
+
   X.register("bars", renderBars);
+  X.registerDataset("model_buffers", renderBuffers);
   X.registerDataset("vliw", function (data) {
     renderBars(data, "vliw", "chart-vliw", {
       extraNotes: ["Bars are stacked on the same cycle slot, so the total can exceed 1.0."]

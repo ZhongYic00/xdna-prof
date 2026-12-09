@@ -133446,6 +133446,888 @@ window.XDNA_VIZ = {
     "title": "VLIW bundle stream",
     "units": {}
   },
+  "model_buffers": {
+    "schema": "xdna.viz/v1",
+    "kind": "bars",
+    "title": "Buffer streams",
+    "subtitle": "9B decode design · 8 columns · FIFO depth is latency hiding",
+    "palette": {
+      "in flight": "#3470c8",
+      "needed at 1 µs": "#e68c28"
+    },
+    "payload": {
+      "categories": [
+        "col 0",
+        "col 1",
+        "col 2",
+        "col 3",
+        "col 4",
+        "col 5",
+        "col 6",
+        "col 7"
+      ],
+      "series": [
+        {
+          "name": "in flight",
+          "values": [
+            15360,
+            15296,
+            15360,
+            15296,
+            15360,
+            15296,
+            15360,
+            15296
+          ]
+        },
+        {
+          "name": "needed at 1 µs",
+          "values": [
+            6244.5,
+            6244.5,
+            6244.5,
+            6244.5,
+            6244.5,
+            6244.5,
+            6244.5,
+            6244.5
+          ]
+        }
+      ],
+      "y_label": "bytes per column",
+      "stacked": false,
+      "little_law": {
+        "bandwidth_gbps": 49.96,
+        "bandwidth_share_gbps": 6.24,
+        "columns": 8,
+        "needed": [
+          {
+            "bytes_needed_per_column": 3122.2,
+            "latency_us": 0.5
+          },
+          {
+            "bytes_needed_per_column": 6244.5,
+            "latency_us": 1.0
+          },
+          {
+            "bytes_needed_per_column": 12489.0,
+            "latency_us": 2.0
+          }
+        ],
+        "per_column": [
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 0,
+            "coverable_latency_us": 2.46,
+            "in_flight_bytes": 15360,
+            "streams": 7
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 1,
+            "coverable_latency_us": 2.45,
+            "in_flight_bytes": 15296,
+            "streams": 6
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 2,
+            "coverable_latency_us": 2.46,
+            "in_flight_bytes": 15360,
+            "streams": 7
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 3,
+            "coverable_latency_us": 2.45,
+            "in_flight_bytes": 15296,
+            "streams": 6
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 4,
+            "coverable_latency_us": 2.46,
+            "in_flight_bytes": 15360,
+            "streams": 7
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 5,
+            "coverable_latency_us": 2.45,
+            "in_flight_bytes": 15296,
+            "streams": 6
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 6,
+            "coverable_latency_us": 2.46,
+            "in_flight_bytes": 15360,
+            "streams": 7
+          },
+          {
+            "bandwidth_share_gbps": 6.24,
+            "column": 7,
+            "coverable_latency_us": 2.45,
+            "in_flight_bytes": 15296,
+            "streams": 6
+          }
+        ],
+        "per_stream": [
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a0"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a1"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a2"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a3"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a4"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a5"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a6"
+          },
+          {
+            "coverable_latency_us_at_share": 1.486,
+            "in_flight_bytes": 9280,
+            "name": "q35m_a7"
+          }
+        ]
+      },
+      "groups": {
+        "q35m": {
+          "in_flight_bytes": 122624,
+          "max_depth": 2,
+          "min_depth": 1,
+          "streams": 52
+        }
+      },
+      "streams": [
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a0",
+          "object_bytes": 9280,
+          "tile": [
+            0,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a1",
+          "object_bytes": 9280,
+          "tile": [
+            1,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a2",
+          "object_bytes": 9280,
+          "tile": [
+            2,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a3",
+          "object_bytes": 9280,
+          "tile": [
+            3,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a4",
+          "object_bytes": 9280,
+          "tile": [
+            4,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a5",
+          "object_bytes": 9280,
+          "tile": [
+            5,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a6",
+          "object_bytes": 9280,
+          "tile": [
+            6,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 9280,
+          "name": "q35m_a7",
+          "object_bytes": 9280,
+          "tile": [
+            7,
+            1
+          ],
+          "type": "9280xui8"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x0",
+          "object_bytes": 4352,
+          "tile": [
+            0,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x1",
+          "object_bytes": 4352,
+          "tile": [
+            1,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x2",
+          "object_bytes": 4352,
+          "tile": [
+            2,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x3",
+          "object_bytes": 4352,
+          "tile": [
+            3,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x4",
+          "object_bytes": 4352,
+          "tile": [
+            4,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x5",
+          "object_bytes": 4352,
+          "tile": [
+            5,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x6",
+          "object_bytes": 4352,
+          "tile": [
+            6,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 4352,
+          "name": "q35m_x7",
+          "object_bytes": 4352,
+          "tile": [
+            7,
+            1
+          ],
+          "type": "2176xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res0",
+          "object_bytes": 512,
+          "tile": [
+            0,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res1",
+          "object_bytes": 512,
+          "tile": [
+            1,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res2",
+          "object_bytes": 512,
+          "tile": [
+            2,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res3",
+          "object_bytes": 512,
+          "tile": [
+            3,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res4",
+          "object_bytes": 512,
+          "tile": [
+            4,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res5",
+          "object_bytes": 512,
+          "tile": [
+            5,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res6",
+          "object_bytes": 512,
+          "tile": [
+            6,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 1024,
+          "name": "q35m_res7",
+          "object_bytes": 512,
+          "tile": [
+            7,
+            3
+          ],
+          "type": "128xf32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M0",
+          "object_bytes": 128,
+          "tile": [
+            0,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R0",
+          "object_bytes": 128,
+          "tile": [
+            0,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M1",
+          "object_bytes": 128,
+          "tile": [
+            1,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R1",
+          "object_bytes": 128,
+          "tile": [
+            1,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M2",
+          "object_bytes": 128,
+          "tile": [
+            2,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R2",
+          "object_bytes": 128,
+          "tile": [
+            2,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M3",
+          "object_bytes": 128,
+          "tile": [
+            3,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R3",
+          "object_bytes": 128,
+          "tile": [
+            3,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M4",
+          "object_bytes": 128,
+          "tile": [
+            4,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R4",
+          "object_bytes": 128,
+          "tile": [
+            4,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M5",
+          "object_bytes": 128,
+          "tile": [
+            5,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R5",
+          "object_bytes": 128,
+          "tile": [
+            5,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M6",
+          "object_bytes": 128,
+          "tile": [
+            6,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R6",
+          "object_bytes": 128,
+          "tile": [
+            6,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_M7",
+          "object_bytes": 128,
+          "tile": [
+            7,
+            4
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 256,
+          "name": "q35m_R7",
+          "object_bytes": 128,
+          "tile": [
+            7,
+            5
+          ],
+          "type": "64xbf16"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd0",
+          "object_bytes": 64,
+          "tile": [
+            0,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd1",
+          "object_bytes": 64,
+          "tile": [
+            1,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd2",
+          "object_bytes": 64,
+          "tile": [
+            2,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd3",
+          "object_bytes": 64,
+          "tile": [
+            3,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd4",
+          "object_bytes": 64,
+          "tile": [
+            4,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd5",
+          "object_bytes": 64,
+          "tile": [
+            5,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd6",
+          "object_bytes": 64,
+          "tile": [
+            6,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 2,
+          "group": "q35m",
+          "in_flight_bytes": 128,
+          "name": "q35m_cmd7",
+          "object_bytes": 64,
+          "tile": [
+            7,
+            4
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 64,
+          "name": "q35m_T0",
+          "object_bytes": 64,
+          "tile": [
+            0,
+            5
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 64,
+          "name": "q35m_T2",
+          "object_bytes": 64,
+          "tile": [
+            2,
+            5
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 64,
+          "name": "q35m_T4",
+          "object_bytes": 64,
+          "tile": [
+            4,
+            5
+          ],
+          "type": "16xi32"
+        },
+        {
+          "depth": 1,
+          "group": "q35m",
+          "in_flight_bytes": 64,
+          "name": "q35m_T6",
+          "object_bytes": 64,
+          "tile": [
+            6,
+            5
+          ],
+          "type": "16xi32"
+        }
+      ],
+      "total_in_flight_bytes": 122624,
+      "warnings": [],
+      "source": {
+        "fifos": 52,
+        "path": "design.mlir",
+        "tiles": 160
+      },
+      "raw_schema": "xdna.buffers/v1"
+    }
+  },
+  "gelu_traffic": {
+    "schema": "xdna.viz/v1",
+    "kind": "table",
+    "title": "GELU traffic",
+    "subtitle": "2 channels · 131072 bytes moved · amplification 1.00×",
+    "palette": {
+      "moved": "#3470c8",
+      "needed": "#3c965a"
+    },
+    "payload": {
+      "columns": [
+        {
+          "key": "channel",
+          "label": "channel",
+          "type": "str"
+        },
+        {
+          "key": "direction",
+          "label": "direction",
+          "type": "str"
+        },
+        {
+          "key": "bds",
+          "label": "BDs",
+          "type": "int"
+        },
+        {
+          "key": "object_bytes",
+          "label": "object",
+          "type": "int",
+          "unit": "B"
+        },
+        {
+          "key": "bytes",
+          "label": "bytes",
+          "type": "int",
+          "unit": "B"
+        }
+      ],
+      "rows": [
+        {
+          "channel": "MM2S_0",
+          "direction": "MM2S",
+          "bds": 1,
+          "object_bytes": 65536,
+          "bytes": 65536
+        },
+        {
+          "channel": "S2MM_0",
+          "direction": "S2MM",
+          "bds": 1,
+          "object_bytes": 65536,
+          "bytes": 65536
+        }
+      ],
+      "amplification": 1.0,
+      "amplification_basis": "design BDs per dispatch",
+      "total_moved_bytes": 131072,
+      "design_bytes_per_dispatch": 131072.0,
+      "source": {
+        "counters": "GeluOperator_6ea5ee11_sh_counters.json",
+        "design_bds": 2,
+        "dispatches": 1,
+        "mlir": "design.mlir",
+        "shim_fifos": 2
+      },
+      "raw_schema": "xdna.traffic/v1"
+    }
+  },
   "trace_1core_diagnostics": {
     "kind": "diagnostics",
     "notes": [
@@ -184008,8 +184890,8 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "37b15ca7dea273d63e709978cacdbaf5a86d04a694d1be408e6c0597fefd63a8",
-  "datasets": 25,
+  "digest": "8947d98ff2c03ae06b9a03f3aa929c0319debd14047eb120dca521902696091c",
+  "datasets": 27,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -184135,6 +185017,16 @@ window.XDNA_VIZ_BUILD = {
       "name": "vliw.viz.json",
       "bytes": 1278,
       "sha256": "16494777fc3d28879393645238d7a86f57c47f2ab4f88b4b89be6f209c791584"
+    },
+    {
+      "name": "model_buffers.json",
+      "bytes": 13968,
+      "sha256": "ad99712b3b0c3757f7028b6500f991261866bbc2aa9c5f5990fe8e0846a159eb"
+    },
+    {
+      "name": "gelu_traffic.json",
+      "bytes": 820,
+      "sha256": "fd57bb60fde3f4d4445ae2281f498a3269f081b23cb3f38ab77cafc0582a4e36"
     }
   ]
 };

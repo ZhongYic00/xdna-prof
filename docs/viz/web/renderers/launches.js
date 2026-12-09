@@ -120,7 +120,42 @@
     ]);
   }
 
+  function renderTraffic(data) {
+    var p = data.payload;
+    var columns = p.columns || [];
+    var rows = p.rows || [];
+    applyHead("traffic", data);
+    var head = $("traffic-table-head");
+    var body = $("traffic-table-body");
+    if (!head || !body) throw new Error("traffic table containers missing");
+    head.innerHTML = "<tr>" + columns.map(function (col) {
+      var unit = col.unit === "us" ? "µs" : col.unit;
+      return "<th>" + esc(String(col.label).toUpperCase()) +
+        (unit ? ' <span style="font-weight:400;color:#94a3b8">(' + esc(unit) + ")</span>" : "") + "</th>";
+    }).join("") + "</tr>";
+    body.innerHTML = rows.map(function (row) {
+      return '<tr class="model-tile-row">' + columns.map(function (col) {
+        var numeric = col.type === "int" || col.type === "float";
+        return "<td" + (numeric ? ' class="num"' : "") + ">" + formatTableCell(row[col.key], col) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var stats = $("traffic-stats");
+    if (stats) {
+      stats.innerHTML =
+        statCard(num(p.amplification, 2) + "×", "Amplification", "bytes moved ÷ bytes asked") +
+        statCard(num(p.total_moved_bytes, 0) + " B", "Moved", "across the shim") +
+        statCard(num(p.design_bytes_per_dispatch, 0) + " B", "Design asked", "per dispatch") +
+        statCard("2", "Channels", "S2MM_0 + MM2S_0");
+    }
+    setText("traffic-subtitle", "2 channels · 131,072 bytes moved · amplification 1.00×");
+    noteBlock("traffic-notes", data, [
+      "Amplification = bytes moved ÷ bytes the design asked for; 1.0 means every byte that crossed the shim was needed.",
+      "Measured on the GELU fixture."
+    ]);
+  }
+
   X.registerDataset("trace_1core_launches", renderLaunches);
+  X.registerDataset("gelu_traffic", renderTraffic);
   X.registerDataset("model_trace_tiles", renderModelTiles);
 
 })(window.XDNA_APP);
