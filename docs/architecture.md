@@ -156,6 +156,22 @@ below are used consistently in issues and commit messages.
    where the work directory is; the trace BO and the `Profiler` objects are created on the
    first dispatch, not at attach time.
 
+## Trace cost
+
+Measured on the reference host (Qwen3-0.6B decode, 6.6 ms per dispatch, `win=tile`,
+`ARTLITE_PROFILE_EVENTS=INSTR_EVENT_0,INSTR_EVENT_1`):
+
+| trace buffer | dispatch | effect |
+|---|---:|---|
+| none (baseline) | 6.6 ms | — |
+| 1 MB | 7.1–7.3 ms | +0.6 ms (+9 %) |
+| 2 MB | 7.3–7.8 ms | +0.9 ms (+13 %) |
+| 8 MB | 8.3–8.4 ms | +1.7 ms (+26 %) |
+
+The cost is the per-dispatch device→host dump of the whole buffer (~0.2 ms/MB), not the
+trace itself. A full host-side scan of the region (for the exact per-dispatch split) used
+to add about 2 ms/MB; it is now gated behind `ARTLITE_PROFILE_COUNT_WINDOWS`.
+
 ## Paths that bypass I13 (and why)
 
 | Path | I13 applies? | Consequence |
@@ -163,4 +179,4 @@ below are used consistently in issues and commit messages.
 | `Program.dispatch` (rtc) | yes | full trace support |
 | overlay `Sequence.dispatch` | yes (via the same `_TraceKernel`) | full trace support for models |
 | `Kernel.dispatch_elf` (fused full ELF) | **no** | the full ELF is built after lowering, so no trace ops can be inserted; counters only |
-| a raw `OverlayDevice.dispatch(Transaction)` (the paging probe) | **no** | the design can be built with trace, but the hand-built transaction never carries the trace BO, so nothing is dumped |
+| a raw `OverlayDevice.dispatch(Transaction)` (the paging probe) | **yes**, since the trace flows are always pre-lowered and the arming transaction carries the head writes | the probe's `event0/event1` become one window per page load (220 windows, median 14,897 cycles on the reference probe) |
