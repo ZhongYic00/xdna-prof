@@ -276,6 +276,12 @@ overlay, and fused counter values have not been shown non-zero on this toolchain
 `phases` covers overlay dispatches and full-ELF dispatches. Model timings move
 between runs; only same-run A/B comparisons are meaningful.
 
+## Where the instrumentation sits
+
+[`docs/architecture.md`](docs/architecture.md) maps the six stages of an artlite build and run
+(jinja kernel -> MLIR design -> injected counters/trace) -> aiecc -> attach -> dispatch) to the
+18 instrumentation points, and lists the two paths that bypass the trace wrapper.
+
 ## Repository layout
 
 ```
