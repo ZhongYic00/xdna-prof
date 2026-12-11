@@ -282,6 +282,45 @@ def share_s2mm(mlir_text: str, cols: Iterable[int]) -> tuple[str, int]:
     return "\n".join(out), len(ends)
 
 
+def share_shim_endpoints(mlir_text: str) -> tuple[str, int]:
+    """Let each shim tile's out-stream endpoints share one S2MM channel.
+
+    Upstream declares the shim ends as ``aie.route_endpoint @name(%shim_noc_tile_C_0) DMA
+    {channelIndex = i, ...}``.  A trace overlay needs one S2MM channel on its egress
+    column, and a placed model uses both (its ``C`` and ``D`` out-streams).  Moving both
+    ends onto channel 0 with mutual ``aie.shareable_with`` -- which the dialect documents
+    as the author's explicit permission, overriding the lifetime analysis -- frees
+    channel 1 for the trace.  Returns (new text, number of endpoints moved).
+    """
+    pattern = re.compile(
+        r"^(?P<indent> *)aie\.route_endpoint @(?P<name>\w+)\((?P<tile>%[^)]+)\) DMA "
+        r"\{(?P<attrs>[^}]*)\}(?P<tail>.*)$")
+    by_tile: dict[str, list[str]] = {}
+    for line in mlir_text.split("\n"):
+        m = pattern.match(line)
+        if m and "__cons__dma" in m.group("name"):
+            by_tile.setdefault(m.group("tile"), []).append(m.group("name"))
+    if not by_tile:
+        return mlir_text, 0
+    moved = 0
+    out: list[str] = []
+    for line in mlir_text.split("\n"):
+        m = pattern.match(line)
+        if m is None or "__cons__dma" not in m.group("name"):
+            out.append(line)
+            continue
+        peers = by_tile.get(m.group("tile"), [])
+        attrs = re.sub(r"aie\.shareable_with = \[[^\]]*\],?\s*", "", m.group("attrs")).strip().rstrip(",")
+        attrs = re.sub(r"channelIndex = \d+", "channelIndex = 0", attrs)
+        if len(peers) > 1:
+            others = ", ".join("@" + n for n in peers if n != m.group("name"))
+            attrs = attrs + f", aie.shareable_with = [{others}]"
+            moved += 1
+        out.append(f"{m.group('indent')}aie.route_endpoint @{m.group('name')}({m.group('tile')}) "
+                   f"DMA {{{attrs}}}{m.group('tail')}")
+    return "\n".join(out), moved
+
+
 def _trace_egress_column(mlir_text: str) -> int | None:
     """The column the design's trace egress would land on: the first shim tile that has a
     pair of pinned S2MM out-stream ends to share, else the first shim tile."""
@@ -316,7 +355,7 @@ def _prelower(mlir_path: str, work_dir: str) -> str:
 
     out_path = os.path.join(work_dir, "design_xprof.mlir")
     profiling._run_aie_opt(
-        "builtin.module(aie-place-tiles,aie.device("
+        "builtin.module(aie.device("
         "aie-insert-trace-flows,"
         "aie-trace-to-config,aie-trace-pack-reg-writes,"
         "aie-inline-trace-config),aie-fuse-trace-buffers)",
@@ -362,14 +401,31 @@ def _hook_build() -> None:
                 return
             with open(mlir_path) as f:
                 text = f.read()
+            # (placement first: the shim tiles and their route endpoints only exist after it)
+            placed = os.path.join(work_dir, "design_xprof_placed.mlir")
+            from artlite import profiling as _artlite_profiling
+
+            _artlite_profiling._run_aie_opt("builtin.module(aie-place-tiles)", mlir_path, placed,
+                                            what="place (adapter)", tail=1200)
+            with open(placed) as f:
+                text = f.read()
+            os.remove(placed)
             col = _env_int("XDNA_PROFILE_SHARE_COL")
-            if col is None:
-                col = _trace_egress_column(text)
             changed = 0
-            if col is not None:
-                text = set_trace_egress(text, col)
-                text, changed = share_s2mm(text, [col])
-                STATE["share_col"] = col
+            if _env_flag("XDNA_PROFILE_SHARE_ENDPOINTS"):
+                # (the egress channel has to come from somewhere: this is the transform that
+                # frees one, and it is opt-in because aiecc's channel verifier still rejects
+                # two pinned ends on one channel -- see docs/adapter.md)
+                text, changed = share_shim_endpoints(text)
+            if changed == 0:  # (an older design: object FIFOs with pinned cons ports)
+                if col is None:
+                    col = _trace_egress_column(text)
+                if col is not None:
+                    text, changed = share_s2mm(text, [col])
+            if col is None:
+                col = _trace_egress_column(text) or 0
+            text = set_trace_egress(text, col)
+            STATE["share_col"] = col
             with open(mlir_path, "w") as f:
                 f.write(text)
             try:

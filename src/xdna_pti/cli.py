@@ -168,6 +168,8 @@ def _cmd_ext(args: argparse.Namespace) -> int:
         env["XDNA_PROFILE_NO_PRELOWER"] = "1"
     if args.share_col is not None:
         env["XDNA_PROFILE_SHARE_COL"] = str(args.share_col)
+    if args.share_endpoints:
+        env["XDNA_PROFILE_SHARE_ENDPOINTS"] = "1"
     command = args.command
     if command and command[0] == "--":
         command = command[1:]
@@ -366,6 +368,9 @@ def main(argv: list[str] | None = None) -> int:
                      help="parse each dump for an exact per-dispatch window count")
     ext.add_argument("--no-prelower", action="store_true")
     ext.add_argument("--share-col", type=int)
+    ext.add_argument("--share-endpoints", action="store_true",
+                     help="move each shim tile's out-stream ends onto one S2MM channel so the "
+                          "trace has the other (see docs/adapter.md for its current limit)")
     ext.add_argument("command", nargs=argparse.REMAINDER)
     ext.set_defaults(func=_cmd_ext)
 

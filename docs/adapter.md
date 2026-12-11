@@ -94,7 +94,23 @@ enable lateral-routing to redirect to a spare column
 ```
 
 The in-tree profiling freed a channel by rewriting the design's object FIFOs (unpinning the
-S2MM ends and giving each pair `aie.shareable_with`). Upstream now declares object FIFOs as
-`aie.objectfifo.pool` + `aie.objectfifo.segment`, where that rewrite does not apply, so the
-adapter reports the cause and leaves counters available. Two ways forward: give the new
-objectfifo form an equivalent sharing transform, or free a channel in the design itself.
+S2MM ends and giving each pair `aie.shareable_with`). Upstream changed the representation
+twice: object FIFOs are now `aie.objectfifo.pool` + segments, and the shim ends are
+`aie.route_endpoint @name(%shim_noc_tile_C_0) DMA {channelIndex = i, ...}`.
+
+What the adapter can do now (`--share-endpoints`): move each shim tile's two S2MM ends onto
+channel 0 and give them mutual `aie.shareable_with` -- the dialect documents that list as the
+author's explicit permission, overriding its lifetime analysis. With that, the **trace
+lowering succeeds** (the sequence gets its BD + task push). What still blocks is aiecc's own
+verifier:
+
+```
+error: 'aie.route_endpoint' op pinned S2MM DMA channel 0 is out of range or already in use
+on this tile
+```
+
+i.e. two ends explicitly pinned to one channel are refused, `aie.shareable_with` or not. The
+next step is to leave the pairing to the allocation passes
+(`aie-objectfifo-allocate`, `aie-substitute-shim-dma-allocations`) instead of pinning in the
+text; `aie-annotate-shim-sharing` on these designs produces only empty lists, so its lifetime
+analysis would not grant the share on its own.
