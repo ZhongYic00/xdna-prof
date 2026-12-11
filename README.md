@@ -276,6 +276,14 @@ overlay, and fused counter values have not been shown non-zero on this toolchain
 `phases` covers overlay dispatches and full-ELF dispatches. Model timings move
 between runs; only same-run A/B comparisons are meaningful.
 
+## Profiling an unpatched artlite
+
+[`xdna-prof ext`](docs/adapter.md) installs the instrumentation from outside by
+monkeypatching artlite's Python surface (build, attach, overlay sequence, kernel dispatch,
+buffer syncs) and running the command with that adapter loaded. Counter sampling and host
+phase accounting work on stock upstream; trace additionally needs a free shim S2MM channel
+(see the document).
+
 ## Where the instrumentation sits
 
 [`docs/architecture.md`](docs/architecture.md) maps the six stages of an artlite build and run

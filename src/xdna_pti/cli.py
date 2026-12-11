@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema
-from xdna_pti import __version__, dispatch, metrics, phases, pmode, trace, viz
+from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -147,6 +147,34 @@ def _cmd_trace(args: argparse.Namespace) -> int:
         for w in rep["warnings"]:
             print(f"  [{w['code']}] {w.get('detail','')}")
     return 0 if rep["summary"]["count"] else 6
+
+
+def _cmd_ext(args: argparse.Namespace) -> int:
+    """Run a command with the external profiling adapter installed (artlite unmodified)."""
+    env = {}
+    mode = args.mode
+    if mode:
+        env["ARTLITE_PROFILE"] = mode
+    for flag, name in (("counters", "ARTLITE_PROFILE_COUNTERS"), ("tiles", "ARTLITE_PROFILE_TILES"),
+                       ("events", "ARTLITE_PROFILE_EVENTS"), ("size", "ARTLITE_PROFILE_TRACE_SIZE"),
+                       ("sample_every", "ARTLITE_PROFILE_SAMPLE_EVERY"), ("dir", "ARTLITE_PROFILE_DIR"),
+                       ("win", "XDNA_PROFILE_WIN")):
+        value = getattr(args, flag, None)
+        if value is not None:
+            env[name] = str(value)
+    if args.count_windows:
+        env["XDNA_PROFILE_COUNT_WINDOWS"] = "1"
+    if args.no_prelower:
+        env["XDNA_PROFILE_NO_PRELOWER"] = "1"
+    if args.share_col is not None:
+        env["XDNA_PROFILE_SHARE_COL"] = str(args.share_col)
+    command = args.command
+    if command and command[0] == "--":
+        command = command[1:]
+    if not command:
+        print("xdna-prof ext: no command (use: xdna-prof ext [opts] -- <cmd...>)", file=sys.stderr)
+        return 2
+    return adapter.run(command, env=env)
 
 
 def _cmd_dispatch(args: argparse.Namespace) -> int:
@@ -323,6 +351,23 @@ def main(argv: list[str] | None = None) -> int:
     vz.add_argument("--out", default="-")
     vz.add_argument("--no-print", action="store_true")
     vz.set_defaults(func=_cmd_viz)
+
+    ext = sub.add_parser("ext", help="run a command with the external profiling adapter "
+                                     "(artlite unmodified)")
+    ext.add_argument("--mode", choices=["counters", "trace"])
+    ext.add_argument("--counters", help="counter specs, e.g. \"m:77:77,core:33:34\"")
+    ext.add_argument("--tiles", help="tile selection for counters/trace")
+    ext.add_argument("--events", help="trace event names")
+    ext.add_argument("--size", type=int, help="trace buffer bytes")
+    ext.add_argument("--sample-every", type=int, help="sample every N dispatches")
+    ext.add_argument("--dir", help="output directory")
+    ext.add_argument("--win", help="kernel event window (applies to models whose win is empty)")
+    ext.add_argument("--count-windows", action="store_true",
+                     help="parse each dump for an exact per-dispatch window count")
+    ext.add_argument("--no-prelower", action="store_true")
+    ext.add_argument("--share-col", type=int)
+    ext.add_argument("command", nargs=argparse.REMAINDER)
+    ext.set_defaults(func=_cmd_ext)
 
     dv = sub.add_parser("dispatch", help="join a trace and a phases report -> xdna.dispatch/v1")
     dv.add_argument("--trace", required=True)
