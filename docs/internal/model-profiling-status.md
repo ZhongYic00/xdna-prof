@@ -503,3 +503,36 @@ xdna-sched traffic DESIGN.mlir COUNTERS --bds-per-dispatch 33304 --object-bytes 
 1. `parse_trace` 把每个标记输出成 **B 和 E 两条事件**，只数 name 会算成 2 倍；必须只数 `ph == "B"`。
 2. 前几个 run 没有计数（`None`），要按「沿用上一个值」处理，否则整段判定失败。
 3. 包数（32 B）不等于窗口数（1 包约装 10 个事件），所以只有解析才是准的。
+
+## code paging 的开销能不能 profile（2026-12-11）
+
+**能测成本，还画不出时间线。** 现有工具能拿到「一次页加载多贵」，拿不到「加载与计算交替的完整时间线」。
+
+### 已测（本机，paging probe 自带的 event0/event1 窗口 + core 计数器）
+
+paging probe（`tests/operators/test_paging.py`）在核里对每次页加载都打了
+`event0()/event1()`，所以它自己的计数器就是页加载耗时：
+
+| transport | 负载 | 实测 |
+|---|---|---|
+| **self-DMA**（vision 式：shim 广播 → core 自搬进 PM） | 5 槽 = **28,800 B** | **15,057 cycles ≈ 8.3 µs**，即 **1.91 B/cycle** |
+| **memtile**（decode 式：memtile store → 核请求） | 32 B 页 | **113 cycles** |
+| memtile | 32 B + **11,584 B** 两页 | **19,722 cycles** |
+
+self-DMA 的 1.91 B/cycle 与 indexhub 报告里 1.9–2.4 B/cycle 一致；绝对值比报告（Strix Halo）慢，
+因为本机是 Strix Point。报告里 SD15 的 2 槽 × 5,760 B = 11,520 B ≈ 4,830 cycles ≈ 2.7 µs 是同一条曲线上的点。
+
+### 为什么还画不出时间线
+
+1. paging probe 用 `OverlayDevice` + **手搓 transaction** dispatch，不走 `Program.dispatch`，
+   也不走 overlay 的 `Sequence`；trace BO 因此从未被 append → 没有 `.ttbin`。
+   我们的 `_TraceKernel` 覆盖了 `Program` 和 `Sequence` 两条路，**没覆盖裸 transaction**。
+2. 一旦把 trace BO 接进 `OverlayDevice.dispatch`（`_arm_trace` 那套已有），probe 的
+   `event0/event1` 就会变成「一次页加载一个窗口」，直接得到加载/计算交替的时间线。
+3. 0.6B Q4_1 **不使用 paging**（`paged_formats` 只对 4 种以上格式的模型生效，如 Llama Q3_K_M）；
+   要模型级 paging 时间线，得用 4 格式的 GGUF。
+
+### 红线提醒
+
+probe 的 `read_aie_reg()` 走的是 debug tile-access（`AMDXDNA_AIE_TILE_READ`）。它只在 **dispatch 结束、
+阵列空闲** 之后读，这正是 2026-11-27 事故的反面；任何时间线方案都不允许在核运行时读 PM。
