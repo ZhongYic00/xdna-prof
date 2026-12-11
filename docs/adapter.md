@@ -64,6 +64,24 @@ The window counter pair reports 1,149,792 cycles per sample (8 tiles, `win=tile`
 aggregate of that dispatch's ~1k-cycle kernel windows -- the same shape the in-tree
 instrumentation produced.
 
+## Generality check (4 models, same command, no model-specific code)
+
+The adapter names no model, architecture or shape: it reads `design.mlir`, artlite's profile
+configuration and the instrumented run. Four decoders were profiled with identical options
+(`--mode counters --counters 33:34 --win tile --tiles first:8 --sample-every 1`):
+
+| model | format | operators | dispatches | wall (us) | device busy (us) | host tax (us) | counters |
+|---|---|---|---:|---:|---:|---:|---|
+| Qwen3-0.6B | Q4_1 | `LlamaDecodeOperator` | 4 | 2778.8 / 6790.2 / 6326.0 / 6304.5 | 2688.9 / 6630.9 / 6244.8 / 6255.0 | 50-159 | sampled |
+| Qwen3-0.6B | Q8_0 | `LlamaDecodeOperator` (other quant) | 2 | 4763.5 / 12277.5 | 4570.6 / 12177.0 | 101-193 | sampled |
+| Qwen3.5-9B | Q4_K_M | `QwenDecodeOperator` | 2 | 8328.8 / 85298.8 | 8291.7 / 85177.5 | 37-121 | sampled |
+| LFM3-1.7B | QAD-Q4_0 | `LfmDecodeOperator` | 2 | 5760.7 / 19266.0 | 5675.7 / 19196.0 | 70-85 | sampled |
+
+What the check establishes: the same build hook, attach hook, sequence hook, kernel hooks and
+window injection work for a second quantisation of one model, for a 4-format model 15x
+larger, and for a different architecture family -- including the async `submit`/`wait`
+dispatch path (the 9B and LFM3 runs would report no rows if only `dispatch` were hooked).
+
 ## Known limitation: trace needs a free shim S2MM channel
 
 `aie-insert-trace-flows` routes the trace to a shim column's S2MM channel and refuses when
