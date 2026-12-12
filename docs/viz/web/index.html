@@ -156,6 +156,7 @@ h2 .zh{font-size:.72em;color:var(--muted);font-weight:500;margin-left:6px}
 .chart-bandwidth{min-height:400px}
 .chart-stream{min-height:300px}
 .chart-cfg{min-height:210px;height:210px;min-width:1200px}
+.chart-traffic-split{min-height:320px}
 .chart-error{margin:16px 20px;padding:10px 12px;border:1px solid #f1c1c1;background:var(--red-soft);color:#8b2f2f;border-radius:9px;font-size:13px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .grid-2 > .card{min-width:0}
@@ -452,6 +453,7 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
     <button class="tab-button" type="button" role="tab" id="tab-model-trace" data-tab="model-trace" aria-controls="panel-model-trace" aria-selected="false" tabindex="-1">Model trace</button>
     <button class="tab-button" type="button" role="tab" id="tab-vliw" data-tab="vliw" aria-controls="panel-vliw" aria-selected="false" tabindex="-1">VLIW</button>
     <button class="tab-button" type="button" role="tab" id="tab-streams" data-tab="streams" aria-controls="panel-streams" aria-selected="false" tabindex="-1">Streams</button>
+    <button class="tab-button" type="button" role="tab" id="tab-traffic" data-tab="traffic" aria-controls="panel-traffic" aria-selected="false" tabindex="-1">Traffic</button>
     <button class="tab-button" type="button" role="tab" id="tab-host-power" data-tab="host-power" aria-controls="panel-host-power" aria-selected="false" tabindex="-1">Host &amp; power</button>
     <button class="tab-button" type="button" role="tab" id="tab-data" data-tab="data" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data</button>
   </div>
@@ -710,6 +712,54 @@ footer .fine{font-family:var(--mono);font-size:11px;margin-top:4px}
           report; conflict counts over window cycles are the meaningful figure. The core L1 and shim
           counters are measured on the GELU fixture; memtile banks 0–15 have not yet run on a model.
         </p>
+      </div>
+    </section>
+
+    <!-- ================= ARRAY-EDGE TRAFFIC ================= -->
+    <section class="section" id="traffic-split" aria-labelledby="traffic-split-h">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Array-edge traffic</p>
+          <h2 id="traffic-split-h">Array-edge traffic</h2>
+          <p class="section-desc">
+            0.6B Q4_1 shim traffic split by the design's route endpoints, with memtile bytes joined
+            where the shim counter is not byte-accurate. The table keeps the measured source visible
+            per stream.
+          </p>
+        </div>
+        <div class="section-actions">
+          <span class="active-pill">4 streams · 1 byte-less</span>
+        </div>
+      </div>
+      <div class="stats" id="traffic-split-stats"></div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3 id="traffic-split-chart-title">Array-edge traffic</h3>
+            <p id="traffic-split-chart-subtitle">per shim channel, attributed by route endpoints</p>
+          </div>
+          <span class="tag">MB left · events right</span>
+        </div>
+        <div id="chart-traffic-split" class="chart chart-traffic-split" role="img" aria-label="Measured bytes and descriptor events per array-edge stream"></div>
+        <div class="notes" id="traffic-split-chart-notes"></div>
+      </div>
+
+      <div class="card chart-card" style="margin-top:18px">
+        <div class="card-head">
+          <div>
+            <h3 id="traffic-split-title">Per-stream split</h3>
+            <p id="traffic-split-subtitle">measured / calibrated source per stream</p>
+          </div>
+          <span class="tag">table · 4 rows</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table traffic-split-table">
+            <thead id="traffic-split-table-head"></thead>
+            <tbody id="traffic-split-table-body"></tbody>
+          </table>
+        </div>
+        <div class="notes" id="traffic-split-notes"></div>
       </div>
     </section>
 

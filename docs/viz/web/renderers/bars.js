@@ -229,7 +229,79 @@
     ]);
   }
 
+  function renderTrafficSplitBars(data) {
+    var p = data.payload;
+    applyHead("traffic-split-chart", data);
+    setText("traffic-split-chart-subtitle", "per shim channel, attributed by the design's route endpoints");
+    var option = {
+      animation: false,
+      grid: { left: 64, right: 64, top: 62, bottom: 46, containLabel: true },
+      legend: {
+        top: 8, left: "center", itemWidth: 11, itemHeight: 8, itemGap: 16,
+        textStyle: { color: COLORS.ink2, fontSize: 11.5 }
+      },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        confine: true,
+        backgroundColor: "#ffffff", borderColor: "#dbe3ee", borderWidth: 1,
+        padding: [9, 12], textStyle: { color: COLORS.ink, fontSize: 12 },
+        extraCssText: "box-shadow:0 14px 36px -16px rgba(15,23,42,.45);border-radius:10px;",
+        formatter: function (params) {
+          var rows = Array.isArray(params) ? params : [params];
+          var head = rows.length ? rows[0].axisValueLabel || rows[0].axisValue : "";
+          return "<div style='min-width:220px'><div style='font-weight:650;margin-bottom:4px'>" + esc(head) + "</div>" +
+            rows.map(function (r) {
+              var unit = r.seriesName.indexOf("MB") >= 0 ? " MB" : " events";
+              return "<div style='font-size:12px'>" + r.marker + esc(r.seriesName) + ": <b>" +
+                numCompact(r.value) + "</b>" + unit + "</div>";
+            }).join("") + "</div>";
+        }
+      },
+      xAxis: {
+        type: "category",
+        data: p.categories || [],
+        axisTick: { show: false },
+        axisLine: { lineStyle: { color: "#cbd5e1" } },
+        axisLabel: { color: COLORS.ink2, fontSize: 11, interval: 0 }
+      },
+      yAxis: [
+        {
+          type: "value", name: "measured MB", position: "left",
+          nameTextStyle: { color: COLORS.muted, fontSize: 10.5 },
+          axisLabel: { color: COLORS.muted, fontSize: 10.5 },
+          splitLine: { lineStyle: { color: "#eef2f7" } }
+        },
+        {
+          type: "value", name: "events / dispatch", position: "right",
+          nameTextStyle: { color: COLORS.muted, fontSize: 10.5 },
+          axisLabel: { color: COLORS.muted, fontSize: 10.5 },
+          splitLine: { show: false }
+        }
+      ],
+      series: [
+        {
+          name: (p.series[0] || {}).name || "measured bytes (MB)",
+          type: "bar", yAxisIndex: 0, barMaxWidth: 34,
+          data: (p.series[0] || {}).values || [],
+          itemStyle: { color: COLORS.blue, borderRadius: [3, 3, 0, 0] },
+          label: { show: true, position: "top", fontSize: 9.5, color: COLORS.muted,
+            formatter: function (x) { return numCompact(x.value); } }
+        },
+        {
+          name: (p.series[1] || {}).name || "descriptor events / dispatch",
+          type: "bar", yAxisIndex: 1, barMaxWidth: 34,
+          data: (p.series[1] || {}).values || [],
+          itemStyle: { color: COLORS.amber, borderRadius: [3, 3, 0, 0] }
+        }
+      ]
+    };
+    mountECharts("chart-traffic-split", option);
+    noteBlock("traffic-split-chart-notes", data, []);
+  }
+
   X.register("bars", renderBars);
+  X.registerDataset("traffic_split_bars", renderTrafficSplitBars);
   X.registerDataset("model_buffers", renderBuffers);
   X.registerDataset("vliw", function (data) {
     renderBars(data, "vliw", "chart-vliw", {

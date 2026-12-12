@@ -245,7 +245,52 @@
 
   X.registerDataset("gelu_traffic", renderTraffic);
   X.registerDataset("model_trace_kernels", renderKernels);
+  function renderTrafficSplit(data) {
+    var p = data.payload;
+    var columns = p.columns || [];
+    var rows = p.rows || [];
+    var summary = p.summary || {};
+    setText("traffic-split-title", "Per-stream split");
+    setText("traffic-split-subtitle", "measured / calibrated source per stream");
+    var head = $("traffic-split-table-head");
+    var body = $("traffic-split-table-body");
+    if (!head || !body) throw new Error("traffic split table containers missing");
+    head.innerHTML = "<tr>" + columns.map(function (col) {
+      var unit = col.unit === "us" ? "µs" : col.unit;
+      return "<th>" + esc(String(col.label).toUpperCase()) +
+        (unit ? ' <span style="font-weight:400;color:#94a3b8">(' + esc(unit) + ")</span>" : "") + "</th>";
+    }).join("") + "</tr>";
+    body.innerHTML = rows.map(function (row) {
+      return '<tr class="model-tile-row">' + columns.map(function (col) {
+        var numeric = col.type === "int" || col.type === "float";
+        var text = col.key === "amplification" && row[col.key] != null
+          ? num(row[col.key], 4) + "×"
+          : formatTableCell(row[col.key], col);
+        return "<td" + (numeric ? ' class="num"' : "") + ">" + text + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var stats = $("traffic-split-stats");
+    if (stats) {
+      var a = rows.filter(function (r) { return r.stream === "A"; })[0] || {};
+      stats.innerHTML =
+        statCard("1.0334×", "A amplification", "341.0 MB moved / 330.0 MB necessary") +
+        statCard("114,688 B", "D = KV cache exactly", "896 objects × 128 B") +
+        statCard("1 / 4", "Byte-less streams", "X · MM2S:1 events only") +
+        statCard(num(summary.measured_bytes, 0) + " B", "Measured bytes", "S2MM C + D");
+    }
+    var notes = $("traffic-split-notes");
+    if (notes) {
+      notes.innerHTML = "<strong>Export notes:</strong><ul>" +
+        "<li>MM2S (DDR→array) counts descriptor <i>tasks</i>; S2MM (array→DDR) counts <i>objects</i>, so only S2MM rows are byte-accurate from the counter itself.</li>" +
+        "<li>A's bytes come from the memtile counters (per-object ring), not from the shim counter.</li>" +
+        "<li>X has no byte figure: a controlled run shows the MM2S counter does not scale with data (same 1,144 events at a 63-token prompt and at 512-token KV depth), and the memtile cannot split A from X because its two S2MM channels report one mirrored count.</li>" +
+        "<li>0.6B numbers; Qwen3.5-9B measures A = 4,597,608,960 B → 1.0001×.</li>" +
+        "</ul>";
+    }
+  }
+
   X.registerDataset("model_dispatch", renderDispatchPanorama);
+  X.registerDataset("traffic_split", renderTrafficSplit);
   X.registerDataset("model_trace_tiles", renderModelTiles);
 
 })(window.XDNA_APP);

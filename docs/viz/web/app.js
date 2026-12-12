@@ -217,6 +217,8 @@
     "model_stream",
     "model_buffers",
     "gelu_traffic",
+    "traffic_split_bars",
+    "traffic_split",
     "trace_1core_launches",
     "trace_1core_lanes",
     "trace_1core_bandwidth",
@@ -259,6 +261,11 @@
       id: "streams", label: "Streams",
       sections: ["buffers", "traffic", "bank-conflicts"],
       keys: ["model_buffers", "gelu_traffic"]
+    },
+    {
+      id: "traffic", label: "Traffic",
+      sections: ["traffic-split"],
+      keys: ["traffic_split_bars", "traffic_split"]
     },
     {
       id: "host-power", label: "Host & power",

@@ -8,7 +8,7 @@ Double-click `index.html` (a `file://` URL) and the page works.
 ```
 docs/viz/web/
 ├── index.html                  # header, diagnostics, seven-tab nav, chart cards
-├── data.js                     # GENERATED: window.XDNA_VIZ = <29 datasets> (~5.0 MB)
+├── data.js                     # GENERATED: window.XDNA_VIZ = <31 datasets> (~5.0 MB)
 ├── core.js                     # shared state/utilities/registry/dispatch bus
 ├── app.js                      # bootstrap: render loop, data table, chrome/status
 ├── renderers/                  # one module per kind / specialized view
@@ -33,11 +33,13 @@ docs/viz/web/
 └── vendor/                     # local ECharts/d3/d3-flame-graph + licenses
 ```
 
-`docs/viz/data/` has 25 `*.viz.json` exports plus three raw reports
-(`model_buffers.json`, `gelu_traffic.json`, `model_trace_kernels.json`, `model_dispatch.json`). `build.py` wraps the raw reports
-into existing kinds and emits **29 datasets** as `window.XDNA_VIZ`. Other raw
-files (`trace_1core.json`, `gelu_sched.json`, `gelu_bundles_sched.json`) are
-inputs/artifacts, not rendered datasets.
+`docs/viz/data/` has 25 `*.viz.json` exports plus six additional JSON datasets:
+raw reports (`model_buffers.json`, `gelu_traffic.json`, `model_trace_kernels.json`,
+`model_dispatch.json`, `traffic_split.json`) and the ready-made
+`traffic_split_bars.json` bars envelope. `build.py` wraps the raw reports into
+existing kinds and emits **31 datasets** as `window.XDNA_VIZ`. Other raw files
+(`trace_1core.json`, `gelu_sched.json`, `gelu_bundles_sched.json`) are inputs/artifacts,
+not rendered datasets.
 
 ## Open the page
 
@@ -49,8 +51,8 @@ xdg-open docs/viz/web/index.html      # or double-click it in a file manager
 No server. A browser with `file://` + classic `<script>` support is enough
 (Chrome/Chromium/Firefox/Safari current versions).
 
-The dashboard uses seven lazy-rendered tabbed views — **Overview**, **Trace (1-core)**,
-**Model trace**, **VLIW**, **Streams**, **Host & power**, **Data**. The sticky tab bar supports
+The dashboard uses eight lazy-rendered tabbed views — **Overview**, **Trace (1-core)**,
+**Model trace**, **VLIW**, **Streams**, **Traffic**, **Host & power**, **Data**. The sticky tab bar supports
 `role="tablist"`/`tab`/`tabpanel`, arrow keys, deep links (`#tab=vliw` or
 `?tab=model-trace`), and calls `resize()` on ECharts instances when a panel becomes
 visible. Only the active panel renders, so datasets are only charted when their
@@ -62,6 +64,7 @@ Tab grouping:
 - **Model trace** — Qwen3-0.6B decode host timeline, tiles, diagnostics and status.
 - **VLIW** — Bundle stream, GELU bundle table, model bundle table.
 - **Streams** — Buffer streams (FIFO depth), GELU traffic amplification, measured bank conflicts/DMA.
+- **Traffic** — Array-edge traffic split: dual-axis bar chart + per-stream table.
 - **Host & power** — Host vs device, Estimated bandwidth, Host metrics (pmode + readback).
 - **Data** — dataset/build manifest.
 
@@ -91,12 +94,14 @@ The sections below are the underlying views:
 | Streams: Buffer streams | `model_buffers.json` (raw `xdna.buffers/v1`, wrapped as `bars`) | in-flight bytes per column vs bytes needed at 1 µs; 9B decode design; FIFO depth |
 | Streams: GELU traffic | `gelu_traffic.json` (raw `xdna.traffic/v1`, wrapped as `table`) | channel/BD/byte table + 1.00× amplification; GELU fixture |
 | Streams: Bank conflicts | hardcoded measured counters | core L1 conflicts, memtile banks 0–15 (not yet run), shim finished BDs |
-| 18 Data | build manifest | dataset table (29 datasets), source SHA-256, versions |
+| Traffic: Array-edge traffic | `traffic_split_bars.json` (bars) + `traffic_split.json` (raw `xdna.split/v1`, wrapped as `table`) | dual-axis MB/events chart + per-stream A/C/D/X table, amplification, source; 1 byte-less stream |
+| 18 Data | build manifest | dataset table (31 datasets), source SHA-256, versions |
 
 **Model trace note:** d0 is 2353.3 µs wall (2120.4 busy + 232.8 tax, warmup); d1 is 208.0 µs
-wall (90.9 busy + 117.1 tax) — host tax ≈ 117 µs on a 208 µs dispatch. Trace
-windows are 1000-cycle event-window slices (`ARTLITE_PROFILE_WIN=tile`), not
-kernel call duration; median is 1000 cycles and no 57k-interval timeline is shown.
+wall (90.9 busy + 117.1 tax) — host tax ≈ 117 µs on a 208 µs dispatch. A trace window is
+one `_tile` kernel call (~1k cycles). With `ARTLITE_PROFILE_COUNT_WINDOWS=1`,
+`dispatch_source=meta_windows_total` gives the exact per-dispatch split; without
+that switch it is approximate and the report warns `W_DISPATCH_GUESS`.
 
 **Bundle tables** (`gelu_bundles`, `model_bundles`) are **static post-RA
 assembly**, not runtime PC traces. Loop names are shown as exported; model
@@ -202,7 +207,7 @@ python3 docs/viz/web/build.py --check    # validate inputs only, write nothing
 ```
 
 The script reads `docs/viz/data/*.viz.json` plus the raw buffer/traffic reports
-(currently **29 datasets total**), validates the
+(currently **31 datasets total**), validates the
 `xdna.viz/v1` envelope and per-kind payloads (`timeline`, `flame`, `bars`,
 `line`, `histogram`, `roofline`, `diagnostics`, `table`, `lanes`,
 `bundle_table`, `bundle_stream`), assigns `window.XDNA_VIZ` keyed by file stem and adds a
@@ -223,17 +228,18 @@ Headless render (Playwright + Chrome for Testing 159 / Chromium 1255):
 
 ```bash
 npx playwright screenshot --full-page \
-  "file://$PWD/docs/viz/web/index.html" /tmp/viz/web18.png
+  "file://$PWD/docs/viz/web/index.html" /tmp/viz/web19.png
 # per-tab screenshots: /tmp/viz/web15-{overview,trace,model-trace,vliw,host-power,data}.png
 # Streams tab: /tmp/viz/web16.png
 # Model trace tab: /tmp/viz/web18.png
+# Traffic tab: /tmp/viz/web19.png
 ```
 
 Expected `window.XDNA_VIZ_STATUS`:
 
 ```json
-{"ok": true, "datasets": 29, "expectedDatasets": 29, "charts": 21,
- "canvases": 22, "flameSvgs": 1, "errors": [],
+{"ok": true, "datasets": 31, "expectedDatasets": 31, "charts": 22,
+ "canvases": 23, "flameSvgs": 1, "errors": [],
  "activeDispatch": 0, "lanesSeries": 5, "bandwidthSeries": 1,
  "stream": {"dataset": "model_stream", "functions": 13, "bundles": 1038,
             "slotRows": 7, "cfg": {"nodes": 18, "edges": 30, "loops": 13},
@@ -241,14 +247,14 @@ Expected `window.XDNA_VIZ_STATUS`:
  "diagnostics": {"info": 1, "warn": 1, "error": 0}}
 ```
 
-**21 charts after all tabs have been opened:** timeline, hierarchy, host/device,
+**22 charts after all tabs have been opened:** timeline, hierarchy, host/device,
 model host/device, flame, bundle-stream CFG, bundle-stream swimlane, buffer
-streams, metric lanes, estimated bandwidth, SOL, roofline, activity, overlap,
-bubble, 2 `pmode` panels, vliw, coverage, readback, histogram. Bundle/traffic
-tables + launch table + both diagnostics panels are HTML; model trace contributes
-one host timeline chart only. Charts are lazy: an initial Overview load reports
-only its own charts.
-**22 canvases** because the dense activity custom series uses three canvas
+streams, array-edge traffic, metric lanes, estimated bandwidth, SOL, roofline,
+activity, overlap, bubble, 2 `pmode` panels, vliw, coverage, readback, histogram.
+Bundle/table traffic + launch table + diagnostics panels are HTML; model trace
+contributes one host timeline chart only. Charts are lazy: an initial Overview load
+reports only its own charts.
+**23 canvases** because the dense activity custom series uses three canvas
 layers. Request log has **zero** non-`file:` URLs.
 
 ## Vendored libraries

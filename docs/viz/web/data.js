@@ -185135,14 +185135,310 @@ window.XDNA_VIZ = {
     "units": {
       "cycles": "cycles"
     }
+  },
+  "traffic_split": {
+    "schema": "xdna.viz/v1",
+    "kind": "table",
+    "title": "Array-edge traffic split",
+    "subtitle": "0.6B Q4_1 · measured shim + memtile attribution",
+    "palette": {
+      "A": "#3470c8",
+      "C": "#3c965a",
+      "D": "#e68c28",
+      "X": "#969696"
+    },
+    "payload": {
+      "columns": [
+        {
+          "key": "stream",
+          "label": "stream",
+          "type": "str"
+        },
+        {
+          "key": "dir_ch",
+          "label": "dir:ch",
+          "type": "str"
+        },
+        {
+          "key": "granularity",
+          "label": "granularity",
+          "type": "str"
+        },
+        {
+          "key": "events_per_dispatch",
+          "label": "events / dispatch",
+          "type": "int"
+        },
+        {
+          "key": "bytes_per_dispatch",
+          "label": "bytes / dispatch",
+          "type": "int",
+          "unit": "B"
+        },
+        {
+          "key": "necessary",
+          "label": "necessary",
+          "type": "int",
+          "unit": "B"
+        },
+        {
+          "key": "amplification",
+          "label": "amp",
+          "type": "float"
+        },
+        {
+          "key": "source",
+          "label": "source",
+          "type": "str"
+        }
+      ],
+      "rows": [
+        {
+          "stream": "A",
+          "dir_ch": "MM2S:0",
+          "granularity": "task",
+          "events_per_dispatch": 680,
+          "bytes_per_dispatch": 341032960,
+          "necessary": 330000000,
+          "amplification": 1.0334,
+          "source": "measured (memtile)"
+        },
+        {
+          "stream": "C",
+          "dir_ch": "S2MM:0",
+          "granularity": "object",
+          "events_per_dispatch": 2696,
+          "bytes_per_dispatch": 345088,
+          "necessary": null,
+          "amplification": null,
+          "source": "measured"
+        },
+        {
+          "stream": "D",
+          "dir_ch": "S2MM:1",
+          "granularity": "object",
+          "events_per_dispatch": 896,
+          "bytes_per_dispatch": 114688,
+          "necessary": null,
+          "amplification": null,
+          "source": "measured"
+        },
+        {
+          "stream": "X",
+          "dir_ch": "MM2S:1",
+          "granularity": "task",
+          "events_per_dispatch": 1144,
+          "bytes_per_dispatch": null,
+          "necessary": null,
+          "amplification": null,
+          "source": "unmeasured (events only)"
+        }
+      ],
+      "summary": {
+        "measured_bytes": 459776,
+        "streams": 4,
+        "with_bytes": 3
+      },
+      "warnings": [
+        {
+          "code": "I_GRANULARITY",
+          "detail": "MM2S counts task completions and S2MM counts objects: the S2MM side is byte-accurate (one completion per object the core pushes), the MM2S side needs a calibration or the memtile counters for bytes"
+        },
+        {
+          "code": "W_DUPLICATE_CHANNEL",
+          "detail": "MM2S:0 is in more than one counters file; the first one wins (pass the run whose memtile counters you pair it with first)"
+        }
+      ],
+      "source": {
+        "design": "/home/zyc/.cache/artlite/tc-7069ccba68a7/rtc_3145817c15d27206/design.mlir",
+        "memtile": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_mt_counters.json",
+        "memtile_labels": [
+          "DMA_S2MM_SEL0_FINISHED_BD->DMA_S2MM_SEL0_FINISHED_BD count"
+        ],
+        "memtile_stream": "A",
+        "objects": {
+          "A": 10240,
+          "C": 128,
+          "D": 128,
+          "X": 4352
+        },
+        "shim": [
+          "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+          "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+          "/tmp/viz/x1/LlamaDecodeOperator_f7ab6eff_sh_counters.json"
+        ],
+        "wrap_threshold": 2147483648
+      },
+      "streams": [
+        {
+          "amplification": 1.0334,
+          "bytes": [
+            341032960,
+            341032960,
+            341032960
+          ],
+          "bytes_median": 341032960,
+          "channel": 0,
+          "counters": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+          "direction": "MM2S",
+          "events": [
+            680,
+            680,
+            680
+          ],
+          "events_total": 2040,
+          "granularity": "task",
+          "memtile_bds": [
+            33304,
+            33304,
+            33304
+          ],
+          "necessary": 330000000,
+          "object_bytes": 10240,
+          "samples": 3,
+          "source": "measured (memtile)",
+          "stream": "A",
+          "tiles_per_sample": 8
+        },
+        {
+          "amplification": null,
+          "bytes": [
+            345088,
+            345088,
+            345088
+          ],
+          "bytes_median": 345088,
+          "bytes_source": "object counter x object size",
+          "bytes_total": 1035264,
+          "channel": 0,
+          "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+          "direction": "S2MM",
+          "events": [
+            2696,
+            2696,
+            2696
+          ],
+          "events_total": 8088,
+          "granularity": "object",
+          "necessary": null,
+          "object_bytes": 128,
+          "samples": 3,
+          "source": "measured",
+          "stream": "C",
+          "tiles_per_sample": 8
+        },
+        {
+          "amplification": null,
+          "bytes": [
+            114688,
+            114688,
+            114688
+          ],
+          "bytes_median": 114688,
+          "bytes_source": "object counter x object size",
+          "bytes_total": 344064,
+          "channel": 1,
+          "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+          "direction": "S2MM",
+          "events": [
+            896,
+            896,
+            896
+          ],
+          "events_total": 2688,
+          "granularity": "object",
+          "necessary": null,
+          "object_bytes": 128,
+          "samples": 3,
+          "source": "measured",
+          "stream": "D",
+          "tiles_per_sample": 8
+        },
+        {
+          "amplification": null,
+          "bytes_median": null,
+          "channel": 1,
+          "counters": "/tmp/viz/x1/LlamaDecodeOperator_f7ab6eff_sh_counters.json",
+          "direction": "MM2S",
+          "events": [
+            1144,
+            1144,
+            1144
+          ],
+          "events_total": 3432,
+          "granularity": "task",
+          "necessary": null,
+          "object_bytes": 4352,
+          "samples": 3,
+          "source": null,
+          "stream": "X",
+          "tiles_per_sample": 8
+        }
+      ],
+      "raw_schema": "xdna.split/v1"
+    }
+  },
+  "traffic_split_bars": {
+    "kind": "bars",
+    "notes": [
+      "MM2S rows count descriptor tasks, so their byte bar is only there when the memtile counters or a calibration supplied it",
+      "S2MM rows count objects: bytes = events x the design's object size"
+    ],
+    "palette": {
+      "alu": "#969696",
+      "dispatch": "#3c965a",
+      "expected": "#9a9a9a",
+      "lda": "#3470c8",
+      "ldb": "#3c965a",
+      "lock_stall": "#825ab4",
+      "mem_stall": "#c84646",
+      "mv": "#825ab4",
+      "st": "#e68c28",
+      "suspect": "#c84646",
+      "vec": "#c84646",
+      "window": "#3470c8"
+    },
+    "payload": {
+      "categories": [
+        "A (MM2S:0)",
+        "C (S2MM:0)",
+        "D (S2MM:1)",
+        "X (MM2S:1)"
+      ],
+      "series": [
+        {
+          "name": "measured bytes (MB)",
+          "values": [
+            341.033,
+            0.345,
+            0.115,
+            0.0
+          ]
+        },
+        {
+          "name": "descriptor events / dispatch",
+          "values": [
+            680,
+            2696,
+            896,
+            1144
+          ]
+        }
+      ],
+      "y_label": "MB (left) / events (right)"
+    },
+    "schema": "xdna.viz/v1",
+    "subtitle": "per shim channel, attributed by the design's route endpoints",
+    "title": "Array-edge traffic",
+    "units": {}
   }
 };
 
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "9c92805a05cd0bf7a1e5a31a7185305f2dcbec89fac6b47dd9fe03ddc6316b83",
-  "datasets": 29,
+  "digest": "5a5e99e95cdde17154dcfaa29bd2f1d45004cd52569ed35e73a2f380100961f3",
+  "datasets": 31,
   "sources": [
     {
       "name": "bubble.viz.json",
@@ -185288,6 +185584,16 @@ window.XDNA_VIZ_BUILD = {
       "name": "model_dispatch.json",
       "bytes": 1419,
       "sha256": "06f1ca17398aca12b9f72e5c73e6f3c403fe21285cdbb4cdd4335be7f0f47e8a"
+    },
+    {
+      "name": "traffic_split.json",
+      "bytes": 3660,
+      "sha256": "6327b101917cfd48f83902f529c872bdf9696c9ce67eed39a0305a05368761d4"
+    },
+    {
+      "name": "traffic_split_bars.json",
+      "bytes": 1205,
+      "sha256": "149c72c7469099df55222a2f9229671be72da4eaa088384236efdbd62bba8665"
     }
   ]
 };

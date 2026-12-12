@@ -382,7 +382,7 @@ def summarize(doc: dict[str, Any]) -> str:
     return kind
 
 
-RAW_FILES = ("model_buffers.json", "gelu_traffic.json", "model_trace_kernels.json", "model_dispatch.json")
+RAW_FILES = ("model_buffers.json", "gelu_traffic.json", "model_trace_kernels.json", "model_dispatch.json", "traffic_split.json", "traffic_split_bars.json")
 
 
 def wrap_model_buffers(raw: dict[str, Any]) -> dict[str, Any]:
@@ -538,6 +538,52 @@ def wrap_model_dispatch(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def wrap_traffic_split(raw: dict[str, Any]) -> dict[str, Any]:
+    rows = []
+    for stream in raw.get("streams") or []:
+        events = stream.get("events") or []
+        rows.append({
+            "stream": stream.get("stream"),
+            "dir_ch": f"{stream.get('direction')}:{stream.get('channel')}",
+            "granularity": stream.get("granularity"),
+            "events_per_dispatch": events[0] if events else None,
+            "bytes_per_dispatch": stream.get("bytes_median"),
+            "necessary": stream.get("necessary"),
+            "amplification": stream.get("amplification"),
+            "source": stream.get("source") or "unmeasured (events only)",
+        })
+    columns = [
+        {"key": "stream", "label": "stream", "type": "str"},
+        {"key": "dir_ch", "label": "dir:ch", "type": "str"},
+        {"key": "granularity", "label": "granularity", "type": "str"},
+        {"key": "events_per_dispatch", "label": "events / dispatch", "type": "int"},
+        {"key": "bytes_per_dispatch", "label": "bytes / dispatch", "type": "int", "unit": "B"},
+        {"key": "necessary", "label": "necessary", "type": "int", "unit": "B"},
+        {"key": "amplification", "label": "amp", "type": "float"},
+        {"key": "source", "label": "source", "type": "str"},
+    ]
+    return {
+        "schema": SCHEMA,
+        "kind": "table",
+        "title": "Array-edge traffic split",
+        "subtitle": "0.6B Q4_1 · measured shim + memtile attribution",
+        "palette": {"A": "#3470c8", "C": "#3c965a", "D": "#e68c28", "X": "#969696"},
+        "payload": {
+            "columns": columns,
+            "rows": rows,
+            "summary": raw.get("summary"),
+            "warnings": raw.get("warnings", []),
+            "source": raw.get("source"),
+            "streams": raw.get("streams"),
+            "raw_schema": raw.get("schema"),
+        },
+    }
+
+
+def wrap_identity(raw: dict[str, Any]) -> dict[str, Any]:
+    return raw
+
+
 def load_raw_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     datasets: dict[str, Any] = {}
     sources: list[dict[str, Any]] = []
@@ -546,6 +592,8 @@ def load_raw_datasets() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         "gelu_traffic": wrap_gelu_traffic,
         "model_trace_kernels": wrap_model_trace_kernels,
         "model_dispatch": wrap_model_dispatch,
+        "traffic_split": wrap_traffic_split,
+        "traffic_split_bars": wrap_identity,
     }
     for filename in RAW_FILES:
         path = DATA_DIR / filename
