@@ -1,0 +1,144 @@
+{
+  "schema": "xdna.split/v1",
+  "source": {
+    "design": "/home/zyc/.cache/artlite/tc-7069ccba68a7/rtc_3145817c15d27206/design.mlir",
+    "memtile": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_mt_counters.json",
+    "memtile_labels": [
+      "DMA_S2MM_SEL0_FINISHED_BD->DMA_S2MM_SEL0_FINISHED_BD count"
+    ],
+    "memtile_stream": "A",
+    "objects": {
+      "A": 10240,
+      "C": 128,
+      "D": 128,
+      "X": 4352
+    },
+    "shim": [
+      "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+      "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+      "/tmp/viz/x1/LlamaDecodeOperator_f7ab6eff_sh_counters.json"
+    ],
+    "wrap_threshold": 2147483648
+  },
+  "streams": [
+    {
+      "amplification": 1.0334,
+      "bytes": [
+        341032960,
+        341032960,
+        341032960
+      ],
+      "bytes_median": 341032960,
+      "channel": 0,
+      "counters": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+      "direction": "MM2S",
+      "events": [
+        680,
+        680,
+        680
+      ],
+      "events_total": 2040,
+      "granularity": "task",
+      "memtile_bds": [
+        33304,
+        33304,
+        33304
+      ],
+      "necessary": 330000000,
+      "object_bytes": 10240,
+      "samples": 3,
+      "source": "measured (memtile)",
+      "stream": "A",
+      "tiles_per_sample": 8
+    },
+    {
+      "amplification": null,
+      "bytes": [
+        345088,
+        345088,
+        345088
+      ],
+      "bytes_median": 345088,
+      "bytes_source": "object counter x object size",
+      "bytes_total": 1035264,
+      "channel": 0,
+      "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+      "direction": "S2MM",
+      "events": [
+        2696,
+        2696,
+        2696
+      ],
+      "events_total": 8088,
+      "granularity": "object",
+      "necessary": null,
+      "object_bytes": 128,
+      "samples": 3,
+      "source": "measured",
+      "stream": "C",
+      "tiles_per_sample": 8
+    },
+    {
+      "amplification": null,
+      "bytes": [
+        114688,
+        114688,
+        114688
+      ],
+      "bytes_median": 114688,
+      "bytes_source": "object counter x object size",
+      "bytes_total": 344064,
+      "channel": 1,
+      "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+      "direction": "S2MM",
+      "events": [
+        896,
+        896,
+        896
+      ],
+      "events_total": 2688,
+      "granularity": "object",
+      "necessary": null,
+      "object_bytes": 128,
+      "samples": 3,
+      "source": "measured",
+      "stream": "D",
+      "tiles_per_sample": 8
+    },
+    {
+      "amplification": null,
+      "bytes_median": null,
+      "channel": 1,
+      "counters": "/tmp/viz/x1/LlamaDecodeOperator_f7ab6eff_sh_counters.json",
+      "direction": "MM2S",
+      "events": [
+        1144,
+        1144,
+        1144
+      ],
+      "events_total": 3432,
+      "granularity": "task",
+      "necessary": null,
+      "object_bytes": 4352,
+      "samples": 3,
+      "source": null,
+      "stream": "X",
+      "tiles_per_sample": 8
+    }
+  ],
+  "summary": {
+    "measured_bytes": 459776,
+    "streams": 4,
+    "with_bytes": 3
+  },
+  "warnings": [
+    {
+      "code": "I_GRANULARITY",
+      "detail": "MM2S counts task completions and S2MM counts objects: the S2MM side is byte-accurate (one completion per object the core pushes), the MM2S side needs a calibration or the memtile counters for bytes"
+    },
+    {
+      "code": "W_DUPLICATE_CHANNEL",
+      "detail": "MM2S:0 is in more than one counters file; the first one wins (pass the run whose memtile counters you pair it with first)"
+    }
+  ]
+}

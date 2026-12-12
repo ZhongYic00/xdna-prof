@@ -1,0 +1,54 @@
+{
+  "kind": "bars",
+  "notes": [
+    "MM2S rows count descriptor tasks, so their byte bar is only there when the memtile counters or a calibration supplied it",
+    "S2MM rows count objects: bytes = events x the design's object size"
+  ],
+  "palette": {
+    "alu": "#969696",
+    "dispatch": "#3c965a",
+    "expected": "#9a9a9a",
+    "lda": "#3470c8",
+    "ldb": "#3c965a",
+    "lock_stall": "#825ab4",
+    "mem_stall": "#c84646",
+    "mv": "#825ab4",
+    "st": "#e68c28",
+    "suspect": "#c84646",
+    "vec": "#c84646",
+    "window": "#3470c8"
+  },
+  "payload": {
+    "categories": [
+      "A (MM2S:0)",
+      "C (S2MM:0)",
+      "D (S2MM:1)",
+      "X (MM2S:1)"
+    ],
+    "series": [
+      {
+        "name": "measured bytes (MB)",
+        "values": [
+          341.033,
+          0.345,
+          0.115,
+          0.0
+        ]
+      },
+      {
+        "name": "descriptor events / dispatch",
+        "values": [
+          680,
+          2696,
+          896,
+          1144
+        ]
+      }
+    ],
+    "y_label": "MB (left) / events (right)"
+  },
+  "schema": "xdna.viz/v1",
+  "subtitle": "per shim channel, attributed by the design's route endpoints",
+  "title": "Array-edge traffic",
+  "units": {}
+}
