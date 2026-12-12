@@ -1,6 +1,7 @@
 """The traffic table: shim split joined with memtile bytes."""
 
 import json
+from pathlib import Path
 
 from xdna_pti import split
 
@@ -136,3 +137,28 @@ def test_discover_sources_reads_the_manifest(tmp_path):
     assert [p.name for p in shim_files] == ["x_sh_counters.json"]
     assert memtile is not None and memtile.name == "y_mt_counters.json"
     assert found == design
+
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "traffic"
+
+
+def test_reproduces_a_recorded_run():
+    """The 0.6B fixture is a recorded run: the table must reproduce its bytes exactly.
+
+    Shim counters (S2MM 0/1) plus memtile counters from one build; the input side comes from
+    the memtile (per object), the output side from the shim's object counter.  This is the
+    regression that the warmup/median bug and the object-size parsing broke before.
+    """
+    report = split.analyze([FIXTURES / "0.6b_sh_counters.json"],
+                           FIXTURES / "0.6b_design.mlir",
+                           memtile_counters=FIXTURES / "0.6b_mt_counters.json",
+                           memtile_stream="A", necessary={"A": 330_000_000},
+                           skip_first=1)
+    rows = {r["stream"]: r for r in report["streams"]}
+    assert rows["A"]["bytes_median"] == 341_032_960
+    assert rows["A"]["amplification"] == 1.0334
+    assert rows["A"]["source"] == "measured (memtile)"
+    assert rows["C"]["bytes_median"] == 345_088
+    assert rows["C"]["granularity"] == "object"
+    assert rows["D"]["bytes_median"] == 114_688   # (KV cache: 896 objects x 128 B)
+    assert "W_PROGRAM_MISMATCH" not in [w["code"] for w in report["warnings"]]

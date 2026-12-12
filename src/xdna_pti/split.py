@@ -118,6 +118,23 @@ def analyze(shim_counters: list[str | Path], design: str | Path, *,
             seen[key] = 1
             rows.append(dict(channel, counters=str(path)))
 
+    # Every stream the design declares belongs in the table, even when this run's two shim
+    # counters sampled another channel: an unsampled stream shows events but no count.
+    sampled = {(row["direction"], row["channel"]) for row in rows}
+    for declared in shim.parse_streams(design):
+        key = (declared["direction"], declared["channel"])
+        if key in sampled:
+            continue
+        sampled.add(key)
+        rows.append({"direction": declared["direction"], "channel": declared["channel"],
+                     "stream": declared["stream"], "granularity": shim.GRANULARITY.get(declared["direction"]),
+                     "object_bytes": objects.get(declared["stream"]), "events": [],
+                     "samples": 0, "tiles_per_sample": 0, "counters": None})
+        warnings.append({"code": "I_UNSAMPLED",
+                         "detail": f"{declared['direction']}:{declared['channel']} "
+                                   f"({declared['stream']}) is in the design but this run's counters "
+                                   "sampled another channel of the shim"})
+
     # the memtile counts the input objects; attribute them to one stream
     memtile_bds: list[int] = []
     memtile_meta: dict = {}

@@ -77,6 +77,15 @@ The `D` row of the 0.6B table is the cross-check that makes the object side trus
 896 x 128 B = 114,688 B per token is exactly the model's KV cache (28 layers x 2 x 8 heads x
 128 dim x 2 B).
 
+## Offline regression
+
+`tests/fixtures/traffic/` holds one recorded run (0.6B Q4_1: shim S2MM counters, memtile
+counters, and the design's route endpoints and pools), and
+`tests/test_split.py::test_reproduces_a_recorded_run` re-derives the table from it without a
+device: A/MM2S:0 = 341,032,960 B (1.0334x), C/S2MM:0 = 345,088 B, D/S2MM:1 = 114,688 B. The
+fixture also covers the unsampled-stream case: the run's two shim counters only watched S2MM,
+so the table still lists A and X with `I_UNSAMPLED` and takes A's bytes from the memtile.
+
 ## The boundary: X bytes
 
 The MM2S side counts descriptor completions, and a controlled run shows it is not
