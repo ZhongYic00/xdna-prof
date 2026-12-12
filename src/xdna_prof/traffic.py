@@ -217,3 +217,71 @@ def analyze(mlir: str | Path, counters: str | Path, *, necessary_bytes: int | No
         "amplification_basis": basis,
         "warnings": warnings,
     }
+
+
+# --------------------------------------------------------------------------- memtile counters
+MEMTILE_SCHEMA = "xdna.memtile_traffic/v1"
+
+
+def memtile(counters: str | Path, object_bytes: int, necessary_bytes: int | None = None,
+            *, skip_zero: bool = True) -> dict:
+    """Memtile BD counters -> per-sample bytes and amplification.
+
+    ``*_mt_counters.json`` from ``xdna-prof ext --counters mt:25:25 --sample-every 1``
+    holds one counter value per tile per sampled dispatch.  Summing the tiles of one
+    timestamp gives the BDs of that dispatch; one BD moves ``object_bytes`` (the A-stream
+    object, e.g. 9280 B for Qwen3.5-9B Q4_K).  This is the overlay-path traffic probe:
+    the shim counters are 0 on that path, the memtile counters are not.
+    """
+    if object_bytes <= 0:
+        raise ValueError("object_bytes must be > 0")
+    parsed = json.loads(Path(counters).read_text())
+    events = parsed if isinstance(parsed, list) else parsed.get("events", [])
+    labels: set[str] = set()
+    per_ts: dict[float, int] = {}
+    for e in events:
+        if e.get("ph") != "C":
+            continue
+        name = str(e.get("name", ""))
+        if e.get("cat") not in (None, "npu_counter") and "FINISHED_BD" not in name:
+            continue
+        if "FINISHED_BD" not in name:
+            continue
+        labels.add(name)
+        ts = float(e.get("ts", 0.0))
+        per_ts[ts] = per_ts.get(ts, 0) + int(e.get("args", {}).get("value") or 0)
+
+    warnings: list[dict] = []
+    rows = []
+    for ts, bds in sorted(per_ts.items()):
+        if skip_zero and bds == 0:
+            continue
+        nbytes = bds * object_bytes
+        amp = None if not necessary_bytes else round(nbytes / int(necessary_bytes), 6)
+        rows.append({"sample": len(rows), "ts_us": ts, "bds": bds,
+                     "bytes": nbytes, "amplification": amp})
+    if not rows:
+        warnings.append({"code": "W_NO_SAMPLES",
+                         "detail": "no nonzero FINISHED_BD samples; did the run dispatch?"})
+    if len(labels) > 1:
+        warnings.append({"code": "W_MULTIPLE_COUNTERS",
+                         "detail": f"{len(labels)} FINISHED_BD labels in one file; "
+                                   "the rows sum them together (check for mirrored counters)"})
+    med_bds = sorted(r["bds"] for r in rows)[(len(rows) - 1) // 2] if rows else None
+    med_bytes = med_bds * object_bytes if med_bds is not None else None
+    med_amp = (round(med_bytes / int(necessary_bytes), 6)
+               if med_bytes is not None and necessary_bytes else None)
+    if med_amp is not None and med_amp > 1.10:
+        warnings.append({"code": "W_AMPLIFIED",
+                         "detail": f"median {med_bytes} B vs necessary {necessary_bytes} B: "
+                                   f"{med_amp:.3f}x"})
+    return {
+        "schema": MEMTILE_SCHEMA,
+        "source": {"counters": Path(counters).name, "object_bytes": object_bytes,
+                   "necessary_bytes": necessary_bytes, "labels": sorted(labels)},
+        "samples": rows,
+        "summary": {"samples": len(rows), "median_bds": med_bds,
+                    "median_bytes": med_bytes, "median_amplification": med_amp,
+                    "skipped_zero": skip_zero},
+        "warnings": warnings,
+    }

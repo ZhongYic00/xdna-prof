@@ -19,7 +19,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from xdna_prof import schema
+from xdna_prof import schema, traffic
 from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
@@ -177,6 +177,36 @@ def _cmd_ext(args: argparse.Namespace) -> int:
         print("xdna-prof ext: no command (use: xdna-prof ext [opts] -- <cmd...>)", file=sys.stderr)
         return 2
     return adapter.run(command, env=env)
+
+
+def _cmd_memtile(args: argparse.Namespace) -> int:
+    """Memtile BD counters -> per-sample bytes / amplification (overlay path)."""
+    try:
+        rep = traffic.memtile(args.counters, args.object_bytes,
+                              necessary_bytes=args.necessary,
+                              skip_zero=not args.keep_zero)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"xdna-prof memtile: {exc}", file=sys.stderr)
+        return 2
+    with (_SCHEMAS / "xdna.memtile_traffic.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof memtile: schema: {e}", file=sys.stderr)
+        return 5
+    if args.json:
+        Path(args.json).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if not args.no_print:
+        print(f"{'sample':>6} {'ts_us':>12} {'bds':>10} {'bytes':>14} {'amp':>8}")
+        for r in rep["samples"]:
+            amp = "-" if r["amplification"] is None else f"{r['amplification']:.4f}"
+            print(f"{r['sample']:>6} {r['ts_us']:>12.1f} {r['bds']:>10} {r['bytes']:>14} {amp:>8}")
+        s_ = rep["summary"]
+        print(f"median: bds {s_['median_bds']} bytes {s_['median_bytes']} "
+              f"amp {s_['median_amplification']}")
+        for w in rep["warnings"]:
+            print(f"  [{w['code']}] {w['detail']}")
+    return 0
 
 
 def _cmd_dispatch(args: argparse.Namespace) -> int:
@@ -373,6 +403,16 @@ def main(argv: list[str] | None = None) -> int:
                           "trace has the other (see docs/adapter.md for its current limit)")
     ext.add_argument("command", nargs=argparse.REMAINDER)
     ext.set_defaults(func=_cmd_ext)
+
+    mt = sub.add_parser("memtile", help="memtile BD counters -> bytes/amplification")
+    mt.add_argument("counters", help="*_mt_counters.json from `ext --counters mt:25:25`")
+    mt.add_argument("--object-bytes", type=int, required=True,
+                    help="bytes one BD moves (the A-stream object, e.g. 9280)")
+    mt.add_argument("--necessary", type=int, help="algorithmically necessary bytes")
+    mt.add_argument("--keep-zero", action="store_true", help="keep zero samples (prefill gaps)")
+    mt.add_argument("--json", help="write the report here")
+    mt.add_argument("--no-print", action="store_true")
+    mt.set_defaults(func=_cmd_memtile)
 
     dv = sub.add_parser("dispatch", help="join a trace and a phases report -> xdna.dispatch/v1")
     dv.add_argument("--trace", required=True)

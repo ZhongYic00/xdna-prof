@@ -47,7 +47,10 @@ Outputs, all generic (nothing is model- or run-specific):
 - `out/trace_meta.json` -- per-dump window totals when `--count-windows` is on
 
 Then `xdna-prof trace`, `xdna-prof dispatch` and `xdna-prof viz` consume those files as
-usual.
+usual. For weight traffic on the overlay path, use
+`--mode counters --counters mt:25:25 --sample-every 1` and then
+`xdna-prof memtile out/*_mt_counters.json --object-bytes 9280 --necessary 4597088256`;
+this is the path that measured Qwen3.5-9B decode at A=1.0001.
 
 ## Measured on stock artlite (2026-12-11 upstream)
 

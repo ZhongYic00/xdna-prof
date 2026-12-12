@@ -126,6 +126,7 @@ versions are recorded in `env.toolchain`).
 | `trace [--size BYTES] [--tiles SEL] [--rotate N] [--worker-count N] [--tile-list ...] [--lateral] [--distribute] [--out P] [--perfetto P] -- CMD` | stream trace around a command |
 | `phases [--warmup N] [--out P] -- CMD` | host-side phase accounting |
 | `pmode MODE [--no-pkexec]` | set the NPU power mode |
+| `memtile COUNTERS --object-bytes B [--necessary B] [--json P]` | memtile BD counters -> per-sample bytes/amplification (works on overlay designs) |
 | `dispatch --trace T [--phases P] [--warmup N]` | per-dispatch panorama: host wall/tax and the dispatch's kernel windows in one table |
 | `viz --trace REPORT --kind timeline\|flame\|hist [--out P]` | one report to one `xdna.viz/v1` chart |
 
@@ -248,6 +249,14 @@ kernel windows and their median cycles. A trace report already carries both side
 `host` spans and its `kernels`), so it is the natural input; a `phases` report adds the
 H2D/submit/wait/D2H split when one is supplied for the same run, and a mismatch between
 the two runs is reported instead of silently joined.
+
+**Model traffic without shim counters.** On overlay designs the shim `traffic`
+section still reads 0; `memtile` does not. `xdna-prof ext --counters mt:25:25
+--sample-every 1` writes one value per memtile per dispatch, and
+`xdna-prof memtile COUNTERS --object-bytes 9280 --necessary 4597088256` sums the
+tiles of each timestamp and reports bytes and amplification. For Qwen3.5-9B decode
+this measures **495,432 BD × 9280 B = 4.5976 GB** vs a 4.5971 GB image:
+**A = 1.0001**, i.e. no traffic amplification.
 
 **Bank conflicts and DMA traffic.** These are the closest XDNA equivalents of
 ncu's cache analyses, and all of them are counter events rather than caches:

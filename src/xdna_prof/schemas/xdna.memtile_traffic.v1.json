@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.memtile_traffic/v1",
+  "title": "Memtile BD counters -> bytes and amplification",
+  "type": "object",
+  "required": ["schema", "source", "samples", "summary"],
+  "properties": {
+    "schema": {"const": "xdna.memtile_traffic/v1"},
+    "source": {
+      "type": "object",
+      "required": ["counters", "object_bytes"],
+      "properties": {
+        "counters": {"type": "string"},
+        "object_bytes": {"type": "integer", "minimum": 1},
+        "necessary_bytes": {"type": ["integer", "null"]},
+        "labels": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sample", "ts_us", "bds", "bytes"],
+        "properties": {
+          "sample": {"type": "integer", "minimum": 0},
+          "ts_us": {"type": "number"},
+          "bds": {"type": "integer", "minimum": 0},
+          "bytes": {"type": "integer", "minimum": 0},
+          "amplification": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["samples"],
+      "properties": {
+        "samples": {"type": "integer", "minimum": 0},
+        "median_bds": {"type": ["integer", "null"]},
+        "median_bytes": {"type": ["integer", "null"]},
+        "median_amplification": {"type": ["number", "null"]},
+        "skipped_zero": {"type": "boolean"}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "object"}}
+  }
+}

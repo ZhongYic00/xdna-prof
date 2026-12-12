@@ -18,3 +18,17 @@ def test_dry_run_emits_valid_json(capsys):
 def test_sections_command(capsys):
     assert cli.main(["sections"]) == 0
     assert "window" in capsys.readouterr().out
+
+
+def test_memtile_cli(tmp_path, capsys):
+    import json
+    p = tmp_path / "mt.json"
+    p.write_text(json.dumps([
+        {"name": "mt:DMA_S2MM_SEL0_FINISHED_BD count", "cat": "npu_counter", "ph": "C",
+         "ts": 1.0, "pid": 1, "args": {"value": 495432}},
+    ]))
+    rc = cli.main(["memtile", str(p), "--object-bytes", "9280",
+                   "--necessary", "4597088256"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "median" in out and "1.0001" in out
