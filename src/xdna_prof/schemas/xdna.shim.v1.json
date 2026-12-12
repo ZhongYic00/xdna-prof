@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.shim/v1",
+  "title": "Shim-level traffic split (channel -> stream)",
+  "type": "object",
+  "required": ["schema", "source", "channels", "samples"],
+  "properties": {
+    "schema": {"const": "xdna.shim/v1"},
+    "source": {"type": "object"},
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["column", "direction", "channel", "endpoint"],
+        "properties": {
+          "column": {"type": "integer"},
+          "row": {"type": "integer"},
+          "direction": {"enum": ["MM2S", "S2MM"]},
+          "channel": {"type": "integer"},
+          "stream": {"type": ["string", "null"]},
+          "endpoint": {"type": "string"}
+        }
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["direction", "channel", "samples", "events_median", "events_total"],
+        "properties": {
+          "direction": {"enum": ["MM2S", "S2MM"]},
+          "channel": {"type": "integer"},
+          "stream": {"type": ["string", "null"]},
+          "samples": {"type": "integer"},
+          "events_median": {"type": "integer"},
+          "events_total": {"type": "integer"},
+          "events": {"type": "array", "items": {"type": "integer"}},
+          "bytes_per_descriptor": {"type": "integer"},
+          "bytes_median": {"type": "integer"},
+          "bytes_total": {"type": "integer"}
+        }
+      }
+    },
+    "samples": {"type": "array", "items": {"type": "object"}},
+    "warnings": {"type": "array"}
+  }
+}

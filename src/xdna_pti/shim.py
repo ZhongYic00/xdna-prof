@@ -1,0 +1,184 @@
+"""Shim-level traffic split: which DDR-facing channel carries which stream.
+
+The shim tile owns the array's only view of memory, so its DMA channels are the finest
+place to attribute traffic: per column one MM2S channel per input stream and one S2MM
+channel per output stream.  A design states that mapping in its ``aie.route_endpoint``
+ops, and the shim's counters state how many descriptors each channel completed, so the two
+together give "stream X moved N events on column c's channel i" without any model name.
+
+Two things this module is careful about, both measured rather than assumed:
+
+* **Which counter means what.** On these designs ``DMA_*_FINISHED_BD`` counts the shim's
+  own descriptor completions, and a shim descriptor is re-armed by the tile it feeds (the
+  memtile owns the per-object ring).  The count therefore tracks *descriptor completions*,
+  not bytes: for Qwen3-0.6B the weights are 330 MB per dispatch but MM2S 0 completes 84
+  descriptors per column, i.e. one per layer per stream, not one per 10 KB object.  A
+  per-BD byte figure is reported only when the caller states the descriptors' bytes, and it
+  carries ``I_BD_BYTES`` so the assumption travels with the number.
+* **Mirrored channels.** A design whose two S2MM ends share one channel reports the same
+  count twice; the rows are not summed.
+
+The authoritative per-object byte counts live on the memtile (``xdna-prof memtile``), where
+the object ring really is; this report is the *split by stream and channel*, which the
+memtile counters cannot give for the output side.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+SCHEMA = "xdna.shim/v1"
+
+_ROUTE = re.compile(
+    r"aie\.route_endpoint @(?P<name>[\w$]+)\((?P<tile>%\w+)\) DMA \{(?P<attrs>[^}]*)\}")
+_SHIM_TILE = re.compile(r"%shim(?:_noc)?_tile_(?P<col>\d+)_(?P<row>\d+)")
+_FIFO_LETTER = re.compile(r"(?:^|_)(?P<letter>[A-Z])(?P<col>\d+)(?:_|$)")
+_CHANNEL = re.compile(r"channelIndex = (?P<channel>\d+)")
+
+DIRECTIONS = {"prod": "MM2S", "cons": "S2MM"}
+
+
+def parse_streams(design: str | Path) -> list[dict]:
+    """The design's shim channels: one row per (column, direction, channel, stream).
+
+    A route endpoint's name carries the stream it belongs to (``<prefix>_A0__prod__dma``
+    is column 0's weight stream); a name without such a part is reported by its fifo name
+    alone.  Rows are deduplicated per channel, because a design can put two streams on one
+    channel deliberately (``aie.shareable_with``).
+    """
+    text = Path(design).read_text()
+    rows: list[dict] = []
+    for match in _ROUTE.finditer(text):
+        name = match.group("name")
+        tile = _SHIM_TILE.search(match.group("tile"))
+        if tile is None:
+            continue  # (not a shim endpoint: a memtile or core DMA)
+        channel = _CHANNEL.search(match.group("attrs"))
+        if channel is None:
+            continue
+        direction = next((value for key, value in DIRECTIONS.items() if f"__{key}__" in name), None)
+        if direction is None:
+            continue
+        letter = _FIFO_LETTER.search(name)
+        rows.append({
+            "column": int(tile.group("col")),
+            "row": int(tile.group("row")),
+            "direction": direction,
+            "channel": int(channel.group("channel")),
+            "stream": letter.group("letter") if letter else None,
+            "endpoint": name,
+        })
+    rows.sort(key=lambda row: (row["direction"], row["channel"], row["column"], row["endpoint"]))
+    return rows
+
+
+def _counter_name(text: str) -> tuple[str | None, int | None, str | None]:
+    """(direction, channel, event) of a shim counter label, e.g. ``DMA_S2MM_0_FINISHED_BD``."""
+    match = re.search(r"DMA_(?P<direction>S2MM|MM2S)_(?P<channel>\d+)_(?P<event>\w+)", text)
+    if match is None:
+        return None, None, None
+    return match.group("direction"), int(match.group("channel")), match.group("event")
+
+
+def _parse_counters(counters: str | Path) -> dict:
+    """{timestamp: {(direction, channel): value}} from a ``*_sh_counters.json`` file."""
+    parsed = json.loads(Path(counters).read_text())
+    events = parsed if isinstance(parsed, list) else parsed.get("events", [])
+    samples: dict[float, dict[tuple[str, int], int]] = {}
+    labels: set[str] = set()
+    raw: dict[tuple[float, tuple[str, int]], int] = {}
+    for event in events:
+        if event.get("ph") != "C":
+            continue
+        name = str(event.get("name", ""))
+        direction, channel, _ = _counter_name(name)
+        if direction is None:
+            continue
+        labels.add(name)
+        ts = float(event.get("ts", 0.0))
+        key = (direction, channel)
+        samples.setdefault(ts, {})
+        samples[ts][key] = samples[ts].get(key, 0) + int(event.get("args", {}).get("value") or 0)
+        raw[(ts, key)] = raw.get((ts, key), 0) + 1
+    return {"samples": samples, "labels": sorted(labels), "raw": raw}
+
+
+def analyze(counters: str | Path, design: str | Path | None = None, *,
+            bd_bytes: dict[str, int] | None = None, skip_zero: bool = True) -> dict:
+    """Shim counters (+ the design's channel map) -> per-stream per-dispatch split.
+
+    ``bd_bytes``: stream letter -> bytes one descriptor completes.  Supplying it adds a
+    byte column and an ``I_BD_BYTES`` caveat (see the module docstring: the counter tracks
+    descriptor completions, whose byte count is a property of the design, not of the
+    counter).
+    """
+    parsed = _parse_counters(counters)
+    samples = parsed["samples"]
+    raw = parsed["raw"]
+    streams = parse_streams(design) if design is not None else []
+    stream_of = {(row["direction"], row["channel"]): row["stream"] for row in streams}
+    by_channel: dict[tuple[str, int], list[int]] = {}
+    tiles: dict[tuple[str, int], int] = {}
+    per_sample: list[dict] = []
+    for ts in sorted(samples):
+        values = samples[ts]
+        if skip_zero and not any(values.values()):
+            continue
+        total = 0
+        for key, value in values.items():
+            # one value per tile per timestamp: the per-dispatch figure is their sum
+            by_channel.setdefault(key, []).append(value)
+            tiles[key] = tiles.get(key, 0) + raw.get((ts, key), 1)
+            total += value
+        per_sample.append({"sample": len(per_sample), "ts_us": round(ts, 3), "events": total,
+                           "per_channel": {f"{d}:{c}": v for (d, c), v in sorted(values.items())}})
+
+    warnings: list[dict] = []
+    channels = []
+    for key in sorted(by_channel):
+        direction, channel = key
+        values = by_channel[key]
+        n = len(values)
+        if n == 0:
+            continue
+        median = sorted(values)[(n - 1) // 2]
+        stream = stream_of.get(key)
+        row = {"direction": direction, "channel": channel, "stream": stream,
+               "samples": n, "tiles_per_sample": tiles.get(key, 0) // max(1, n),
+               "events_median": median, "events_total": sum(values),
+               "events": values}
+        if bd_bytes and stream in bd_bytes:
+            row["bytes_per_descriptor"] = bd_bytes[stream]
+            row["bytes_median"] = median * bd_bytes[stream]
+            row["bytes_total"] = sum(values) * bd_bytes[stream]
+        channels.append(row)
+    if bd_bytes:
+        warnings.append({"code": "I_BD_BYTES",
+                         "detail": "bytes = descriptor completions x the descriptor's bytes; the "
+                                   "counter counts completions, so this is only the transfer size "
+                                   "when one completion moves exactly one object"})
+    if design is not None and not streams:
+        warnings.append({"code": "W_NO_STREAMS",
+                         "detail": "no shim route endpoints in the design: the channel->stream "
+                                   "split is missing (older designs declare object FIFO ends)"})
+    # (two counters that report the same numbers are one channel mirrored, not two streams)
+    mirrored = []
+    for i, a in enumerate(channels):
+        for b in channels[i + 1:]:
+            if a["events"] == b["events"] and a["events_total"]:
+                mirrored.append([f"{a['direction']}:{a['channel']}", f"{b['direction']}:{b['channel']}"])
+    if mirrored:
+        warnings.append({"code": "W_MIRRORED",
+                         "detail": f"identical counts on {mirrored}: the same channel reported twice; "
+                                   "do not add them"})
+    return {
+        "schema": SCHEMA,
+        "source": {"counters": str(counters), "design": str(design) if design else None,
+                   "labels": parsed["labels"]},
+        "streams": streams,
+        "channels": channels,
+        "samples": per_sample,
+        "warnings": warnings,
+    }

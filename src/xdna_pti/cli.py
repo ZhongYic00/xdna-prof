@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema, traffic
-from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, trace, viz
+from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, shim, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -177,6 +177,50 @@ def _cmd_ext(args: argparse.Namespace) -> int:
         print("xdna-prof ext: no command (use: xdna-prof ext [opts] -- <cmd...>)", file=sys.stderr)
         return 2
     return adapter.run(command, env=env)
+
+
+def _cmd_shim(args: argparse.Namespace) -> int:
+    """Shim counters + the design -> per-stream, per-channel traffic split."""
+    bd_bytes = {}
+    for item in (args.bd_bytes or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        stream, _, value = item.partition("=")
+        try:
+            bd_bytes[stream.strip()] = int(value)
+        except ValueError:
+            print(f"xdna-prof shim: --bd-bytes wants A=9280,C=128 (got {item!r})", file=sys.stderr)
+            return 2
+    rep = shim.analyze(args.counters, args.design, bd_bytes=bd_bytes or None,
+                       skip_zero=not args.keep_zero)
+    with (_SCHEMAS / "xdna.shim.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof shim: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out and args.out != "-":
+        Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    if not args.no_print:
+        print(f"{'dir':>5} {'ch':>3} {'stream':>7} {'dispatches':>10} {'tiles':>6} "
+              f"{'events/dispatch':>16} {'bytes/dispatch':>15}")
+        for row in rep["channels"]:
+            per = row["events"]
+            shown = ", ".join(str(v) for v in per[:6]) + ("..." if len(per) > 6 else "")
+            nbytes = row.get("bytes_median")
+            print(f"{row['direction']:>5} {row['channel']:>3} {row['stream'] or '-':>7} "
+                  f"{row['samples']:>10} {row['tiles_per_sample']:>6} {shown:>16} "
+                  f"{(nbytes if nbytes is not None else '-'):>15}")
+        if rep["streams"]:
+            print(f"{len(rep['streams'])} shim endpoint(s) in the design: "
+                  + ", ".join(sorted({f"{s['stream'] or '?'}@{s['direction']}:{s['channel']}"
+                                      for s in rep["streams"]})))
+        for w in rep["warnings"]:
+            print(f"  [{w['code']}] {w['detail']}")
+    else:
+        print(json.dumps(rep, indent=2, sort_keys=True))
+    return 0
 
 
 def _cmd_memtile(args: argparse.Namespace) -> int:
@@ -403,6 +447,15 @@ def main(argv: list[str] | None = None) -> int:
                           "trace has the other (see docs/adapter.md for its current limit)")
     ext.add_argument("command", nargs=argparse.REMAINDER)
     ext.set_defaults(func=_cmd_ext)
+
+    sh = sub.add_parser("shim", help="shim counters + design -> per-stream channel split")
+    sh.add_argument("--counters", required=True, help="the *_sh_counters.json")
+    sh.add_argument("--design", help="design.mlir, to map channels to streams")
+    sh.add_argument("--bd-bytes", help="descriptor bytes per stream, e.g. A=9280,C=128")
+    sh.add_argument("--keep-zero", action="store_true", help="keep all-zero samples")
+    sh.add_argument("--out")
+    sh.add_argument("--no-print", action="store_true")
+    sh.set_defaults(func=_cmd_shim)
 
     mt = sub.add_parser("memtile", help="memtile BD counters -> bytes/amplification")
     mt.add_argument("counters", help="*_mt_counters.json from `ext --counters mt:25:25`")
