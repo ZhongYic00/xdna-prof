@@ -203,8 +203,10 @@ def _cmd_shim(args: argparse.Namespace) -> int:
         except ValueError:
             print(f"xdna-prof shim: --calibrate wants A=4597608960 (got {item!r})", file=sys.stderr)
             return 2
+    objects = shim.parse_objects(args.design) if args.design else {}
     rep = shim.analyze(args.counters, args.design, bd_bytes=bd_bytes or None,
-                       calibrate=calibrate or None, skip_zero=not args.keep_zero)
+                       calibrate=calibrate or None, objects=objects,
+                       skip_zero=not args.keep_zero)
     with (_SCHEMAS / "xdna.shim.v1.json").open("r", encoding="utf-8") as f:
         errors = schema.validate(rep, json.load(f))
     if errors:
@@ -214,17 +216,20 @@ def _cmd_shim(args: argparse.Namespace) -> int:
     if args.out and args.out != "-":
         Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
     if not args.no_print:
-        print(f"{'dir':>5} {'ch':>3} {'stream':>7} {'dispatches':>10} {'tiles':>6} "
-              f"{'events/dispatch':>16} {'bytes/dispatch':>15} {'bytes/completion':>22}")
+        print(f"{'dir':>5} {'ch':>3} {'stream':>7} {'granular':>9} {'obj B':>6} "
+              f"{'disp':>6} {'events/dispatch':>18} {'bytes/dispatch':>13} {'bytes/completion':>20}")
         for row in rep["channels"]:
             per = row["events"]
             shown = ", ".join(str(v) for v in per[:6]) + ("..." if len(per) > 6 else "")
             nbytes = row.get("bytes_median")
             per_completion = row.get("calibrated_bytes_per_completion")
+            granularity = row.get("granularity", "-")
+            obj = row.get("object_bytes")
             print(f"{row['direction']:>5} {row['channel']:>3} {row['stream'] or '-':>7} "
-                  f"{row['samples']:>10} {row['tiles_per_sample']:>6} {shown:>16} "
-                  f"{(nbytes if nbytes is not None else '-'):>15} "
-                  f"{(per_completion if per_completion is not None else '-'):>22}")
+                  f"{granularity:>9} {(obj if obj is not None else '-'):>6} "
+                  f"{row['samples']:>6} {shown:>16} "
+                  f"{(nbytes if nbytes is not None else '-'):>13} "
+                  f"{(per_completion if per_completion is not None else '-'):>20}")
         if rep["streams"]:
             print(f"{len(rep['streams'])} shim endpoint(s) in the design: "
                   + ", ".join(sorted({f"{s['stream'] or '?'}@{s['direction']}:{s['channel']}"

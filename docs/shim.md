@@ -39,6 +39,32 @@ cannot be derived from the counter alone. `--bd-bytes A=9280` still prints a byt
 it carries `I_BD_BYTES` to say the figure is only the transfer size when one completion moves
 one object.
 
+## The two sides count different things (measured)
+
+The shim's **S2MM** side (into DDR) counts one completion per object the core pushes, so its
+bytes are exact: `events x object size`, with the object size read from the design's own
+`aie.objectfifo.pool ... : memref<NxT>` declaration. The check is a known quantity — Qwen3-0.6B's
+`D` stream reports 896 completions per token of a 128 B object:
+
+```
+896 x 128 B = 114,688 B per token
+28 layers x 2(K,V) x 8 heads x 128 dim x 2 B = 114,688 B   <- the model's KV cache, exactly
+```
+
+The **MM2S** side (out of DDR) does not: its descriptor is re-armed by the tile it feeds, so one
+completion covers many objects (2,064 on Qwen3.5-9B's weight stream, 49 on Qwen3-0.6B's). Its
+bytes therefore need `--calibrate` or the memtile counters; the report marks it `granularity
+task` and leaves `bytes` empty rather than inventing a number.
+
+| model | stream | direction | granularity | events/dispatch | bytes/dispatch |
+|---|---|---|---:|---:|---:|
+| 0.6B | C | S2MM 0 | object | 2,696 | 345,088 B |
+| 0.6B | D | S2MM 1 | object | 896 | 114,688 B (KV) |
+| 0.6B | A | MM2S 0 | task | 680 | 341 MB (memtile) |
+| 0.6B | X | MM2S 1 | task | 1,144 | - (task granular) |
+| 9B | C | S2MM 0 | object | 10,600 | 1,356,800 B |
+| 9B | A | MM2S 0 | task | 240 | 4.598 GB (memtile) |
+
 ### Why the static design cannot settle it
 
 The runtime sequence programs one descriptor per shim stream (`aie.dma_bd(len = 4640

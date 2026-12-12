@@ -2,6 +2,15 @@ import json
 
 from xdna_pti import shim
 
+POOLS = """
+    aie.objectfifo.pool @q35m_A0__cons__pool(%mem_tile_0_1) {contiguous, depth = 51 : i32, fifoName = "q35m_A0"} : memref<9280xui8> {
+      aie.objectfifo.segment @s0 {offset = 0 : i32, size = 9280 : i32}
+    }
+    aie.objectfifo.pool @q35m_C0__pool(%tile_0_4) {depth = 2 : i32, fifoName = "q35m_C0"} : memref<64xbf16> {
+      aie.objectfifo.segment @s0 {offset = 0 : i32, size = 128 : i32}
+    }
+"""
+
 DESIGN = """
     aie.route_endpoint @q35m_A0__prod__dma(%shim_noc_tile_0_0) DMA {channelIndex = 0 : i32, fifoName = "A0"}
     aie.route_endpoint @q35m_X0__prod__dma(%shim_noc_tile_0_0) DMA {channelIndex = 1 : i32, fifoName = "X0"}
@@ -87,3 +96,27 @@ def test_calibrate_turns_completions_into_bytes(tmp_path):
     assert row["calibrated_bytes_per_dispatch"] == 600_000
     assert row["calibrated_bytes_per_completion"] == 10_000.0
     assert "I_CALIBRATED" in [w["code"] for w in report["warnings"]]
+
+
+def test_parse_objects_reads_the_pool_type(tmp_path):
+    """Object sizes come from the design's pools, not from a hand-written table."""
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN + POOLS)
+    assert shim.parse_objects(design) == {"A": 9280, "C": 128}
+
+
+def test_object_granular_streams_get_bytes_task_granular_ones_do_not(tmp_path):
+    """S2MM counts objects (bytes), MM2S counts tasks (no bytes without calibration)."""
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN + POOLS)
+    counters = tmp_path / "x_sh_counters.json"
+    counters.write_text(json.dumps([
+        {"name": "sh:DMA_MM2S_0_FINISHED_BD->x count", "ph": "C", "ts": 1.0, "args": {"value": 7}},
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 1.0, "args": {"value": 10}},
+    ]))
+    report = shim.analyze(counters, design, objects=shim.parse_objects(design))
+    by_channel = {(r["direction"], r["channel"]): r for r in report["channels"]}
+    assert by_channel[("S2MM", 0)]["granularity"] == "object"
+    assert by_channel[("S2MM", 0)]["bytes_median"] == 10 * 128
+    assert by_channel[("MM2S", 0)]["granularity"] == "task"
+    assert "bytes_median" not in by_channel[("MM2S", 0)]

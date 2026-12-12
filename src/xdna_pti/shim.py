@@ -39,6 +39,33 @@ _CHANNEL = re.compile(r"channelIndex = (?P<channel>\d+)")
 
 DIRECTIONS = {"prod": "MM2S", "cons": "S2MM"}
 
+_DTYPE_BYTES = {"bf16": 2, "f16": 2, "f32": 4, "i32": 4, "ui32": 4, "i16": 2, "i8": 1, "ui8": 1, "i4": 1}
+_POOL = re.compile(
+    r"aie\.objectfifo\.pool @(?P<name>[\w$]+)\(%(?P<tile>\w+)\)"
+    r"(?:\s*\{[^}]*\})?\s*: (?P<type>memref<(?P<count>\d+)x(?P<dtype>\w+)>)")
+
+
+def parse_objects(design: str | Path) -> dict[str, int]:
+    """Stream letter -> bytes of one object, from the design's object FIFO pools.
+
+    A pool's ``memref<NxT>`` states the object size the stream moves, which is what a
+    descriptor's completion transfers when one completion moves one object.  Letters come
+    from the pool name (``q35m_A0__cons__pool`` -> ``A``), the same convention the route
+    endpoints follow, so both maps line up without model knowledge.
+    """
+    text = Path(design).read_text()
+    sizes: dict[str, int] = {}
+    for match in _POOL.finditer(text):
+        letter = _FIFO_LETTER.search(match.group("name"))
+        if letter is None:
+            continue
+        dtype = match.group("dtype")
+        unit = _DTYPE_BYTES.get(dtype)
+        if unit is None:
+            continue
+        sizes[letter.group("letter")] = int(match.group("count")) * unit
+    return sizes
+
 
 def parse_streams(design: str | Path) -> list[dict]:
     """The design's shim channels: one row per (column, direction, channel, stream).
@@ -105,15 +132,27 @@ def _parse_counters(counters: str | Path) -> dict:
     return {"samples": samples, "labels": sorted(labels), "raw": raw}
 
 
+#: Which side's counter counts objects and which counts tasks.  Measured, not assumed:
+#: the shim's S2MM descriptor completes once per object the core pushes (Qwen3-0.6B's `D`
+#: stream reports 896 completions of a 128 B object = 114,688 B per token, exactly the
+#: model's KV bytes), while its MM2S descriptor is re-armed by the tile it feeds (the
+#: memtile reports 2,064 objects per shim completion on Qwen3.5-9B's weight stream).
+GRANULARITY = {"MM2S": "task", "S2MM": "object"}
+
+
 def analyze(counters: str | Path, design: str | Path | None = None, *,
             bd_bytes: dict[str, int] | None = None, calibrate: dict[str, int] | None = None,
-            skip_zero: bool = True) -> dict:
+            objects: dict[str, int] | None = None, skip_zero: bool = True) -> dict:
     """Shim counters (+ the design's channel map) -> per-stream per-dispatch split.
 
     ``bd_bytes``: stream letter -> bytes one descriptor completes.  Supplying it adds a
     byte column and an ``I_BD_BYTES`` caveat (see the module docstring: the counter tracks
     descriptor completions, whose byte count is a property of the design, not of the
     counter).
+
+    ``objects``: stream letter -> bytes of one object (``parse_objects``).  A stream whose
+    counter is object-granular gets ``bytes = events x object``; a task-granular one does not,
+    and its ``bytes`` stays None unless ``calibrate`` supplies a measured total.
 
     ``calibrate``: stream letter -> bytes per dispatch, measured elsewhere (the memtile
     counters, or the model's own byte total).  The completion size the hardware uses is
@@ -124,6 +163,7 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
     parsed = _parse_counters(counters)
     samples = parsed["samples"]
     raw = parsed["raw"]
+    objects = dict(objects or {})
     streams = parse_streams(design) if design is not None else []
     stream_of = {(row["direction"], row["channel"]): row["stream"] for row in streams}
     by_channel: dict[tuple[str, int], list[int]] = {}
@@ -152,10 +192,18 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
             continue
         median = sorted(values)[(n - 1) // 2]
         stream = stream_of.get(key)
+        granularity = GRANULARITY.get(direction, "unknown")
         row = {"direction": direction, "channel": channel, "stream": stream,
+               "granularity": granularity,
                "samples": n, "tiles_per_sample": tiles.get(key, 0) // max(1, n),
                "events_median": median, "events_total": sum(values),
                "events": values}
+        if stream in objects:
+            row["object_bytes"] = objects[stream]
+            if granularity == "object":
+                row["bytes_median"] = median * objects[stream]
+                row["bytes_total"] = sum(values) * objects[stream]
+                row["bytes_source"] = "object counter x object size"
         if bd_bytes and stream in bd_bytes:
             row["bytes_per_descriptor"] = bd_bytes[stream]
             row["bytes_median"] = median * bd_bytes[stream]
@@ -164,7 +212,13 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
             row["calibrated_bytes_per_dispatch"] = int(calibrate[stream])
             row["calibrated_bytes_per_completion"] = round(int(calibrate[stream]) / median, 1)
         channels.append(row)
-    if bd_bytes:
+    if objects:
+        warnings.append({"code": "I_GRANULARITY",
+                         "detail": "MM2S counts task completions and S2MM counts objects: the S2MM "
+                                   "side is byte-accurate (one completion per object the core "
+                                   "pushes), the MM2S side needs a calibration or the memtile "
+                                   "counters for bytes"})
+    if bd_bytes and 'objects' not in {w.get("code") for w in warnings}:
         warnings.append({"code": "I_BD_BYTES",
                          "detail": "bytes = descriptor completions x the descriptor's bytes; the "
                                    "counter counts completions, so this is only the transfer size "
