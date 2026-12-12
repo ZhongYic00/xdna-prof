@@ -148,7 +148,7 @@ GRANULARITY = {"MM2S": "task", "S2MM": "object"}
 def analyze(counters: str | Path, design: str | Path | None = None, *,
             bd_bytes: dict[str, int] | None = None, calibrate: dict[str, int] | None = None,
             objects: dict[str, int] | None = None, skip_zero: bool = True,
-            skip_first: int = 0) -> dict:
+            skip_first: int = 0, wrap_threshold: int | None = None) -> dict:
     """Shim counters (+ the design's channel map) -> per-stream per-dispatch split.
 
     ``bd_bytes``: stream letter -> bytes one descriptor completes.  Supplying it adds a
@@ -181,7 +181,8 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
         values = samples[ts]
         if skip_zero and not any(values.values()):
             continue
-        suspicious = {f"{d}:{c}": v for (d, c), v in values.items() if v >= WRAP_THRESHOLD}
+        limit = WRAP_THRESHOLD if wrap_threshold is None else wrap_threshold
+        suspicious = {f"{d}:{c}": v for (d, c), v in values.items() if v >= limit}
         if suspicious:
             wraps.append({"ts_us": round(ts, 3), "values": suspicious})
             continue  # (a wrapped read says nothing about this dispatch's traffic)

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.split/v1",
+  "title": "Array-edge traffic table (shim split + memtile bytes)",
+  "type": "object",
+  "required": ["schema", "source", "streams", "summary"],
+  "properties": {
+    "schema": {"const": "xdna.split/v1"},
+    "source": {"type": "object"},
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["direction", "channel", "granularity", "bytes_median", "source"],
+        "properties": {
+          "direction": {"enum": ["MM2S", "S2MM"]},
+          "channel": {"type": "integer"},
+          "stream": {"type": ["string", "null"]},
+          "granularity": {"enum": ["task", "object", "unknown"]},
+          "object_bytes": {"type": "integer"},
+          "events": {"type": "array", "items": {"type": "integer"}},
+          "memtile_bds": {"type": "array", "items": {"type": "integer"}},
+          "bytes": {"type": "array", "items": {"type": "integer"}},
+          "bytes_median": {"type": ["integer", "null"]},
+          "source": {"type": ["string", "null"]},
+          "necessary": {"type": ["integer", "null"]},
+          "amplification": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "summary": {"type": "object"},
+    "warnings": {"type": "array"}
+  }
+}

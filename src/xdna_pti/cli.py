@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema, traffic
-from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, shim, trace, viz
+from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, shim, split, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -177,6 +177,64 @@ def _cmd_ext(args: argparse.Namespace) -> int:
         print("xdna-prof ext: no command (use: xdna-prof ext [opts] -- <cmd...>)", file=sys.stderr)
         return 2
     return adapter.run(command, env=env)
+
+
+def _cmd_split(args: argparse.Namespace) -> int:
+    """One traffic table: the shim's per-stream split joined with the memtile's bytes."""
+    necessary = {}
+    for item in (args.necessary or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        stream, _, value = item.partition("=")
+        try:
+            necessary[stream.strip()] = int(float(value))
+        except ValueError:
+            print(f"xdna-prof traffic-split: --necessary wants A=4597608960 (got {item!r})",
+                  file=sys.stderr)
+            return 2
+    calibrate = {}
+    for item in (args.calibrate or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        stream, _, value = item.partition("=")
+        try:
+            calibrate[stream.strip()] = int(float(value))
+        except ValueError:
+            print(f"xdna-prof traffic-split: --calibrate wants A=BYTES (got {item!r})", file=sys.stderr)
+            return 2
+    rep = split.analyze(args.shim, args.design, memtile_counters=args.memtile,
+                        necessary=necessary or None, calibrate=calibrate or None,
+                        memtile_stream=args.memtile_stream, wrap_threshold=args.wrap_threshold,
+                        skip_first=args.skip_first)
+    with (_SCHEMAS / "xdna.split.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof traffic-split: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out and args.out != "-":
+        Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    if not args.no_print:
+        print(f"{'stream':>6} {'dir':>5} {'ch':>3} {'granular':>9} {'shim events/dispatch':>21} "
+              f"{'bytes/dispatch':>15} {'necessary':>14} {'amp':>7} {'source':>18}")
+        for row in rep["streams"]:
+            events = row.get("events") or []
+            shown = ", ".join(str(v) for v in events[:4]) + ("..." if len(events) > 4 else "")
+            nbytes = row.get("bytes_median")
+            need = row.get("necessary")
+            amp = row.get("amplification")
+            print(f"{row.get('stream') or '-':>6} {row['direction']:>5} {row['channel']:>3} "
+                  f"{row['granularity']:>9} {shown:>21} "
+                  f"{(nbytes if nbytes is not None else '-'):>15} "
+                  f"{(need if need is not None else '-'):>14} "
+                  f"{(amp if amp is not None else '-'):>7} {str(row.get('source') or '-'):>18}")
+        for w in rep["warnings"]:
+            print(f"  [{w['code']}] {w['detail']}")
+    else:
+        print(json.dumps(rep, indent=2, sort_keys=True))
+    return 0
 
 
 def _cmd_shim(args: argparse.Namespace) -> int:
@@ -466,6 +524,21 @@ def main(argv: list[str] | None = None) -> int:
                           "trace has the other (see docs/adapter.md for its current limit)")
     ext.add_argument("command", nargs=argparse.REMAINDER)
     ext.set_defaults(func=_cmd_ext)
+
+    sp = sub.add_parser("traffic-split", help="shim split + memtile bytes -> one traffic table")
+    sp.add_argument("--shim", action="append", required=True,
+                    help="a *_sh_counters.json (repeatable: one per counter channel pair)")
+    sp.add_argument("--memtile", help="the *_mt_counters.json from the same run")
+    sp.add_argument("--design", required=True, help="design.mlir (stream map + object sizes)")
+    sp.add_argument("--necessary", help="bytes the work needed per stream, e.g. A=4597608960")
+    sp.add_argument("--calibrate", help="bytes per dispatch measured elsewhere, e.g. X=...")
+    sp.add_argument("--memtile-stream", help="input stream the memtile counts belong to")
+    sp.add_argument("--wrap-threshold", type=int, default=shim.WRAP_THRESHOLD,
+                    help="samples at or above this are counter wraps and are dropped")
+    sp.add_argument("--skip-first", type=int, default=0, help="drop the leading (warmup) dispatches")
+    sp.add_argument("--out")
+    sp.add_argument("--no-print", action="store_true")
+    sp.set_defaults(func=_cmd_split)
 
     sh = sub.add_parser("shim", help="shim counters + design -> per-stream channel split")
     sh.add_argument("--counters", required=True, help="the *_sh_counters.json")
