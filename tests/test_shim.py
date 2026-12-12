@@ -120,3 +120,19 @@ def test_object_granular_streams_get_bytes_task_granular_ones_do_not(tmp_path):
     assert by_channel[("S2MM", 0)]["bytes_median"] == 10 * 128
     assert by_channel[("MM2S", 0)]["granularity"] == "task"
     assert "bytes_median" not in by_channel[("MM2S", 0)]
+
+
+def test_skip_first_drops_the_warmup_dispatch(tmp_path):
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN + POOLS)
+    counters = tmp_path / "x_sh_counters.json"
+    counters.write_text(json.dumps([
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 1.0, "args": {"value": 1}},
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 2.0, "args": {"value": 10}},
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 3.0, "args": {"value": 10}},
+    ]))
+    report = shim.analyze(counters, design, objects=shim.parse_objects(design), skip_first=1)
+    row = next(r for r in report["channels"] if r["direction"] == "S2MM")
+    assert row["events"] == [10, 10]
+    assert row["bytes"] == [1280, 1280]
+    assert row["bytes_median"] == 1280

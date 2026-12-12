@@ -51,6 +51,10 @@ bytes are exact: `events x object size`, with the object size read from the desi
 28 layers x 2(K,V) x 8 heads x 128 dim x 2 B = 114,688 B   <- the model's KV cache, exactly
 ```
 
+The first dispatch of a run is a warmup whose streams differ, so pass `--skip-first 1` when
+you want steady-state rows: the report keeps the per-dispatch lists, and a warmup sample would
+otherwise drag the median down.
+
 The **MM2S** side (out of DDR) does not: its descriptor is re-armed by the tile it feeds, so one
 completion covers many objects (2,064 on Qwen3.5-9B's weight stream, 49 on Qwen3-0.6B's). Its
 bytes therefore need `--calibrate` or the memtile counters; the report marks it `granularity

@@ -142,7 +142,8 @@ GRANULARITY = {"MM2S": "task", "S2MM": "object"}
 
 def analyze(counters: str | Path, design: str | Path | None = None, *,
             bd_bytes: dict[str, int] | None = None, calibrate: dict[str, int] | None = None,
-            objects: dict[str, int] | None = None, skip_zero: bool = True) -> dict:
+            objects: dict[str, int] | None = None, skip_zero: bool = True,
+            skip_first: int = 0) -> dict:
     """Shim counters (+ the design's channel map) -> per-stream per-dispatch split.
 
     ``bd_bytes``: stream letter -> bytes one descriptor completes.  Supplying it adds a
@@ -169,7 +170,8 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
     by_channel: dict[tuple[str, int], list[int]] = {}
     tiles: dict[tuple[str, int], int] = {}
     per_sample: list[dict] = []
-    for ts in sorted(samples):
+    ordered = sorted(samples)
+    for ts in ordered[skip_first:]:
         values = samples[ts]
         if skip_zero and not any(values.values()):
             continue
@@ -201,6 +203,7 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
         if stream in objects:
             row["object_bytes"] = objects[stream]
             if granularity == "object":
+                row["bytes"] = [v * objects[stream] for v in values]
                 row["bytes_median"] = median * objects[stream]
                 row["bytes_total"] = sum(values) * objects[stream]
                 row["bytes_source"] = "object counter x object size"
