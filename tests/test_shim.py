@@ -74,3 +74,16 @@ def test_mirrored_channels_are_flagged_not_summed(tmp_path):
     ]))
     report = shim.analyze(counters, design)
     assert "W_MIRRORED" in [w["code"] for w in report["warnings"]]
+
+
+def test_calibrate_turns_completions_into_bytes(tmp_path):
+    """With a measured byte total the completion size is measured, not assumed."""
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN)
+    counters = tmp_path / "x_sh_counters.json"
+    counters.write_text(json.dumps(COUNTERS))
+    report = shim.analyze(counters, design, calibrate={"A": 600_000})
+    row = next(r for r in report["channels"] if r["stream"] == "A")
+    assert row["calibrated_bytes_per_dispatch"] == 600_000
+    assert row["calibrated_bytes_per_completion"] == 10_000.0
+    assert "I_CALIBRATED" in [w["code"] for w in report["warnings"]]

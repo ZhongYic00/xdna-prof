@@ -192,8 +192,19 @@ def _cmd_shim(args: argparse.Namespace) -> int:
         except ValueError:
             print(f"xdna-prof shim: --bd-bytes wants A=9280,C=128 (got {item!r})", file=sys.stderr)
             return 2
+    calibrate = {}
+    for item in (args.calibrate or "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        stream, _, value = item.partition("=")
+        try:
+            calibrate[stream.strip()] = int(float(value))
+        except ValueError:
+            print(f"xdna-prof shim: --calibrate wants A=4597608960 (got {item!r})", file=sys.stderr)
+            return 2
     rep = shim.analyze(args.counters, args.design, bd_bytes=bd_bytes or None,
-                       skip_zero=not args.keep_zero)
+                       calibrate=calibrate or None, skip_zero=not args.keep_zero)
     with (_SCHEMAS / "xdna.shim.v1.json").open("r", encoding="utf-8") as f:
         errors = schema.validate(rep, json.load(f))
     if errors:
@@ -204,14 +215,16 @@ def _cmd_shim(args: argparse.Namespace) -> int:
         Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
     if not args.no_print:
         print(f"{'dir':>5} {'ch':>3} {'stream':>7} {'dispatches':>10} {'tiles':>6} "
-              f"{'events/dispatch':>16} {'bytes/dispatch':>15}")
+              f"{'events/dispatch':>16} {'bytes/dispatch':>15} {'bytes/completion':>22}")
         for row in rep["channels"]:
             per = row["events"]
             shown = ", ".join(str(v) for v in per[:6]) + ("..." if len(per) > 6 else "")
             nbytes = row.get("bytes_median")
+            per_completion = row.get("calibrated_bytes_per_completion")
             print(f"{row['direction']:>5} {row['channel']:>3} {row['stream'] or '-':>7} "
                   f"{row['samples']:>10} {row['tiles_per_sample']:>6} {shown:>16} "
-                  f"{(nbytes if nbytes is not None else '-'):>15}")
+                  f"{(nbytes if nbytes is not None else '-'):>15} "
+                  f"{(per_completion if per_completion is not None else '-'):>22}")
         if rep["streams"]:
             print(f"{len(rep['streams'])} shim endpoint(s) in the design: "
                   + ", ".join(sorted({f"{s['stream'] or '?'}@{s['direction']}:{s['channel']}"
@@ -452,6 +465,9 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--counters", required=True, help="the *_sh_counters.json")
     sh.add_argument("--design", help="design.mlir, to map channels to streams")
     sh.add_argument("--bd-bytes", help="descriptor bytes per stream, e.g. A=9280,C=128")
+    sh.add_argument("--calibrate",
+                    help="known bytes per dispatch per stream (from the memtile counters or the "
+                         "model's byte total), e.g. A=4597608960")
     sh.add_argument("--keep-zero", action="store_true", help="keep all-zero samples")
     sh.add_argument("--out")
     sh.add_argument("--no-print", action="store_true")

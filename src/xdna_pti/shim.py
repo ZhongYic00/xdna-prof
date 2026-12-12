@@ -106,13 +106,20 @@ def _parse_counters(counters: str | Path) -> dict:
 
 
 def analyze(counters: str | Path, design: str | Path | None = None, *,
-            bd_bytes: dict[str, int] | None = None, skip_zero: bool = True) -> dict:
+            bd_bytes: dict[str, int] | None = None, calibrate: dict[str, int] | None = None,
+            skip_zero: bool = True) -> dict:
     """Shim counters (+ the design's channel map) -> per-stream per-dispatch split.
 
     ``bd_bytes``: stream letter -> bytes one descriptor completes.  Supplying it adds a
     byte column and an ``I_BD_BYTES`` caveat (see the module docstring: the counter tracks
     descriptor completions, whose byte count is a property of the design, not of the
     counter).
+
+    ``calibrate``: stream letter -> bytes per dispatch, measured elsewhere (the memtile
+    counters, or the model's own byte total).  The completion size the hardware uses is
+    re-programmed per layer at run time, so it is not in the static design; measuring it
+    against a known byte total is the only honest way to turn these counts into bytes, and
+    the report says so with ``I_CALIBRATED``.
     """
     parsed = _parse_counters(counters)
     samples = parsed["samples"]
@@ -153,12 +160,22 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
             row["bytes_per_descriptor"] = bd_bytes[stream]
             row["bytes_median"] = median * bd_bytes[stream]
             row["bytes_total"] = sum(values) * bd_bytes[stream]
+        if calibrate and stream in calibrate and median:
+            row["calibrated_bytes_per_dispatch"] = int(calibrate[stream])
+            row["calibrated_bytes_per_completion"] = round(int(calibrate[stream]) / median, 1)
         channels.append(row)
     if bd_bytes:
         warnings.append({"code": "I_BD_BYTES",
                          "detail": "bytes = descriptor completions x the descriptor's bytes; the "
                                    "counter counts completions, so this is only the transfer size "
                                    "when one completion moves exactly one object"})
+    if calibrate:
+        warnings.append({"code": "I_CALIBRATED",
+                         "detail": "bytes per dispatch were supplied for "
+                                   f"{sorted(calibrate)}; the bytes-per-completion column is "
+                                   "that total divided by the measured completions (the hardware "
+                                   "re-programs the descriptor per layer, so this is not in the "
+                                   "static design)"})
     if design is not None and not streams:
         warnings.append({"code": "W_NO_STREAMS",
                          "detail": "no shim route endpoints in the design: the channel->stream "

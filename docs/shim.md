@@ -39,6 +39,25 @@ cannot be derived from the counter alone. `--bd-bytes A=9280` still prints a byt
 it carries `I_BD_BYTES` to say the figure is only the transfer size when one completion moves
 one object.
 
+### Why the static design cannot settle it
+
+The runtime sequence programs one descriptor per shim stream (`aie.dma_bd(len = 4640
+sizes = [1, 1, 1, 4640])` for Qwen3.5-9B → 4,640 elements = 9,280 B), yet the counter completes
+once per **layer segment**: 30 completions per column over 32 layers, each covering
+19.16 MB = 2,064 objects. The descriptor the hardware runs is re-programmed per layer by the
+tile the stream feeds, so the completion size is a run-time property, not a design constant.
+
+What that leaves is measurement, and the tool models it as such:
+`--calibrate A=4597608960` divides a known byte total (the memtile-side measurement, or the
+model's own byte count) by the observed completions:
+
+```
+  dir  ch  stream  events/dispatch   bytes/completion
+ MM2S   0       A          680              501,470.6      (0.6B: 49 x 10,240 B)
+```
+
+with `I_CALIBRATED` in the warnings, so the number never travels without its provenance.
+
 ## Where the bytes come from instead
 
 The per-object ring lives on the memtile, whose counter is per object. Pairing both modules in
