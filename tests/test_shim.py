@@ -136,3 +136,21 @@ def test_skip_first_drops_the_warmup_dispatch(tmp_path):
     assert row["events"] == [10, 10]
     assert row["bytes"] == [1280, 1280]
     assert row["bytes_median"] == 1280
+
+
+def test_wrapped_counter_samples_are_excluded(tmp_path):
+    """A prefill burst can wrap the shim's BD counter; that sample is not traffic."""
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN + POOLS)
+    counters = tmp_path / "x_sh_counters.json"
+    counters.write_text(json.dumps([
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 1.0, "args": {"value": 10}},
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 2.0,
+         "args": {"value": (1 << 35) - 10}},
+        {"name": "sh:DMA_S2MM_0_FINISHED_BD->x count", "ph": "C", "ts": 3.0, "args": {"value": 10}},
+    ]))
+    report = shim.analyze(counters, design, objects=shim.parse_objects(design))
+    row = next(r for r in report["channels"] if r["direction"] == "S2MM")
+    assert row["events"] == [10, 10]
+    assert row["bytes_median"] == 1280
+    assert "W_COUNTER_WRAP" in [w["code"] for w in report["warnings"]]

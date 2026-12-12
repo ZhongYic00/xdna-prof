@@ -132,6 +132,11 @@ def _parse_counters(counters: str | Path) -> dict:
     return {"samples": samples, "labels": sorted(labels), "raw": raw}
 
 
+#: A counter sample above this is a wrap artifact, not traffic: the shim's BD counters are
+#: narrower than a whole prefill burst (a 512-token depth run reported 34,359,737,688 =
+#: 2^35 - 680 on the dispatch that streamed the prompt).
+WRAP_THRESHOLD = 1 << 31
+
 #: Which side's counter counts objects and which counts tasks.  Measured, not assumed:
 #: the shim's S2MM descriptor completes once per object the core pushes (Qwen3-0.6B's `D`
 #: stream reports 896 completions of a 128 B object = 114,688 B per token, exactly the
@@ -171,10 +176,15 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
     tiles: dict[tuple[str, int], int] = {}
     per_sample: list[dict] = []
     ordered = sorted(samples)
+    wraps: list[dict] = []
     for ts in ordered[skip_first:]:
         values = samples[ts]
         if skip_zero and not any(values.values()):
             continue
+        suspicious = {f"{d}:{c}": v for (d, c), v in values.items() if v >= WRAP_THRESHOLD}
+        if suspicious:
+            wraps.append({"ts_us": round(ts, 3), "values": suspicious})
+            continue  # (a wrapped read says nothing about this dispatch's traffic)
         total = 0
         for key, value in values.items():
             # one value per tile per timestamp: the per-dispatch figure is their sum
@@ -226,6 +236,11 @@ def analyze(counters: str | Path, design: str | Path | None = None, *,
                          "detail": "bytes = descriptor completions x the descriptor's bytes; the "
                                    "counter counts completions, so this is only the transfer size "
                                    "when one completion moves exactly one object"})
+    if wraps:
+        warnings.append({"code": "W_COUNTER_WRAP",
+                         "detail": f"{len(wraps)} sample(s) read a value above 2^31 (a counter "
+                                   "wrap during a large transfer); they are excluded from the "
+                                   "medians: " + str(wraps[:2])})
     if calibrate:
         warnings.append({"code": "I_CALIBRATED",
                          "detail": "bytes per dispatch were supplied for "

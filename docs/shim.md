@@ -69,6 +69,26 @@ task` and leaves `bytes` empty rather than inventing a number.
 | 9B | C | S2MM 0 | object | 10,600 | 1,356,800 B |
 | 9B | A | MM2S 0 | task | 240 | 4.598 GB (memtile) |
 
+### Confirming that the MM2S counter is not data-proportional
+
+Two controlled runs on Qwen3-0.6B, same decode dispatch, different data volume:
+
+| run | per-dispatch MM2S 0 (weights) | per-dispatch MM2S 1 (activations) |
+|---|---:|---:|
+| `-p Hi -n 4` (13-token prompt, empty KV) | 680 | 1,144 |
+| `-p` 63-token prompt | 680 | 1,144 |
+| `-p 64, -d 512` (attention over 512 KV entries) | 680 | 1,144 |
+
+The third run's attention reads several hundred times more data through the same streams and
+the counters do not move, so they count descriptor completions, not bytes. Only the S2MM side
+is object-granular.
+
+### Counter wrap during a large transfer
+
+The same run exposed a wrap: the dispatch that streamed the prompt reported
+`34,359,737,688 = 2^35 - 680` on MM2S 0. Any sample above 2^31 is now reported as
+`W_COUNTER_WRAP` and excluded from the medians, instead of skewing a table.
+
 ### Why the static design cannot settle it
 
 The runtime sequence programs one descriptor per shim stream (`aie.dma_bd(len = 4640
