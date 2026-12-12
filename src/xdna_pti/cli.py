@@ -179,8 +179,52 @@ def _cmd_ext(args: argparse.Namespace) -> int:
     return adapter.run(command, env=env)
 
 
+def _discover_sources(out_dir: Path) -> tuple[list[Path], Path | None, Path | None]:
+    """(shim files, memtile file, design) an adapter run left in ``out_dir``."""
+    shim_files = sorted(out_dir.glob("*_sh_counters.json"))
+    mt_files = sorted(out_dir.glob("*_mt_counters.json"))
+    design = None
+    manifest = out_dir / "adapter_sources.json"
+    if manifest.exists():
+        try:
+            data = json.loads(manifest.read_text())
+            designs = [Path(p["design"]) for p in data.get("programs", []) if p.get("design")]
+            if len(designs) == 1 and designs[0].exists():
+                design = designs[0]
+        except (OSError, ValueError, KeyError):
+            design = None
+    return shim_files, (mt_files[0] if mt_files else None), design
+
+
 def _cmd_split(args: argparse.Namespace) -> int:
     """One traffic table: the shim's per-stream split joined with the memtile's bytes."""
+    if args.run:
+        command = args.command
+        if command and command[0] == "--":
+            command = command[1:]
+        if not command:
+            print("xdna-prof traffic-split: --run needs a command after --", file=sys.stderr)
+            return 2
+        out_dir = Path(args.dir) if args.dir else Path(tempfile.mkdtemp(prefix="xdna-split-"))
+        env = {"ARTLITE_PROFILE": "counters"}
+        if args.counters:
+            env["ARTLITE_PROFILE_COUNTERS"] = args.counters
+        if args.tiles:
+            env["ARTLITE_PROFILE_TILES"] = args.tiles
+        if args.sample_every:
+            env["ARTLITE_PROFILE_SAMPLE_EVERY"] = str(args.sample_every)
+        env["ARTLITE_PROFILE_DIR"] = str(out_dir)
+        rc = adapter.run(command, env=env)
+        shim_files, mt, design = _discover_sources(out_dir)
+        if not shim_files or design is None:
+            print(f"xdna-prof traffic-split: the run left {len(shim_files)} shim counters file(s) "
+                  f"and design={design} in {out_dir}", file=sys.stderr)
+            return 6
+        args.shim = [str(p) for p in shim_files]
+        args.memtile = str(mt) if mt else None
+        args.design = str(design)
+        if rc != 0:
+            print(f"xdna-prof traffic-split: the profiled command exited {rc}", file=sys.stderr)
     necessary = {}
     for item in (args.necessary or "").split(","):
         item = item.strip()
@@ -216,6 +260,8 @@ def _cmd_split(args: argparse.Namespace) -> int:
         return 5
     if args.out and args.out != "-":
         Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    if args.viz:
+        Path(args.viz).write_text(json.dumps(viz.split_bars(rep), indent=2, sort_keys=True) + "\n")
     if not args.no_print:
         print(f"{'stream':>6} {'dir':>5} {'ch':>3} {'granular':>9} {'shim events/dispatch':>21} "
               f"{'bytes/dispatch':>15} {'necessary':>14} {'amp':>7} {'source':>18}")
@@ -526,10 +572,19 @@ def main(argv: list[str] | None = None) -> int:
     ext.set_defaults(func=_cmd_ext)
 
     sp = sub.add_parser("traffic-split", help="shim split + memtile bytes -> one traffic table")
-    sp.add_argument("--shim", action="append", required=True,
-                    help="a *_sh_counters.json (repeatable: one per counter channel pair)")
+    sp.add_argument("--shim", action="append",
+                    help="a *_sh_counters.json (repeatable: one per counter channel pair); "
+                         "not needed with --run")
     sp.add_argument("--memtile", help="the *_mt_counters.json from the same run")
-    sp.add_argument("--design", required=True, help="design.mlir (stream map + object sizes)")
+    sp.add_argument("--design", help="design.mlir (stream map + object sizes); not needed with --run")
+    sp.add_argument("--run", action="store_true",
+                    help="profile the command after -- first, then analyze what the run left")
+    sp.add_argument("--dir", help="output directory for --run (default: a temporary one)")
+    sp.add_argument("--counters", help="counter specs for --run, e.g. \"sh:20:20,mt:25:25\"")
+    sp.add_argument("--tiles", help="tile selection for --run")
+    sp.add_argument("--sample-every", type=int, help="sample every N dispatches for --run")
+    sp.add_argument("--viz", help="also write the xdna.viz/v1 bars envelope here")
+    sp.add_argument("command", nargs=argparse.REMAINDER)
     sp.add_argument("--necessary", help="bytes the work needed per stream, e.g. A=4597608960")
     sp.add_argument("--calibrate", help="bytes per dispatch measured elsewhere, e.g. X=...")
     sp.add_argument("--memtile-stream", help="input stream the memtile counts belong to")

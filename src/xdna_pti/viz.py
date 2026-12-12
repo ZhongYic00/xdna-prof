@@ -290,6 +290,24 @@ def overlap_bars(trace_report: dict) -> dict:
                             "a low overlap with high DMA+vector means the streams serialize instead of hiding latency"])
 
 
+def split_bars(split_report: dict) -> dict:
+    """Per-stream traffic: bytes where measured, descriptor events on a second series."""
+    rows = [r for r in split_report.get("streams", []) if r.get("stream")]
+    if not rows:
+        return _envelope("bars", "Array-edge traffic", "no streams", {"categories": [], "series": []})
+    cats = [f"{r['stream']} ({r['direction']}:{r['channel']})" for r in rows]
+    bytes_mb = [round((r.get("bytes_median") or 0) / 1e6, 3) for r in rows]
+    events = [max(r.get("events") or [0]) for r in rows]
+    series = [{"name": "measured bytes (MB)", "values": bytes_mb},
+              {"name": "descriptor events / dispatch", "values": events}]
+    return _envelope("bars", "Array-edge traffic",
+                     "per shim channel, attributed by the design's route endpoints",
+                     {"categories": cats, "series": series, "y_label": "MB (left) / events (right)"},
+                     notes=["MM2S rows count descriptor tasks, so their byte bar is only there when "
+                            "the memtile counters or a calibration supplied it",
+                            "S2MM rows count objects: bytes = events x the design's object size"])
+
+
 def hierarchy_timeline(trace_report: dict) -> dict:
     """Dispatch -> tile -> class rows (depth/parent for collapsible rendering)."""
     hz = trace_report["clock"]["hz"]

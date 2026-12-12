@@ -14,6 +14,22 @@ xdna-prof traffic-split --shim out/*_sh_counters.json --memtile out/*_mt_counter
     --design <rtc_*>/design.mlir --necessary A=4597608960 --memtile-stream A --skip-first 1
 ```
 
+## One command
+
+`--run` profiles the command after `--`, then analyzes what the run left: the counters from
+the output directory and the design from the `adapter_sources.json` manifest the adapter
+writes, so neither `--shim` nor `--design` has to be passed by hand.
+
+```bash
+xdna-prof traffic-split --run --counters "sh:20:20,mt:25:25" --tiles first:8 --sample-every 1 \
+    --dir out/ --necessary A=4597608960 --memtile-stream A --skip-first 1 \
+    --viz out/traffic.json -- artlite-cli -m model.gguf -p Hi -n 2 --greedy
+```
+
+`--viz` also writes the `xdna.viz/v1` bars envelope (payload: categories = stream/channel,
+series = measured bytes and descriptor events per dispatch), which is the shape the dashboard
+consumes.
+
 Nothing in the command names a model: streams are letters taken from the design's own names
 (`q35m_A0__prod__dma` -> `A`), object sizes come from its object FIFO pools
 (`memref<9280xui8>` -> 9,280 B), and `--memtile-stream` only says which input stream the

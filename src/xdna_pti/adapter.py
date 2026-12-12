@@ -911,6 +911,16 @@ def _finalize() -> None:
         path = os.path.join(cfg.out_dir, "phases.json")
         with open(path, "w") as f:
             json.dump(payload, f, indent=2, sort_keys=True)
+    # Where the run's designs are, for the tools that join a counters file back to its
+    # design (``xdna-prof traffic-split``): one entry per program profiled.
+    programs = [{"work_dir": state.work_dir,
+                 "design": os.path.join(state.work_dir, "design.mlir")}
+                for state in STATE["programs"].values()]
+    if programs:
+        path = os.path.join(cfg.out_dir, "adapter_sources.json")
+        with open(path, "w") as f:
+            json.dump({"schema": "xdna.adapter_sources/v1", "programs": programs}, f,
+                      indent=2, sort_keys=True)
     if STATE.get("trace_meta"):
         path = os.path.join(cfg.out_dir, "trace_meta.json")
         with open(path, "w") as f:

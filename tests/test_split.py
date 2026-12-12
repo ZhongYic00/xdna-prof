@@ -104,3 +104,35 @@ def test_duplicate_channels_keep_the_first(tmp_path):
     report = split.analyze([_shim(tmp_path), _shim(tmp_path)], design)
     assert "W_DUPLICATE_CHANNEL" in [w["code"] for w in report["warnings"]]
     assert len({(r["direction"], r["channel"]) for r in report["streams"]}) == len(report["streams"])
+
+
+def test_viz_bars_envelope(tmp_path):
+    """The table also has a chart form for the dashboard."""
+    from xdna_pti import viz
+
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN)
+    report = split.analyze([_shim(tmp_path)], design, memtile_counters=_memtile(tmp_path),
+                           memtile_stream="A")
+    envelope = viz.split_bars(report)
+    assert envelope["schema"] == "xdna.viz/v1"
+    assert envelope["kind"] == "bars"
+    assert any("MM2S:0" in c for c in envelope["payload"]["categories"])
+    assert len(envelope["payload"]["series"]) == 2
+
+
+def test_discover_sources_reads_the_manifest(tmp_path):
+    """A --run leaves its counters and a manifest that names the design."""
+    from xdna_pti import cli
+
+    (tmp_path / "x_sh_counters.json").write_text("[]")
+    (tmp_path / "y_mt_counters.json").write_text("[]")
+    design = tmp_path / "design.mlir"
+    design.write_text(DESIGN)
+    (tmp_path / "adapter_sources.json").write_text(json.dumps(
+        {"schema": "xdna.adapter_sources/v1", "programs": [{"work_dir": str(tmp_path),
+                                                            "design": str(design)}]}))
+    shim_files, memtile, found = cli._discover_sources(tmp_path)
+    assert [p.name for p in shim_files] == ["x_sh_counters.json"]
+    assert memtile is not None and memtile.name == "y_mt_counters.json"
+    assert found == design
