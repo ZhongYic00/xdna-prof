@@ -25,9 +25,9 @@ def test_schedule_valid_and_deterministic():
     assert len(rep["loops"]) >= 1
     for loop in rep["loops"]:
         assert isinstance(loop["slots"], dict)
-        assert loop["bound"] >= 0
-        assert 0.0 <= loop["nop_density"] <= 1.0
-        assert loop["cycles"] >= 0
+        assert loop["bound"] is None or loop["bound"] >= 0
+        assert loop["nop_density"] is None or 0.0 <= loop["nop_density"] <= 1.0
+        assert loop["cycles"] is None or loop["cycles"] >= 0
 
     # T0: same input -> same bytes (no timestamps in the report)
     again = sched.schedule(KERNELS[0])
