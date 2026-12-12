@@ -185241,6 +185241,14 @@ window.XDNA_VIZ = {
       },
       "warnings": [
         {
+          "code": "W_PROGRAM_MISMATCH",
+          "detail": "LlamaDecodeOperator_0318d652_sh_counters.json comes from build 0318d652, the design from 6b70556f; the rows are shown but they are not that design's run (pass the counters of the same build)"
+        },
+        {
+          "code": "W_PROGRAM_MISMATCH",
+          "detail": "LlamaDecodeOperator_f7ab6eff_sh_counters.json comes from build f7ab6eff, the design from 6b70556f; the rows are shown but they are not that design's run (pass the counters of the same build)"
+        },
+        {
           "code": "I_GRANULARITY",
           "detail": "MM2S counts task completions and S2MM counts objects: the S2MM side is byte-accurate (one completion per object the core pushes), the MM2S side needs a calibration or the memtile counters for bytes"
         },
@@ -185250,8 +185258,8 @@ window.XDNA_VIZ = {
         }
       ],
       "source": {
-        "design": "/home/zyc/.cache/artlite/tc-7069ccba68a7/rtc_3145817c15d27206/design.mlir",
-        "memtile": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_mt_counters.json",
+        "design": "/home/zyc/.cache/artlite/tc-7069ccba68a7/rtc_6b70556fb380fad6/design.mlir",
+        "memtile": "/tmp/viz/fresh06/LlamaDecodeOperator_6b70556f_mt_counters.json",
         "memtile_labels": [
           "DMA_S2MM_SEL0_FINISHED_BD->DMA_S2MM_SEL0_FINISHED_BD count"
         ],
@@ -185263,8 +185271,8 @@ window.XDNA_VIZ = {
           "X": 4352
         },
         "shim": [
-          "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
-          "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+          "/tmp/viz/fresh06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+          "/tmp/viz/cd06/LlamaDecodeOperator_0318d652_sh_counters.json",
           "/tmp/viz/x1/LlamaDecodeOperator_f7ab6eff_sh_counters.json"
         ],
         "wrap_threshold": 2147483648
@@ -185279,7 +185287,7 @@ window.XDNA_VIZ = {
           ],
           "bytes_median": 341032960,
           "channel": 0,
-          "counters": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+          "counters": "/tmp/viz/fresh06/LlamaDecodeOperator_6b70556f_sh_counters.json",
           "direction": "MM2S",
           "events": [
             680,
@@ -185311,7 +185319,7 @@ window.XDNA_VIZ = {
           "bytes_source": "object counter x object size",
           "bytes_total": 1035264,
           "channel": 0,
-          "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+          "counters": "/tmp/viz/cd06/LlamaDecodeOperator_0318d652_sh_counters.json",
           "direction": "S2MM",
           "events": [
             2696,
@@ -185338,7 +185346,7 @@ window.XDNA_VIZ = {
           "bytes_source": "object counter x object size",
           "bytes_total": 344064,
           "channel": 1,
-          "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+          "counters": "/tmp/viz/cd06/LlamaDecodeOperator_0318d652_sh_counters.json",
           "direction": "S2MM",
           "events": [
             896,
@@ -185437,7 +185445,7 @@ window.XDNA_VIZ = {
 window.XDNA_VIZ_BUILD = {
   "schema": "xdna.viz/v1",
   "generator": "docs/viz/web/build.py",
-  "digest": "5a5e99e95cdde17154dcfaa29bd2f1d45004cd52569ed35e73a2f380100961f3",
+  "digest": "3eab0a2c6f772b84af53d2282b953e4243d7ea3c6c5aa1fd291be5900753c010",
   "datasets": 31,
   "sources": [
     {
@@ -185587,8 +185595,8 @@ window.XDNA_VIZ_BUILD = {
     },
     {
       "name": "traffic_split.json",
-      "bytes": 3660,
-      "sha256": "6327b101917cfd48f83902f529c872bdf9696c9ce67eed39a0305a05368761d4"
+      "bytes": 4173,
+      "sha256": "185e4017975e6c6a330b83d3188deb4bedba30daefce6f548f847a534f2655b5"
     },
     {
       "name": "traffic_split_bars.json",

@@ -271,12 +271,22 @@
     }).join("");
     var stats = $("traffic-split-stats");
     if (stats) {
-      var a = rows.filter(function (r) { return r.stream === "A"; })[0] || {};
+      // (derived from the raw stream rows the export carries: a re-measure updates the cards)
+      var raw = p.streams || rows;
+      var a = raw.filter(function (r) { return r.stream === "A"; })[0] || {};
+      var d = raw.filter(function (r) { return r.stream === "D"; })[0] || {};
+      var byteLess = raw.filter(function (r) { return r.bytes_median == null; }).length;
       stats.innerHTML =
-        statCard("1.0334×", "A amplification", "341.0 MB moved / 330.0 MB necessary") +
-        statCard("114,688 B", "D = KV cache exactly", "896 objects × 128 B") +
-        statCard("1 / 4", "Byte-less streams", "X · MM2S:1 events only") +
-        statCard(num(summary.measured_bytes, 0) + " B", "Measured bytes", "S2MM C + D");
+        statCard(a.amplification != null ? num(a.amplification, 4) + "×" : "—", "A amplification",
+                 a.bytes_median != null
+                   ? num(a.bytes_median / 1e6, 1) + " MB moved / " + num((a.necessary || 0) / 1e6, 1) + " MB necessary"
+                   : "no byte figure") +
+        statCard(d.bytes_median != null ? num(d.bytes_median, 0) + " B" : "—", "D per token",
+                 d.bytes_median != null ? "KV cache: objects × object size" : "no byte figure") +
+        statCard(byteLess + " / " + raw.length, "Byte-less streams",
+                 raw.filter(function (r) { return r.bytes_median == null; })
+                   .map(function (r) { return r.stream; }).join(", ") || "none") +
+        statCard(num(summary.measured_bytes, 0) + " B", "Measured bytes", "S2MM object counters");
     }
     var notes = $("traffic-split-notes");
     if (notes) {

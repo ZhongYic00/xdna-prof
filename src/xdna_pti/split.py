@@ -21,11 +21,23 @@ pools.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from . import shim
 
 SCHEMA = "xdna.split/v1"
+
+#: A build is identified by the eight hex characters artlite puts in the counters file name
+#: (``<Program>_<hash>_sh_counters.json``) and in the design's directory (``rtc_<hash>...``).
+_PROGRAM = re.compile(r"_(?P<key>[0-9a-f]{8})_(?:sh|mt)_counters\.json$")
+_DESIGN = re.compile(r"r(?:tc|ender)_(?P<key>[0-9a-f]{8})")
+
+
+def program_key(path: str | Path) -> str | None:
+    """The build's eight-hex key, from a counters file name or a design's directory."""
+    match = _PROGRAM.search(Path(path).name) or _DESIGN.search(str(Path(path).parent))
+    return match.group("key") if match else None
 
 #: which counter label carries the input objects (per object, so byte-accurate)
 _MEMTILE_IN = ("S2MM_SEL0", "S2MM_SEL1")
@@ -77,6 +89,16 @@ def analyze(shim_counters: list[str | Path], design: str | Path, *,
     """
     objects = shim.parse_objects(design)
     warnings: list[dict] = []
+    design_key = program_key(design)
+    for path in shim_counters:
+        key = program_key(path)
+        if key and design_key and key != design_key:
+            # (counters and design from different builds: the streams still map, but the
+            # numbers belong to another program and must not be presented as this one's)
+            warnings.append({"code": "W_PROGRAM_MISMATCH",
+                             "detail": f"{Path(path).name} comes from build {key}, the design from "
+                                       f"{design_key}; the rows are shown but they are not that "
+                                       "design's run (pass the counters of the same build)"})
     rows: list[dict] = []
     seen: dict[tuple[str, int], int] = {}
     for path in shim_counters:

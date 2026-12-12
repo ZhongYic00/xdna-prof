@@ -1,8 +1,8 @@
 {
   "schema": "xdna.split/v1",
   "source": {
-    "design": "/home/zyc/.cache/artlite/tc-7069ccba68a7/rtc_3145817c15d27206/design.mlir",
-    "memtile": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_mt_counters.json",
+    "design": "/home/zyc/.cache/artlite/tc-7069ccba68a7/rtc_6b70556fb380fad6/design.mlir",
+    "memtile": "/tmp/viz/fresh06/LlamaDecodeOperator_6b70556f_mt_counters.json",
     "memtile_labels": [
       "DMA_S2MM_SEL0_FINISHED_BD->DMA_S2MM_SEL0_FINISHED_BD count"
     ],
@@ -14,8 +14,8 @@
       "X": 4352
     },
     "shim": [
-      "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
-      "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+      "/tmp/viz/fresh06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+      "/tmp/viz/cd06/LlamaDecodeOperator_0318d652_sh_counters.json",
       "/tmp/viz/x1/LlamaDecodeOperator_f7ab6eff_sh_counters.json"
     ],
     "wrap_threshold": 2147483648
@@ -30,7 +30,7 @@
       ],
       "bytes_median": 341032960,
       "channel": 0,
-      "counters": "/tmp/viz/shimmt06/LlamaDecodeOperator_6b70556f_sh_counters.json",
+      "counters": "/tmp/viz/fresh06/LlamaDecodeOperator_6b70556f_sh_counters.json",
       "direction": "MM2S",
       "events": [
         680,
@@ -62,7 +62,7 @@
       "bytes_source": "object counter x object size",
       "bytes_total": 1035264,
       "channel": 0,
-      "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+      "counters": "/tmp/viz/cd06/LlamaDecodeOperator_0318d652_sh_counters.json",
       "direction": "S2MM",
       "events": [
         2696,
@@ -89,7 +89,7 @@
       "bytes_source": "object counter x object size",
       "bytes_total": 344064,
       "channel": 1,
-      "counters": "/tmp/viz/s2mm/LlamaDecodeOperator_a696e4b8_sh_counters.json",
+      "counters": "/tmp/viz/cd06/LlamaDecodeOperator_0318d652_sh_counters.json",
       "direction": "S2MM",
       "events": [
         896,
@@ -132,6 +132,14 @@
     "with_bytes": 3
   },
   "warnings": [
+    {
+      "code": "W_PROGRAM_MISMATCH",
+      "detail": "LlamaDecodeOperator_0318d652_sh_counters.json comes from build 0318d652, the design from 6b70556f; the rows are shown but they are not that design's run (pass the counters of the same build)"
+    },
+    {
+      "code": "W_PROGRAM_MISMATCH",
+      "detail": "LlamaDecodeOperator_f7ab6eff_sh_counters.json comes from build f7ab6eff, the design from 6b70556f; the rows are shown but they are not that design's run (pass the counters of the same build)"
+    },
     {
       "code": "I_GRANULARITY",
       "detail": "MM2S counts task completions and S2MM counts objects: the S2MM side is byte-accurate (one completion per object the core pushes), the MM2S side needs a calibration or the memtile counters for bytes"

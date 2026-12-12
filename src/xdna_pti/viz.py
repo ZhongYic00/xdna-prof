@@ -308,6 +308,27 @@ def split_bars(split_report: dict) -> dict:
                             "S2MM rows count objects: bytes = events x the design's object size"])
 
 
+def split_series(split_report: dict) -> dict:
+    """Per-dispatch traffic: descriptor events and bytes over the sampled dispatches."""
+    rows = [r for r in split_report.get("streams", []) if r.get("stream") and r.get("events")]
+    if not rows:
+        return _envelope("line", "Array-edge traffic over dispatches", "no samples",
+                         {"x": [], "series": []})
+    longest = max(len(r["events"]) for r in rows)
+    series = []
+    for row in rows:
+        label = f"{row['stream']} ({row['direction']}:{row['channel']})"
+        series.append({"name": f"{label} events", "points": [[i, v] for i, v in enumerate(row["events"])]})
+        if row.get("bytes"):
+            series.append({"name": f"{label} bytes", "points": [[i, v / 1e6] for i, v in enumerate(row["bytes"])]})
+    return _envelope("line", "Array-edge traffic over dispatches",
+                     f"{len(rows)} stream(s), {longest} sampled dispatch(es)",
+                     {"x": list(range(longest)), "series": series},
+                     units={"x": "dispatch", "y": "events or MB"},
+                     notes=["a flat line is the steady state; a spike at dispatch 0 is the warmup, "
+                            "drop it with --skip-first"])
+
+
 def hierarchy_timeline(trace_report: dict) -> dict:
     """Dispatch -> tile -> class rows (depth/parent for collapsible rendering)."""
     hz = trace_report["clock"]["hz"]

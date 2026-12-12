@@ -262,6 +262,9 @@ def _cmd_split(args: argparse.Namespace) -> int:
         Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
     if args.viz:
         Path(args.viz).write_text(json.dumps(viz.split_bars(rep), indent=2, sort_keys=True) + "\n")
+    if args.viz_series:
+        Path(args.viz_series).write_text(
+            json.dumps(viz.split_series(rep), indent=2, sort_keys=True) + "\n")
     if not args.no_print:
         print(f"{'stream':>6} {'dir':>5} {'ch':>3} {'granular':>9} {'shim events/dispatch':>21} "
               f"{'bytes/dispatch':>15} {'necessary':>14} {'amp':>7} {'source':>18}")
@@ -584,6 +587,7 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--tiles", help="tile selection for --run")
     sp.add_argument("--sample-every", type=int, help="sample every N dispatches for --run")
     sp.add_argument("--viz", help="also write the xdna.viz/v1 bars envelope here")
+    sp.add_argument("--viz-series", help="also write the per-dispatch xdna.viz/v1 line envelope")
     sp.add_argument("command", nargs=argparse.REMAINDER)
     sp.add_argument("--necessary", help="bytes the work needed per stream, e.g. A=4597608960")
     sp.add_argument("--calibrate", help="bytes per dispatch measured elsewhere, e.g. X=...")
