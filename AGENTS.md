@@ -104,12 +104,23 @@ A number never moves between layers without saying so.
 | `docs/adapter.md` | profiling unpatched artlite, its hooks, generality check and limits |
 | `docs/shim.md` | shim counters: streams, granularity, wrap, the input-side boundary |
 | `docs/traffic-split.md` | the joined traffic table, its provenance, the offline regression |
-| `docs/internal/` | working notes and status (not part of the public story) |
+| `docs/internal/` | working notes and status (not part of the public story); `upstream-timeline.md` records what upstream `artlite.timeline` supersedes here |
 | `docs/viz/web/README.md` | dashboard build, datasets, validation |
 
 English-first in public docs; no internal narrative outside `docs/internal/`.
 
-## 9. Checklist for a new analysis
+## 9. Prefer upstream over re-implementing
+
+Before extending the measured layer, check whether artlite itself now answers the question.
+`python -m artlite.timeline` (`865b3b19`) already reports, per overlay dispatch, time/issue/wait
+per class of segments, the bytes each segment pushed (from the transaction's own BDs plus the
+array's control packets) and optional per-core stalled/PC/call counters — i.e. it supersedes
+our overlay counter/phases/dispatch views and our traffic measurements as a *primary* source.
+`docs/internal/upstream-timeline.md` holds the full matrix. What stays here is the static
+layer, the per-call trace, the schema/provenance contract, the dashboard, and the independent
+hardware-counter cross-check of upstream's byte figures.
+
+## 10. Checklist for a new analysis
 
 1. Static or measured? Name the provenance and the counter/tool it rests on.
 2. Verify the counter's semantics (§2) before it becomes load-bearing.
