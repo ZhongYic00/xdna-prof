@@ -6,6 +6,21 @@ Upstream added `python -m artlite.timeline` (`865b3b19`, 2026-12-16, `src/artlit
 commit message, not a run: the checkout here is `cae743e7`, an ancestor of that commit, so
 `src/artlite/timeline.py` is not on disk — adopting it needs an artlite update first.
 
+## Scope: how much of this project needs artlite at all
+
+| layer | needs artlite? | evidence |
+|---|---|---|
+| `xdna-sched buffers` | no — any **mlir-aie** design text | ran it on an IRON build (`iron-contrib/iron/applications/qwen3_0.6b/build/mha_16q_p1_fused.mlir`): 13 object FIFOs, per-column Little's law |
+| `xdna-sched traffic` (design descriptors) | no — same | `design_bds` found 128 BDs (`inQ` 16 KiB, `inK`/`inV` 512 KiB, `memO` 16 KiB) in the same IRON design |
+| `xdna-sched schedule/asm` | **yes**, as compiler front-end | they wrap `artlite.measure_ii` for II/NS/ZOL and the slot/port tables; the compiler itself is Peano through artlite |
+| `xdna-prof` measured layer (counters/phases/trace/ext) | **yes** | `adapter.py` patches artlite's Python surface; counters are `ARTLITE_PROFILE_*` + `_native.Profiler`; trace needs artlite's overlay dispatch and `design.mlir.prj` |
+| `shim`/`split`/`viz`/`dispatch` | no | they read counters JSON, a trace report and a design: pure data |
+| upstream `artlite.timeline` | **yes** | it instruments artlite's own sequencers |
+
+So the static parsers are mlir-aie tools, the schedule wrapper is an artlite wrapper, and the
+measured layer is artlite-only today. An IRON/other-runtime adapter would have to replace the
+driver (its own trace env and counter API), not the parsers or the reports.
+
 ## What it does
 
 `python -m artlite.timeline [options] -- COMMAND` wraps the sequencers in-process
