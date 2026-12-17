@@ -128,6 +128,9 @@ versions are recorded in `env.toolchain`).
 | `pmode MODE [--no-pkexec]` | set the NPU power mode |
 | `memtile COUNTERS --object-bytes B [--necessary B] [--json P]` | memtile BD counters -> per-sample bytes/amplification (works on overlay designs) |
 | `dispatch --trace T [--phases P] [--warmup N]` | per-dispatch panorama: host wall/tax and the dispatch's kernel windows in one table |
+| `ext [--mode counters|trace] [--counters SPEC] [--tiles SEL] [--size N] [--win NAME] [--count-windows] -- CMD` | run a command with the external adapter (artlite unmodified) |
+| `shim --counters F [--design MLIR] [--bd-bytes A=9280] [--calibrate A=BYTES] [--skip-first N]` | per-channel shim descriptor completions attributed to streams (A/X/C/D) |
+| `traffic-split [--run] --shim F [--shim F2] --memtile F --design MLIR [--necessary A=B] [--memtile-stream A] [--skip-first N] [--viz P] [--viz-series P]` | one traffic table: per-stream split, bytes with provenance, amplification; `--run` profiles first |
 | `viz --trace REPORT --kind timeline\|flame\|hist [--out P]` | one report to one `xdna.viz/v1` chart |
 
 Useful environment variables (these are artlite's switches; `xdna-prof` sets the
@@ -298,6 +301,14 @@ phase accounting work on stock upstream; trace additionally needs a free shim S2
 [`docs/architecture.md`](docs/architecture.md) maps the six stages of an artlite build and run
 (jinja kernel -> MLIR design -> injected counters/trace) -> aiecc -> attach -> dispatch) to the
 18 instrumentation points, and lists the two paths that bypass the trace wrapper.
+
+## Conventions
+
+[`AGENTS.md`](AGENTS.md) is the contributor/agent contract: provenance rules (measured vs
+calibrated vs static, and the `W_*`/`I_*` warning vocabulary), genericity rules (no model
+names or run results in code or dashboards), the schema and determinism requirements, how the
+adapter may patch artlite, the environment-safety red lines, and the checklist for adding a
+new analysis.
 
 ## Repository layout
 
