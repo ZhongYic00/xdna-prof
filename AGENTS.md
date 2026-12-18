@@ -104,6 +104,7 @@ A number never moves between layers without saying so.
 | `docs/adapter.md` | profiling unpatched artlite, its hooks, generality check and limits |
 | `docs/shim.md` | shim counters: streams, granularity, wrap, the input-side boundary |
 | `docs/traffic-split.md` | the joined traffic table, its provenance, the offline regression |
+| `docs/timeline.md` | reading upstream `artlite.timeline` into `xdna.timeline/v1`, and what stays ours |
 | `docs/internal/` | working notes and status (not part of the public story); `upstream-timeline.md` records what upstream `artlite.timeline` supersedes here |
 | `docs/viz/web/README.md` | dashboard build, datasets, validation |
 

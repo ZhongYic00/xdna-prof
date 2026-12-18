@@ -329,6 +329,32 @@ def split_series(split_report: dict) -> dict:
                             "drop it with --skip-first"])
 
 
+def timeline_classes(timeline_report: dict) -> dict:
+    """Class time per kind of dispatch, with the port time as the second series."""
+    kinds = timeline_report.get("kinds") or []
+    cats, ms, port = [], [], []
+    for kind in kinds:
+        label = kind.get("label") or "dispatch"
+        if kind.get("variant"):
+            label = f"{label} v{kind['variant']}"
+        for row in kind.get("classes") or []:
+            cats.append(f"{row['class']} ({label})"[:64])
+            ms.append(round(row.get("ms") or 0, 3))
+            port.append(round(row.get("port_ms") or 0, 3))
+    if not cats:
+        return _envelope("bars", "Upstream timeline", "no class sampled",
+                         {"categories": [], "series": []})
+    return _envelope("bars", "Upstream timeline: time per class of segments",
+                     f"{len(kinds)} kind(s), {len(cats)} class row(s)",
+                     {"categories": cats,
+                      "series": [{"name": "segment time (ms)", "values": ms},
+                                 {"name": "port time (ms)", "values": port}],
+                      "y_label": "ms per dispatch"},
+                     notes=["classes are named by the code that started the segment; the port "
+                            "series is the bytes' time at the configured DRAM rate",
+                            "time the bytes do not explain is the gap between the two bars"])
+
+
 def hierarchy_timeline(trace_report: dict) -> dict:
     """Dispatch -> tile -> class rows (depth/parent for collapsible rendering)."""
     hz = trace_report["clock"]["hz"]

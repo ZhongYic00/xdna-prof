@@ -128,6 +128,7 @@ versions are recorded in `env.toolchain`).
 | `pmode MODE [--no-pkexec]` | set the NPU power mode |
 | `memtile COUNTERS --object-bytes B [--necessary B] [--json P]` | memtile BD counters -> per-sample bytes/amplification (works on overlay designs) |
 | `dispatch --trace T [--phases P] [--warmup N]` | per-dispatch panorama: host wall/tax and the dispatch's kernel windows in one table |
+| `timeline --json F [--viz P]` | upstream `artlite.timeline` summary -> `xdna.timeline/v1` (per class: time, issue, wait, bytes, port) plus a chart |
 | `ext [--mode counters|trace] [--counters SPEC] [--tiles SEL] [--size N] [--win NAME] [--count-windows] -- CMD` | run a command with the external adapter (artlite unmodified) |
 | `shim --counters F [--design MLIR] [--bd-bytes A=9280] [--calibrate A=BYTES] [--skip-first N]` | per-channel shim descriptor completions attributed to streams (A/X/C/D) |
 | `traffic-split [--run] --shim F [--shim F2] --memtile F --design MLIR [--necessary A=B] [--memtile-stream A] [--skip-first N] [--viz P] [--viz-series P]` | one traffic table: per-stream split, bytes with provenance, amplification; `--run` profiles first |
@@ -287,6 +288,15 @@ only — their MLIR is lowered as a whole, so there is no place to insert the tr
 overlay, and fused counter values have not been shown non-zero on this toolchain.
 `phases` covers overlay dispatches and full-ELF dispatches. Model timings move
 between runs; only same-run A/B comparisons are meaningful.
+
+## Building on upstream `artlite.timeline`
+
+artlite's own `python -m artlite.timeline` (commit `865b3b19`) reports, per overlay dispatch,
+time / firmware issue / waits / bytes / port time per class of segments, plus optional per-core
+counters — deeper than anything this project measured dynamically. [`docs/timeline.md`](docs/timeline.md)
+describes the reader (`xdna-prof timeline`), its warnings, and what stays here: the static
+layer, per-call trace windows, the schema/provenance contract, the dashboard, and an
+independent counter-based byte check.
 
 ## Profiling an unpatched artlite
 

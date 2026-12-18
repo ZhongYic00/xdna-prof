@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from xdna_prof import schema, traffic
-from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, shim, split, trace, viz
+from xdna_pti import __version__, adapter, dispatch, metrics, phases, pmode, shim, split, timeline, trace, viz
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "xdna_prof" / "schemas"
 
@@ -379,6 +379,54 @@ def _cmd_memtile(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_timeline(args: argparse.Namespace) -> int:
+    """Upstream artlite.timeline JSON -> xdna.timeline/v1 (+ optional chart)."""
+    try:
+        rep = timeline.analyze(args.json)
+    except (OSError, ValueError) as exc:
+        print(f"xdna-prof timeline: {exc}", file=sys.stderr)
+        return 2
+    with (_SCHEMAS / "xdna.timeline.v1.json").open("r", encoding="utf-8") as f:
+        errors = schema.validate(rep, json.load(f))
+    if errors:
+        for e in errors:
+            print(f"xdna-prof timeline: schema: {e}", file=sys.stderr)
+        return 5
+    if args.out and args.out != "-":
+        Path(args.out).write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    if args.viz:
+        Path(args.viz).write_text(json.dumps(viz.timeline_classes(rep), indent=2, sort_keys=True) + "\n")
+    if not args.no_print:
+        for kind in rep["kinds"]:
+            label = kind.get("label") or "dispatch"
+            if kind.get("variant"):
+                label = f"{label} v{kind['variant']}"
+            head = (f"{label} on {kind.get('design')}: {kind.get('dispatches')} dispatch(es), "
+                    f"{kind.get('samples')} timed")
+            if kind.get("discarded"):
+                head += f", {kind['discarded']} discarded"
+            print(head)
+            if kind.get("dispatch_ms") is not None:
+                print(f"  dispatch {kind['dispatch_ms']:.3f} ms median, classes sum "
+                      f"{kind.get('sum_ms') or 0:.3f} ms, reads {kind.get('read_mb') or 0:.2f} MB "
+                      f"({kind.get('array_read_mb') or 0:.2f} MB pushed by the array), port "
+                      f"{kind.get('port_ms') or 0:.3f} ms at {kind.get('rate_gbs')} GB/s")
+            print(f"  {'class':34s} {'n':>4s} {'ms':>8s} {'us each':>8s} {'issue':>7s} "
+                  f"{'wait':>7s} {'read MB':>8s} {'port ms':>8s} {'over ms':>8s}")
+            for row in kind["classes"]:
+                def f(value, spec):
+                    return format(value, spec) if value is not None else "-"
+                print(f"  {str(row['class'])[:34]:34s} {row['n']:4d} {f(row['ms'], '.3f'):>8s} "
+                      f"{f(row['us_each'], '.1f'):>8s} {f(row['issue_us'], '.1f'):>7s} "
+                      f"{f(row['wait_us'], '.1f'):>7s} {f(row['read_mb'], '.2f'):>8s} "
+                      f"{f(row['port_ms'], '.3f'):>8s} {f(row['over_ms'], '.3f'):>8s}")
+        for w in rep["warnings"]:
+            print(f"  [{w['code']}] {w['detail']}")
+    else:
+        print(json.dumps(rep, indent=2, sort_keys=True))
+    return 0
+
+
 def _cmd_dispatch(args: argparse.Namespace) -> int:
     trep = json.loads(Path(args.trace).read_text())
     prep = json.loads(Path(args.phases).read_text()) if args.phases else None
@@ -623,6 +671,14 @@ def main(argv: list[str] | None = None) -> int:
     mt.add_argument("--json", help="write the report here")
     mt.add_argument("--no-print", action="store_true")
     mt.set_defaults(func=_cmd_memtile)
+
+    tl = sub.add_parser("timeline", help="upstream artlite.timeline JSON -> xdna.timeline/v1")
+    tl.add_argument("--json", required=True,
+                    help="the file `python -m artlite.timeline --json FILE -- CMD` wrote")
+    tl.add_argument("--viz", help="also write the xdna.viz/v1 bars envelope here")
+    tl.add_argument("--out")
+    tl.add_argument("--no-print", action="store_true")
+    tl.set_defaults(func=_cmd_timeline)
 
     dv = sub.add_parser("dispatch", help="join a trace and a phases report -> xdna.dispatch/v1")
     dv.add_argument("--trace", required=True)

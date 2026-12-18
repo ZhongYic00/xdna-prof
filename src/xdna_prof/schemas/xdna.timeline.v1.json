@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdna.timeline/v1",
+  "title": "Upstream artlite.timeline summary (per kind of dispatch, per class of segments)",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "kinds",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "xdna.timeline/v1"
+    },
+    "source": {
+      "type": "object"
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "classes"
+        ],
+        "properties": {
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "design": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variant": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dispatches": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "segments": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "samples": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "skipped": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "discarded": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dispatch_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sum_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "port_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "read_mb": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "array_read_mb": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "implied_mhz": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mhz": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rate_gbs": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "shared_slot": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "class",
+                "n",
+                "ms",
+                "read_mb",
+                "port_ms"
+              ],
+              "properties": {
+                "class": {
+                  "type": "string"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "us_each": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "issue_us": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "wait_us": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "read_mb": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "write_mb": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "array_read_mb": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "port_ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "over_ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ops_each": {
+                  "type": "object"
+                },
+                "site": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "shared_slot": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "cores": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "shim": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object"
+    },
+    "warnings": {
+      "type": "array"
+    }
+  }
+}
