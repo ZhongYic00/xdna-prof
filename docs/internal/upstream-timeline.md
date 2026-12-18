@@ -82,5 +82,14 @@ library path** (prefill) — no mention of `operators/fused` in the module.
    sources (transaction bytes vs counters) that the report can compare, which is exactly the
    provenance discipline this project already applies.
 
+## Deprecation plan
+
+| step | state |
+|---|---|
+| reader `xdna-prof timeline` -> `xdna.timeline/v1`, warnings, chart, tests | **done** (`1c8314d`), offline |
+| validate against a real `--json` run, then add a `Timeline (upstream)` dashboard dataset | blocked on a free NPU + artlite at or after `865b3b19` |
+| mark `ext --mode counters`, `phases`, `dispatch`, `counters --section` as legacy in README/CLI | **done** — they stay as the fallback for artlite older than the timeline feature and for trace-only views |
+| retire them | after the real-run validation; keep `split`/`shim` as the independent counter cross-check |
+
 Adopting it needs artlite at or after `865b3b19`; this checkout is `cae743e7` and its working
 tree carries unrelated local edits, so the update is the user's call, not a silent one here.

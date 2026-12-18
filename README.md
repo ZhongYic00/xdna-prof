@@ -124,12 +124,12 @@ versions are recorded in `env.toolchain`).
 | `sections` | list the built-in counter sections (`window`, `stalls`, `banks`, `memtile`, `traffic`) |
 | `counters [--section S] [--tiles N] [--sample-every N] [--dry-run] [--budget-us U] [--no-host-tracks] [--pmode turbo\|default] [--out P] -- CMD` | counters around a command |
 | `trace [--size BYTES] [--tiles SEL] [--rotate N] [--worker-count N] [--tile-list ...] [--lateral] [--distribute] [--out P] [--perfetto P] -- CMD` | stream trace around a command |
-| `phases [--warmup N] [--out P] -- CMD` | host-side phase accounting |
+| `phases [--warmup N] [--out P] -- CMD` | *(legacy)* host-side phase accounting; upstream `timeline` splits segment/issue/wait on the firmware's own timeline |
 | `pmode MODE [--no-pkexec]` | set the NPU power mode |
 | `memtile COUNTERS --object-bytes B [--necessary B] [--json P]` | memtile BD counters -> per-sample bytes/amplification (works on overlay designs) |
-| `dispatch --trace T [--phases P] [--warmup N]` | per-dispatch panorama: host wall/tax and the dispatch's kernel windows in one table |
+| `dispatch --trace T [--phases P] [--warmup N]` | *(legacy for overlays)* per-dispatch panorama; keep for a trace-only view (windows per dispatch) |
 | `timeline --json F [--viz P]` | upstream `artlite.timeline` summary -> `xdna.timeline/v1` (per class: time, issue, wait, bytes, port) plus a chart |
-| `ext [--mode counters|trace] [--counters SPEC] [--tiles SEL] [--size N] [--win NAME] [--count-windows] -- CMD` | run a command with the external adapter (artlite unmodified) |
+| `ext [--mode counters|trace] ... -- CMD` | *(legacy for counters/phases; use `timeline`)* run a command with the external adapter — still the way to trace and to profile artlite older than the timeline feature |
 | `shim --counters F [--design MLIR] [--bd-bytes A=9280] [--calibrate A=BYTES] [--skip-first N]` | per-channel shim descriptor completions attributed to streams (A/X/C/D) |
 | `traffic-split [--run] --shim F [--shim F2] --memtile F --design MLIR [--necessary A=B] [--memtile-stream A] [--skip-first N] [--viz P] [--viz-series P]` | one traffic table: per-stream split, bytes with provenance, amplification; `--run` profiles first |
 | `viz --trace REPORT --kind timeline\|flame\|hist [--out P]` | one report to one `xdna.viz/v1` chart |

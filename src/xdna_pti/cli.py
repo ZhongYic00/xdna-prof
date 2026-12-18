@@ -680,7 +680,8 @@ def main(argv: list[str] | None = None) -> int:
     tl.add_argument("--no-print", action="store_true")
     tl.set_defaults(func=_cmd_timeline)
 
-    dv = sub.add_parser("dispatch", help="join a trace and a phases report -> xdna.dispatch/v1")
+    dv = sub.add_parser("dispatch", help="join a trace and a phases report -> xdna.dispatch/v1 "
+                                        "(legacy for overlays; see `timeline`)")
     dv.add_argument("--trace", required=True)
     dv.add_argument("--phases", help="xdna.phases/v1 report for the same run (optional: the trace "
                                      "report already carries the host spans)")
